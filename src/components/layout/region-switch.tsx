@@ -28,7 +28,8 @@ export function RegionSwitch() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" aria-label="Change currency">
+        <Button variant="ghost" size="sm">
+          <span className="sr-only">Change currency, now</span>
           <Globe />
           <span className="in-bdt">BDT</span>
           <span className="in-usd">USD</span>
