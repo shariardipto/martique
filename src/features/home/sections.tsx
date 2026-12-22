@@ -144,7 +144,7 @@ export function WhyMartique({ sample }: { sample?: Product }) {
             <LockKeyhole className="size-6 shrink-0" aria-hidden />
             <div className="min-w-0 flex-1">
               <p className="font-semibold">Payment confirmed</p>
-              <p className="truncate text-sm text-dim">Checked with the bank, not with the browser</p>
+              <p className="truncate text-sm text-dim">Checked with the payment company</p>
             </div>
             <Check className="size-6 rounded-full bg-success p-1 text-white" aria-hidden />
           </div>

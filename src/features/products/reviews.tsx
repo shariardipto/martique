@@ -21,7 +21,7 @@ export function ProductReviews({ product }: { product: ProductDetail }) {
   const mayReview = owned.includes(product.id);
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ["reviews", "product", product.id, page],
-    queryFn: ({ signal }) => api<Page<Review>>(`/reviews/product/${product.id}?limit=6&page=${page}`, { signal }),
+    queryFn: ({ signal }) => api<Page<Review>>(`/reviews/product/${product.id}?limit=6&page=${page}`, { signal, guest: true }),
   });
   const mine = useQuery({
     queryKey: ["reviews", "mine", "all", user?.id],

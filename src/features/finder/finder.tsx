@@ -17,7 +17,7 @@ import { setHue } from "@/theme/hue";
 interface Answer {
   source: "ai" | "search";
   summary: string;
-  picks: { product: Product; reason: string }[];
+  picks: { product: Product; reason: string | null }[];
 }
 
 const examples = [
@@ -32,7 +32,7 @@ export function Finder({ recolour = false }: { recolour?: boolean }) {
   const results = useRef<HTMLDivElement>(null);
   const ask = useMutation({
     mutationFn: (request: string) =>
-      api<{ data: Answer }>("/ai/recommend", { method: "POST", body: { request } }).then(({ data }) => data),
+      api<{ data: Answer }>("/ai/recommend", { method: "POST", body: { request }, guest: true }).then(({ data }) => data),
     onSuccess: ({ picks }) => {
       if (recolour && picks[0]) setHue(picks[0].product.hue);
       requestAnimationFrame(() => results.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
@@ -117,7 +117,7 @@ export function Finder({ recolour = false }: { recolour?: boolean }) {
               <ul className="mt-6 grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
                 {ask.data.picks.map(({ product, reason }) => (
                   <li key={product.id}>
-                    <ProductCard product={product} note={<p className="rounded-md bg-soft px-3 py-2">{reason}</p>} />
+                    <ProductCard product={product} note={reason && <p className="rounded-md bg-soft px-3 py-2">{reason}</p>} />
                   </li>
                 ))}
               </ul>

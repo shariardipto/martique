@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* The site has one look, so the components' dark styles stay off. */
+@custom-variant dark (&:is(.dark *));
+
 /*
  * One number drives every colour: --h, the hue of the product on show.
  * Lightness never changes, so text stays readable at all 360 hues.

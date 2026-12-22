@@ -27,7 +27,7 @@ export function Pagination({ page, totalPages, href, onPage }: PaginationProps) 
       );
     }
     return (
-      <Button type="button" variant="ghost" size="icon" className={look} aria-label={name} aria-current={current ? "page" : undefined} disabled={off} onClick={() => onPage?.(target)}>
+      <Button type="button" variant="ghost" size="icon" className={look} aria-label={name} aria-current={current ? "page" : undefined} disabled={off} onClick={onPage && (() => onPage(target))}>
         {label}
       </Button>
     );

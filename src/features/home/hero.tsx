@@ -55,7 +55,7 @@ export function Hero() {
           <p className="mt-6 max-w-[23rem] text-lg">
             Templates, UI kits, code, art and books by independent creators. Pay once and download straight away.
           </p>
-          <SearchForm className="mt-8 max-w-xl" />
+          <SearchForm className="mt-8 max-w-xl lg:max-w-[29rem]" />
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Button asChild size="lg">
               <Link href="/explore">Explore products</Link>

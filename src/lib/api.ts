@@ -40,26 +40,30 @@ export async function publicApi<T>(path: string, { revalidate = 60, region }: { 
 
 /** The same, but a page section can live without its data. */
 export const publicList = <T>(path: string): Promise<T[]> =>
-  publicApi<{ data: T[] }>(path).then(
-    ({ data }) => data,
-    () => [],
-  );
+  publicApi<{ data: T[] }>(path)
+    .catch(() => publicApi<{ data: T[] }>(path))
+    .then(
+      ({ data }) => data,
+      () => [],
+    );
 
 interface Options {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
   signal?: AbortSignal;
+  /** Public data that needs no login. */
+  guest?: boolean;
 }
 
 /** For the browser. Adds the login token and the visitor's region. */
-export async function api<T>(path: string, { method = "GET", body, signal }: Options = {}): Promise<T> {
+export async function api<T>(path: string, { method = "GET", body, signal, guest }: Options = {}): Promise<T> {
   const [{ getToken, forgetToken }, { readRegion }] = await Promise.all([
     import("./auth/client"),
     import("./region"),
   ]);
 
   const send = async () => {
-    const token = await getToken();
+    const token = guest ? null : await getToken();
     const isFile = body instanceof Blob;
     return fetch(`${BASE}${path}`, {
       method,
@@ -79,7 +83,7 @@ export async function api<T>(path: string, { method = "GET", body, signal }: Opt
   };
 
   let response = await send();
-  if (response.status === 401) {
+  if (response.status === 401 && !guest) {
     // The token may have just expired. Get a new one and try once more.
     forgetToken();
     response = await send();
