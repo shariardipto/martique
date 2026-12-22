@@ -4,7 +4,7 @@ A marketplace for digital products. Independent creators sell website templates,
 
 ![The Martique home page](.github/preview.jpg)
 
-- **Live site:** https://martique-shop.vercel.app
+- **Live site:** https://themartique.vercel.app
 - **API:** https://martique-api.vercel.app/api/v1/health
 - **Server code:** https://github.com/shariardipto/martique-server
 
