@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Anybody, Hind_Siliguri, Onest } from "next/font/google";
+import { Providers } from "@/components/providers";
 import "./globals.css";
 
 const anybody = Anybody({ subsets: ["latin"], axes: ["wdth"], variable: "--font-anybody" });
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body>
         <script dangerouslySetInnerHTML={{ __html: showRegion }} />
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
