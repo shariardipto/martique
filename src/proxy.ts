@@ -1,7 +1,7 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PRIVATE = /^\/(dashboard|checkout|cart|payment)(\/|$)/;
+const PRIVATE = /^\/(dashboard|checkout|cart|payment|profile)(\/|$)/;
 
 /**
  * Two quick jobs before a page loads: remember where the visitor is, and send
