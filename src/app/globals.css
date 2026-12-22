@@ -11,8 +11,8 @@
   initial-value: 195;
 }
 
-:root {
-  --h: 195;
+:root,
+.hued {
   --stage: oklch(0.86 0.11 var(--h));
   --stage-deep: oklch(0.79 0.12 var(--h));
   --soft: oklch(0.955 0.03 var(--h));
@@ -31,9 +31,15 @@
   --warning: oklch(0.48 0.11 75);
   --warning-soft: oklch(0.95 0.05 85);
 
+}
+
+:root {
+  --h: 195;
   --radius: 0.875rem;
   transition: --h 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+
+/* A .hued element sets its own --h, so a product keeps its colour anywhere on the site. */
 
 @theme inline {
   --font-sans: var(--font-onest), var(--font-taka), system-ui, sans-serif;
@@ -133,6 +139,27 @@ html:not([data-region="BD"]) .in-bdt {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Text of a product description or a legal page. */
+.prose-plain > * + * {
+  margin-top: 1em;
+}
+.prose-plain h2 {
+  margin-top: 2em;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.prose-plain ul {
+  list-style: square;
+  padding-left: 1.25rem;
+}
+.prose-plain li + li {
+  margin-top: 0.4em;
+}
+.prose-plain a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* The logo folds open and closed while a page loads. */

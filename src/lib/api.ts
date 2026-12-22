@@ -32,9 +32,18 @@ const offline = () =>
   new ApiError(0, "OFFLINE", "We can't reach Martique right now. Check your connection and try again.");
 
 /** For pages rendered on the server. Public data only, refreshed every minute. */
-export async function publicApi<T>(path: string, revalidate = 60): Promise<T> {
-  return read<T>(await fetch(`${BASE}${path}`, { next: { revalidate } }));
+export async function publicApi<T>(path: string, { revalidate = 60, region }: { revalidate?: number; region?: string } = {}) {
+  return read<T>(
+    await fetch(`${BASE}${path}`, { next: { revalidate }, headers: region ? { "X-Region": region } : undefined }),
+  );
 }
+
+/** The same, but a page section can live without its data. */
+export const publicList = <T>(path: string): Promise<T[]> =>
+  publicApi<{ data: T[] }>(path).then(
+    ({ data }) => data,
+    () => [],
+  );
 
 interface Options {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
