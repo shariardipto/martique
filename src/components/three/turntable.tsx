@@ -1,7 +1,7 @@
 "use client";
 
-import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { invalidate, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CanvasTexture, Color, Fog, MathUtils, type Group, type MeshBasicMaterial, type PerspectiveCamera } from "three";
 import type { AssetType } from "@/lib/catalog";
 import { tone } from "@/theme/color";
@@ -17,19 +17,24 @@ interface TurntableProps {
   onIndex: (index: number) => void;
   onOpen: (item: AssetType) => void;
   still: boolean;
+  /** Called once the first picture is on the screen. */
+  onReady?: () => void;
   className?: string;
 }
 
 /** The display case: drag it, or pick an object, and it turns to the front. */
 export default function Turntable({ className, ...props }: TurntableProps) {
   const drag = useRef({ active: false, startX: 0, offset: 0, moved: false });
-  const { items, index, onIndex } = props;
+  const { items, index, onIndex, onReady } = props;
+  // This component only ever runs in the browser, so the screen can be measured right away.
+  const [calm] = useState(() => matchMedia("(max-width: 1023px)").matches);
 
   const release = () => {
     const { active, offset } = drag.current;
     if (!active) return;
     drag.current.active = false;
     drag.current.offset = 0;
+    invalidate();
     const steps = Math.round(offset) || (Math.abs(offset) > 0.18 ? Math.sign(offset) : 0);
     if (steps) onIndex((((index + steps) % items.length) + items.length) % items.length);
   };
@@ -46,17 +51,30 @@ export default function Turntable({ className, ...props }: TurntableProps) {
         const distance = event.clientX - drag.current.startX;
         if (Math.abs(distance) > 6) drag.current.moved = true;
         drag.current.offset = -distance / 260;
+        invalidate();
       }}
       onPointerUp={release}
       onPointerLeave={release}
       onPointerCancel={release}
     >
-      <Scene camera={{ position: [0, 2.9, 13.6], fov: 31 }} lookAt={[0, 0.95, 0]} className="size-full">
+      <Scene camera={{ position: [0, 2.9, 13.6], fov: 31 }} lookAt={[0, 0.95, 0]} className="size-full" calm={calm}>
         <Framing />
-        <Wheel {...props} drag={drag} />
+        <Wheel {...props} drag={drag} calm={calm} />
+        <FirstFrame onReady={onReady} />
       </Scene>
     </div>
   );
+}
+
+function FirstFrame({ onReady }: { onReady?: () => void }) {
+  const drawn = useRef(false);
+  useFrame(() => {
+    if (drawn.current) return;
+    drawn.current = true;
+    // This frame is about to be drawn, so the next one is a safe moment.
+    requestAnimationFrame(() => onReady?.());
+  });
+  return null;
 }
 
 /** On wide screens the display case stands on the right, beside the headline. */
@@ -71,9 +89,11 @@ function Framing() {
   return null;
 }
 
+const settled = (a: Color, b: Color) => Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) < 0.004;
+
 type Drag = React.RefObject<{ active: boolean; startX: number; offset: number; moved: boolean }>;
 
-function Wheel({ items, index, onIndex, onOpen, still, drag }: Omit<TurntableProps, "className"> & { drag: Drag }) {
+function Wheel({ items, index, onIndex, onOpen, still, drag, calm }: Omit<TurntableProps, "className" | "onReady"> & { drag: Drag; calm: boolean }) {
   const step = (Math.PI * 2) / items.length;
   const wheel = useRef<Group>(null);
   const objects = useRef<(Group | null)[]>([]);
@@ -89,6 +109,7 @@ function Wheel({ items, index, onIndex, onOpen, still, drag }: Omit<TurntablePro
     const count = items.length;
     const gap = (((index - target.current) % count) + count * 1.5) % count;
     target.current += gap - count / 2;
+    invalidate();
   }, [index, items.length]);
 
   const colors = useMemo(
@@ -98,6 +119,7 @@ function Wheel({ items, index, onIndex, onOpen, still, drag }: Omit<TurntablePro
   );
 
   useFrame(({ clock, pointer }, delta) => {
+    const float = calm ? 0 : 1;
     const dt = Math.min(delta, 0.05);
     const aim = target.current + drag.current.offset;
     turn.current = still ? aim : MathUtils.damp(turn.current, aim, drag.current.active ? 14 : 4.2, dt);
@@ -112,10 +134,12 @@ function Wheel({ items, index, onIndex, onOpen, still, drag }: Omit<TurntablePro
       const front = Math.max(0, Math.cos((i - turn.current) * step)) ** 3;
       object.scale.setScalar(0.82 + front * 0.3);
       if (still) return;
-      object.position.y = 0.06 + front * (0.12 + Math.sin(clock.elapsedTime * 1.3 + i) * 0.045);
-      object.rotation.y = front * (pointer.x * 0.4 + Math.sin(clock.elapsedTime * 0.5) * 0.08);
-      object.rotation.x = front * -pointer.y * 0.12;
+      object.position.y = 0.06 + front * (0.12 + Math.sin(clock.elapsedTime * 1.3 + i) * 0.045 * float);
+      object.rotation.y = front * float * (pointer.x * 0.4 + Math.sin(clock.elapsedTime * 0.5) * 0.08);
+      object.rotation.x = front * float * -pointer.y * 0.12;
     });
+    // Keep drawing until the shelf and its colours have settled.
+    if (calm && (Math.abs(turn.current - aim) > 0.001 || !settled(fog.color, colors[index]!.stage))) invalidate();
   });
 
   const pick = (event: ThreeEvent<MouseEvent>, i: number) => {

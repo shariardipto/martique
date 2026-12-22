@@ -23,6 +23,25 @@ export function Hero() {
   const [touched, setTouched] = useState(false);
   const root = useRef<HTMLElement>(null);
   const current = assetTypes[index]!;
+  const [wanted, setWanted] = useState(false);
+  const [drawn, setDrawn] = useState(false);
+
+  // Words and search first. Computers build the 3D shelf as soon as the page is quiet.
+  // Phones show a picture of it until the first touch or scroll, because building it is heavy work for them.
+  useEffect(() => {
+    const start = () => setWanted(true);
+    if (matchMedia("(min-width: 1024px)").matches) {
+      const timer = setTimeout(start, 150);
+      return () => clearTimeout(timer);
+    }
+    const signs = ["pointerdown", "touchstart", "scroll", "keydown"] as const;
+    signs.forEach((sign) => window.addEventListener(sign, start, { once: true, passive: true }));
+    const timer = setTimeout(start, 7000);
+    return () => {
+      signs.forEach((sign) => window.removeEventListener(sign, start));
+      clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     setHue(current.hue);
@@ -31,14 +50,14 @@ export function Hero() {
 
   // Turns by itself until the visitor takes over or scrolls away.
   useEffect(() => {
-    if (touched || still) return;
+    if (touched || still || !drawn) return;
     const timer = setInterval(() => {
       if (document.visibilityState === "visible" && window.scrollY < 200) {
         setIndex((value) => (value + 1) % assetTypes.length);
       }
     }, 5200);
     return () => clearInterval(timer);
-  }, [touched, still]);
+  }, [touched, still, drawn]);
 
   const show = (next: number) => {
     setTouched(true);
@@ -71,14 +90,22 @@ export function Hero() {
         <div className="absolute inset-0 grid place-items-center opacity-20 lg:left-1/2" aria-hidden>
           <LogoMark className="h-32" />
         </div>
-        <Turntable
-          items={assetTypes}
-          index={index}
-          onIndex={show}
-          onOpen={({ slug }) => router.push(`/explore?category=${slug}`)}
-          still={still}
-          className="absolute inset-0 bg-stage"
-        />
+        {wanted && (
+          <Turntable
+            items={assetTypes}
+            index={index}
+            onIndex={show}
+            onOpen={({ slug }) => router.push(`/explore?category=${slug}`)}
+            still={still}
+            onReady={() => setDrawn(true)}
+            className="absolute inset-0 bg-stage"
+          />
+        )}
+        <picture className={cn("pointer-events-none absolute inset-0 transition-opacity duration-300 lg:hidden", drawn && "opacity-0")}>
+          {/* Nothing to download on large screens. */}
+          <source media="(min-width: 1024px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACw=" />
+          <img src="/shelf.webp" alt="" fetchPriority="high" className="size-full object-cover" />
+        </picture>
       </div>
 
       <div className={cn(container, "relative z-10 pb-8")}>

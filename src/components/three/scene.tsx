@@ -17,11 +17,13 @@ interface SceneProps {
   lookAt?: [number, number, number];
   className?: string;
   fallback?: ReactNode;
+  /** Draw only when something asks for it, instead of on every frame. Saves battery on phones. */
+  calm?: boolean;
   children: ReactNode;
 }
 
 /** The one WebGL canvas of a page. Stops drawing when it is off screen. */
-export function Scene({ camera, lookAt = [0, 1, 0], className, fallback = null, children }: SceneProps) {
+export function Scene({ camera, lookAt = [0, 1, 0], className, fallback = null, calm = false, children }: SceneProps) {
   const holder = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
 
@@ -37,7 +39,7 @@ export function Scene({ camera, lookAt = [0, 1, 0], className, fallback = null, 
         <Canvas
           // Colours exactly as chosen, so the stage matches the page behind it.
           flat
-          frameloop={visible ? "always" : "never"}
+          frameloop={!visible ? "never" : calm ? "demand" : "always"}
           dpr={[1, 1.75]}
           camera={camera}
           gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
