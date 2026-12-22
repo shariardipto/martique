@@ -16,14 +16,17 @@ function required(name: string) {
   return value;
 }
 
-function createAuth() {
+function createClient() {
   const client = new MongoClient(required("MONGODB_URI"), {
     appName: "martique-web",
     maxPoolSize: 5,
     serverSelectionTimeoutMS: 8_000,
   });
   if (process.env.VERCEL) attachDatabasePool(client);
+  return client;
+}
 
+function createAuth(client: MongoClient) {
   const baseURL = new URL(required("BETTER_AUTH_URL")).origin;
   const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
 
@@ -117,17 +120,26 @@ function createAuth() {
   });
 }
 
+let client: MongoClient | undefined;
 let auth: ReturnType<typeof createAuth> | undefined;
 
-/** Created on first use, so building the site needs no secrets. */
-export const getAuth = () => (auth ??= createAuth());
+/**
+ * Created on first use, so building the site needs no secrets.
+ * The driver never replaces a connection that failed to open, and `connect()` does.
+ * Once connected it returns straight away.
+ */
+export async function getAuth() {
+  const database = (client ??= createClient());
+  await database.connect().catch(() => database.connect());
+  return (auth ??= createAuth(database));
+}
 
 export type Auth = ReturnType<typeof createAuth>;
 export type Role = "buyer" | "seller" | "admin";
 
 /** The signed-in user, read once per request. Null when signed out or blocked. */
 export const getUser = cache(async () => {
-  const session = await getAuth().api.getSession({ headers: await headers() });
+  const session = await (await getAuth()).api.getSession({ headers: await headers() });
   if (!session || session.user.status === "blocked") return null;
   return { ...session.user, role: session.user.role as Role };
 });
