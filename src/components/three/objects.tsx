@@ -16,7 +16,7 @@ interface PartProps {
 }
 
 /** A solid piece with soft corners. Everything in the display case is made of these. */
-function Slab({ size, at = [0, 0, 0], turn = [0, 0, 0], color, round = 0.06 }: PartProps) {
+export function Slab({ size, at = [0, 0, 0], turn = [0, 0, 0], color, round = 0.06 }: PartProps) {
   const radius = Math.min(round, Math.min(...size) / 2.05);
   return (
     <RoundedBox args={size} radius={radius} smoothness={3} position={at} rotation={turn}>

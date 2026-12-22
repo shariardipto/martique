@@ -10,6 +10,7 @@ import { Finder } from "@/features/finder/finder";
 import { huedStyle, ProductGrid } from "@/features/products/product-card";
 import { CreatorCard } from "@/features/sellers/creator-card";
 import { plural } from "@/lib/format";
+import { Story } from "./story";
 import type { Product, Review, Store } from "@/lib/types";
 
 export const MoreLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -218,19 +219,22 @@ const steps = [
 
 export function HowItWorks() {
   return (
-    <Section title="How it works" text="From idea to file in about three minutes.">
-      <ol className="grid gap-8 md:grid-cols-3">
-        {steps.map(({ title, text }, index) => (
-          <li key={title} className="border-t-4 border-ink pt-5">
-            <span className="font-display text-6xl font-extrabold text-brand" aria-hidden>
-              {index + 1}
-            </span>
-            <h3 className="mt-3 text-2xl font-extrabold">{title}</h3>
-            <p className="mt-2 text-dim">{text}</p>
-          </li>
-        ))}
-      </ol>
-    </Section>
+    <>
+      <Story steps={steps} />
+      <Section title="How it works" text="From idea to file in about three minutes." className="lg:motion-safe:hidden">
+        <ol className="grid gap-8 md:grid-cols-3">
+          {steps.map(({ title, text }, index) => (
+            <li key={title} className="border-t-4 border-ink pt-5">
+              <span className="font-display text-6xl font-extrabold text-brand" aria-hidden>
+                {index + 1}
+              </span>
+              <h3 className="mt-3 text-2xl font-extrabold">{title}</h3>
+              <p className="mt-2 text-dim">{text}</p>
+            </li>
+          ))}
+        </ol>
+      </Section>
+    </>
   );
 }
 
