@@ -1,0 +1,133 @@
+import "server-only";
+import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import { attachDatabasePool } from "@vercel/functions";
+import { APIError, createAuthMiddleware } from "better-auth/api";
+import { betterAuth } from "better-auth/minimal";
+import { nextCookies } from "better-auth/next-js";
+import { jwt } from "better-auth/plugins";
+import { MongoClient } from "mongodb";
+import { headers } from "next/headers";
+import { cache } from "react";
+import { profileSchema, registerSchema } from "./validation";
+
+function required(name: string) {
+  const value = process.env[name];
+  if (!value) throw new Error(`Missing environment variable: ${name}`);
+  return value;
+}
+
+function createAuth() {
+  const client = new MongoClient(required("MONGODB_URI"), {
+    appName: "martique-web",
+    maxPoolSize: 5,
+    serverSelectionTimeoutMS: 8_000,
+  });
+  if (process.env.VERCEL) attachDatabasePool(client);
+
+  const baseURL = new URL(required("BETTER_AUTH_URL")).origin;
+  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
+
+  return betterAuth({
+    appName: "Martique",
+    baseURL,
+    secret: required("BETTER_AUTH_SECRET"),
+    trustedOrigins: [baseURL],
+    database: mongodbAdapter(client.db(process.env.MONGODB_DB_NAME || "martique"), { client }),
+
+    emailAndPassword: { enabled: true, minPasswordLength: 6, maxPasswordLength: 128, autoSignIn: true },
+    socialProviders:
+      GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET
+        ? {
+            google: {
+              clientId: GOOGLE_CLIENT_ID,
+              clientSecret: GOOGLE_CLIENT_SECRET,
+              prompt: "select_account",
+            },
+          }
+        : {},
+
+    user: {
+      modelName: "users",
+      additionalFields: {
+        // `input: false`: no request to sign up or edit a profile can set these.
+        role: { type: "string", required: false, defaultValue: "buyer", input: false },
+        status: { type: "string", required: false, defaultValue: "active", input: false },
+        phone: { type: "string", required: false },
+        bio: { type: "string", required: false },
+      },
+    },
+
+    // Always read the session from the database, so a block takes effect at once.
+    session: { cookieCache: { enabled: false } },
+
+    databaseHooks: {
+      user: {
+        create: {
+          // Everyone starts as a Buyer, however they sign up.
+          before: async (user) => ({ data: { ...user, role: "buyer", status: "active" } }),
+        },
+      },
+      session: {
+        create: {
+          before: async (session, ctx) => {
+            const user = await ctx?.context.internalAdapter.findUserById(session.userId);
+            if ((user as { status?: string } | null)?.status === "blocked") {
+              throw new APIError("FORBIDDEN", {
+                code: "ACCOUNT_BLOCKED",
+                message: "Your account is blocked. Please contact support.",
+              });
+            }
+          },
+        },
+      },
+    },
+
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        const schema =
+          ctx.path === "/sign-up/email" ? registerSchema : ctx.path === "/update-user" ? profileSchema : null;
+        if (!schema) return;
+        const result = schema.safeParse(ctx.body ?? {});
+        if (!result.success) {
+          throw new APIError("BAD_REQUEST", {
+            code: "INVALID_INPUT",
+            message: result.error.issues[0]?.message ?? "Please check the form.",
+          });
+        }
+      }),
+    },
+
+    plugins: [
+      jwt({
+        // Express checks these same three values. See src/middleware/auth.ts in the server.
+        jwt: { issuer: baseURL, audience: baseURL, expirationTime: "15m", definePayload: () => ({}) },
+        disableSettingJwtHeader: true,
+      }),
+      nextCookies(),
+    ],
+
+    disabledPaths: [
+      "/request-password-reset",
+      "/reset-password",
+      "/send-verification-email",
+      "/verify-email",
+      "/change-email",
+      "/delete-user",
+    ],
+  });
+}
+
+let auth: ReturnType<typeof createAuth> | undefined;
+
+/** Created on first use, so building the site needs no secrets. */
+export const getAuth = () => (auth ??= createAuth());
+
+export type Auth = ReturnType<typeof createAuth>;
+export type Role = "buyer" | "seller" | "admin";
+
+/** The signed-in user, read once per request. Null when signed out or blocked. */
+export const getUser = cache(async () => {
+  const session = await getAuth().api.getSession({ headers: await headers() });
+  if (!session || session.user.status === "blocked") return null;
+  return { ...session.user, role: session.user.role as Role };
+});
