@@ -3,6 +3,7 @@ import { Logo } from "@/components/brand/logo";
 import { SocialIcon } from "@/components/brand/social-icons";
 import { container } from "@/components/shared/section";
 import { assetTypes } from "@/lib/catalog";
+import { CONTACT_EMAIL, TEST_MODE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const groups = [
@@ -45,8 +46,8 @@ export function Footer() {
             A marketplace for digital products by independent creators. Pay once, download straight away.
           </p>
           <address className="mt-5 not-italic">
-            <a className="font-medium underline underline-offset-4" href="mailto:hello@martique.shop">
-              hello@martique.shop
+            <a className="font-medium underline underline-offset-4" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
             </a>
             <br />
             Dhaka, Bangladesh
@@ -82,8 +83,9 @@ export function Footer() {
           </nav>
         ))}
       </div>
-      <div className={cn(container, "border-t border-ink/15 py-6 text-sm")}>
-        © {new Date().getFullYear()} Martique. All rights reserved.
+      <div className={cn(container, "flex flex-wrap justify-between gap-x-8 gap-y-2 border-t border-ink/15 py-6 text-sm")}>
+        <p>© {new Date().getFullYear()} Martique. All rights reserved.</p>
+        {TEST_MODE && <p>Preview version: payments run in test mode, and some products and reviews are samples.</p>}
       </div>
     </footer>
   );

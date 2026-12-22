@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Globe } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -18,6 +19,12 @@ const regions: { id: Region; name: string; detail: string }[] = [
 
 export function RegionSwitch() {
   const region = useRegion();
+  const router = useRouter();
+  const choose = (next: Region) => {
+    changeRegion(next);
+    // Price filters depend on the currency.
+    router.refresh();
+  };
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -30,7 +37,7 @@ export function RegionSwitch() {
       <DropdownMenuContent align="end" className="w-72">
         <DropdownMenuLabel>Prices and payment</DropdownMenuLabel>
         {regions.map(({ id, name, detail }) => (
-          <DropdownMenuItem key={id} onSelect={() => changeRegion(id)} className="items-start gap-3 py-2.5">
+          <DropdownMenuItem key={id} onSelect={() => choose(id)} className="items-start gap-3 py-2.5">
             <Check className={region === id ? "mt-0.5 text-brand" : "invisible mt-0.5"} />
             <span>
               <span className="block font-semibold">{name}</span>

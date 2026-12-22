@@ -9,6 +9,7 @@ import { container } from "@/components/shared/section";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useShop } from "@/features/products/use-shop";
 import { dashboardOf, useLogout, useUser } from "@/lib/auth/use-user";
 import { cn } from "@/lib/utils";
 import { RegionSwitch } from "./region-switch";
@@ -18,6 +19,7 @@ export function Navbar() {
   const path = usePathname();
   const { user, loading } = useUser();
   const logout = useLogout();
+  const { cart, canShop } = useShop();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -35,7 +37,6 @@ export function Navbar() {
     ...(user ? [{ href: dashboardOf(user.role), label: "Dashboard" }] : []),
   ];
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
-  const canShop = !user || user.role !== "admin";
 
   return (
     <header
@@ -62,9 +63,14 @@ export function Navbar() {
         <div className="-mr-2 ml-auto flex items-center sm:mr-0 sm:gap-1.5">
           <RegionSwitch />
           {canShop && (
-            <Button asChild variant="ghost" size="icon" aria-label="Cart">
-              <Link href="/cart">
+            <Button asChild variant="ghost" size="icon" className="relative">
+              <Link href="/cart" aria-label={cart.length ? `Cart, ${cart.length} products` : "Cart"}>
                 <ShoppingBag className="size-5" />
+                {cart.length > 0 && (
+                  <span className="absolute top-1 right-1 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-ink px-1 text-[0.7rem] text-surface">
+                    {cart.length}
+                  </span>
+                )}
               </Link>
             </Button>
           )}
