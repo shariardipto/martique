@@ -130,7 +130,7 @@ export function DataTable<T>({ path, columns, rowKey, search, filters = [], empt
             <thead className="max-md:sr-only">
               <tr className="border-b border-line">
                 {columns.map(({ head, className }) => (
-                  <th key={head} scope="col" className={cn("px-4 py-3 font-semibold whitespace-nowrap text-dim", className)}>
+                  <th key={head} scope="col" className={cn("px-3 py-3 font-semibold whitespace-nowrap text-dim first:pl-4 last:pr-4", className)}>
                     {head}
                   </th>
                 ))}
@@ -144,7 +144,7 @@ export function DataTable<T>({ path, columns, rowKey, search, filters = [], empt
                       key={head}
                       data-label={wide ? undefined : head}
                       className={cn(
-                        "px-4 py-3.5 align-middle max-md:flex max-md:items-start max-md:gap-4 max-md:px-0 max-md:py-1.5",
+                        "px-3 py-3.5 align-middle first:pl-4 last:pr-4 max-md:flex max-md:items-start max-md:gap-4 max-md:px-0 max-md:py-1.5",
                         !wide && "max-md:justify-between max-md:text-right max-md:before:shrink-0 max-md:before:text-dim max-md:before:content-[attr(data-label)]",
                         className,
                       )}

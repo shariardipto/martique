@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, FileDown } from "lucide-react";
+import { Archive, ArrowLeft, FileDown, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Price } from "@/components/shared/price";
@@ -22,15 +22,15 @@ function ProductActions({ product }: { product: StaffProduct }) {
   const path = `/admin/products/${product.id}`;
   const sold = product.totalSales > 0;
   return (
-    <span className="flex flex-wrap items-center gap-2">
+    <span className="flex items-center gap-1">
       {product.status !== "approved" && product.status !== "archived" && (
         <Decide path={path} name={product.name} approved="Product approved" rejected="Product rejected" effect="The seller sees your reason next to the product and can fix it." />
       )}
       {product.status === "approved" && (
         <Ask
           trigger={
-            <Button size="sm" variant="ghost">
-              Archive
+            <Button size="icon-sm" variant="ghost" aria-label="Archive" title="Archive">
+              <Archive />
             </Button>
           }
           title="Archive this product?"
@@ -43,8 +43,8 @@ function ProductActions({ product }: { product: StaffProduct }) {
       {!(sold && product.status === "archived") && (
         <Ask
           trigger={
-            <Button size="sm" variant="ghost" className="text-danger">
-              Delete
+            <Button size="icon-sm" variant="ghost" className="text-danger" aria-label="Delete" title="Delete">
+              <Trash2 />
             </Button>
           }
           title="Delete this product?"
@@ -80,7 +80,7 @@ export function AdminProducts() {
             head: "Actions",
             wide: true,
             cell: (product) => (
-              <span className="flex flex-wrap items-center gap-2">
+              <span className="flex items-center gap-1">
                 <Button asChild size="sm" variant="outline">
                   <Link href={`/dashboard/admin/products/${product.id}`}>View</Link>
                 </Button>

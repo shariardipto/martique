@@ -71,7 +71,7 @@ export function MyProducts() {
           { head: "Category", cell: (product) => product.category.name },
           { head: "Price", cell: (product) => <Price price={product.price} /> },
           { head: "Sales", cell: (product) => product.totalSales },
-          { head: "Rating", cell: (product) => <Rating {...product.rating} /> },
+          { head: "Rating", cell: (product) => (product.rating.count ? <Rating {...product.rating} /> : <span className="text-sm whitespace-nowrap text-dim">None yet</span>) },
           {
             head: "Status",
             cell: (product) => (
@@ -88,7 +88,7 @@ export function MyProducts() {
             cell: (product) => (
               <span className="flex gap-2">
                 <Button asChild size="sm" variant="outline">
-                  <Link href={`/dashboard/seller/products/${product.id}`}>View details</Link>
+                  <Link href={`/dashboard/seller/products/${product.id}`}>View</Link>
                 </Button>
                 <RemoveButton product={product} />
               </span>

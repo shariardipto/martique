@@ -92,6 +92,11 @@
 }
 
 @layer base {
+  /* Grid children may shrink, so long words and rows of tabs never widen the page. */
+  .grid > * {
+    min-width: 0;
+  }
+
   * {
     @apply border-line outline-brand/40;
   }

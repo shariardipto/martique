@@ -18,7 +18,9 @@ import { ratingFilter } from "../seller/reviews";
 const Buyer = ({ buyer }: { buyer: { name: string; email: string } }) => (
   <div className="min-w-0">
     <p className="font-semibold">{buyer.name}</p>
-    <p className="text-sm break-all text-dim">{buyer.email}</p>
+    <p className="max-w-44 truncate text-sm text-dim" title={buyer.email}>
+      {buyer.email}
+    </p>
   </div>
 );
 
@@ -114,7 +116,7 @@ export function AdminPayments() {
             head: "Validation",
             cell: ({ validation, validatedAt }) => (
               <div className="text-sm max-md:text-right">
-                <p>{formatDateTime(validatedAt)}</p>
+                <p className="whitespace-nowrap">{formatDateTime(validatedAt)}</p>
                 {validation && (
                   <p className="text-dim">
                     {[validation.result, validation.method, validation.risk && `risk ${validation.risk}`].filter(Boolean).join(", ")}

@@ -33,7 +33,7 @@ interface DecideProps {
 export function Decide({ path, name, approved, rejected, effect }: DecideProps) {
   const approve = useAction(approved);
   return (
-    <span className="flex gap-2">
+    <span className="flex gap-1">
       <Button size="sm" disabled={approve.isPending} onClick={() => approve.mutate({ path, body: { decision: "approve" } })}>
         Approve
       </Button>
