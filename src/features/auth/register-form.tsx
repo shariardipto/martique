@@ -3,7 +3,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Loader2, X } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -14,11 +13,11 @@ import { UserAvatar } from "@/components/layout/user-menu";
 import { Button } from "@/components/ui/button";
 import { authClient, forgetToken } from "@/lib/auth/client";
 import { passwordRules, registerSchema } from "@/lib/auth/validation";
+import { leaveFor } from "@/lib/leave";
 import { cn } from "@/lib/utils";
 import { GoogleButton } from "./google-button";
 
 export function RegisterForm({ next }: { next: string }) {
-  const router = useRouter();
   const picker = useRef<HTMLInputElement>(null);
   const [photo, setPhoto] = useState<{ file: File; preview: string } | null>(null);
   const form = useForm<z.infer<typeof registerSchema>>({
@@ -46,9 +45,7 @@ export function RegisterForm({ next }: { next: string }) {
       if (uploaded) await authClient.updateUser({ image: uploaded });
       else toast.warning("Your photo didn't upload. You can add it in your profile.");
     }
-    toast.success("Welcome to Martique", { description: "Your account is ready." });
-    router.replace(next);
-    router.refresh();
+    leaveFor(next, "Welcome to Martique", "Your account is ready.");
   });
 
   return (

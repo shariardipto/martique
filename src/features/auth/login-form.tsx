@@ -3,7 +3,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
@@ -11,10 +10,10 @@ import { TextField } from "@/components/form/fields";
 import { Button } from "@/components/ui/button";
 import { authClient, forgetToken } from "@/lib/auth/client";
 import { loginSchema } from "@/lib/auth/validation";
+import { leaveFor } from "@/lib/leave";
 import { GoogleButton } from "./google-button";
 
 export function LoginForm({ next, notice }: { next: string; notice?: string }) {
-  const router = useRouter();
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
@@ -31,9 +30,7 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
       return;
     }
     forgetToken();
-    toast.success("Welcome back");
-    router.replace(next);
-    router.refresh();
+    leaveFor(next, "Welcome back");
   });
 
   return (
