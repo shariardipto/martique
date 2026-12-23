@@ -161,11 +161,12 @@ export const Steam = ({ x, y, size = 1, color = "#fff" }: { x: number; y: number
   </g>
 );
 
-export const Star = ({ x, y, r = 12, color = SAND, wait = 0 }: { x: number; y: number; r?: number; color?: string; wait?: number }) => (
+/** `still` is for stars whose whole picture twinkles, which is lighter work than one that twinkles inside a drawing. */
+export const Star = ({ x, y, r = 12, color = SAND, wait = 0, still }: { x: number; y: number; r?: number; color?: string; wait?: number; still?: boolean }) => (
   <path
     d={`M${x} ${y - r}q${r * 0.14} ${r * 0.86} ${r} ${r}q${-r * 0.86} ${r * 0.14} ${-r} ${r}q${-r * 0.14} ${-r * 0.86} ${-r} ${-r}q${r * 0.86} ${-r * 0.14} ${r} ${-r}z`}
     fill={color}
     stroke="none"
-    style={own(`twinkle 4.5s ${-wait}s ease-in-out infinite`)}
+    style={still ? undefined : own(`twinkle 4.5s ${-wait}s ease-in-out infinite`)}
   />
 );

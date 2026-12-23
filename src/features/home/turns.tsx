@@ -7,7 +7,7 @@ const TURN = 3200;
 
 /**
  * A list whose items take turns. The ones marked with `data-turn` get the value "on" one after the other, and `on:` in a class name answers to it.
- * An item you point at has its turn at once and keeps it. The items themselves stay on the server.
+ * An item you point at, or reach with the keyboard, has its turn at once and keeps it. The items themselves stay on the server.
  */
 export function Turns(props: ComponentProps<"ul">) {
   const list = useRef<HTMLUListElement>(null);
@@ -30,7 +30,7 @@ export function Turns(props: ComponentProps<"ul">) {
       stop();
       if (!calm && !held) timer = setInterval(() => give((now + 1) % items.length), TURN);
     };
-    const point = ({ target }: PointerEvent) => {
+    const point = ({ target }: Event) => {
       const index = items.findIndex((item) => item.contains(target as Node));
       held = index >= 0;
       if (!held) return go();
@@ -45,11 +45,15 @@ export function Turns(props: ComponentProps<"ul">) {
     seen.observe(root);
     root.addEventListener("pointerover", point);
     root.addEventListener("pointerleave", leave);
+    root.addEventListener("focusin", point);
+    root.addEventListener("focusout", leave);
     return () => {
       stop();
       seen.disconnect();
       root.removeEventListener("pointerover", point);
       root.removeEventListener("pointerleave", leave);
+      root.removeEventListener("focusin", point);
+      root.removeEventListener("focusout", leave);
     };
   }, []);
 

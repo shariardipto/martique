@@ -8,8 +8,25 @@ import { useEffect } from "react";
 export function SmoothScroll() {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ lerp: 0.12, anchors: true, autoRaf: true });
-    return () => lenis.destroy();
+    const lenis = new Lenis({ lerp: 0.12, anchors: true });
+    // Runs only while the page glides. Left on, it would make the browser build a new frame all the time, also when nothing moves.
+    let frame = 0;
+    const step = (time: number) => {
+      lenis.raf(time);
+      frame = lenis.isScrolling === "smooth" ? requestAnimationFrame(step) : 0;
+    };
+    const wake = () => {
+      if (frame) return;
+      lenis.time = 0;
+      frame = requestAnimationFrame(step);
+    };
+    lenis.on("virtual-scroll", wake);
+    addEventListener("click", wake);
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("click", wake);
+      lenis.destroy();
+    };
   }, []);
   // Drawings only move while their part of the page is near the window. Saves battery, and a rainbow draws itself when you reach it.
   useEffect(() => {

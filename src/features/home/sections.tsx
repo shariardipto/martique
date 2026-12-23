@@ -2,6 +2,7 @@ import { ArrowDownToLine, ArrowRight, Columns3, History, LockKeyhole, MessageCir
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FileScene, FindScene, PayScene } from "@/components/art/hills";
+import { NightCloud, SleepyMoon } from "@/components/art/balloons";
 import { Crab } from "@/components/art/beach";
 import { INK, SAND } from "@/components/art/kit";
 import { Ribbon } from "@/components/art/ribbon";
@@ -12,9 +13,7 @@ import { BubblePipe, BubbleRing, CreatorFace, PeekPipe } from "@/components/art/
 import { Bubbles, Chest, Edge, Fish, Shells, SideStars, Stars, Submarine, Weed } from "@/components/art/scenery";
 import { Evening, LabelStand, MelonStand, SafeStand, ToasterStand } from "@/components/art/stands";
 import { LayeredTitle } from "@/components/art/title";
-import { UserAvatar } from "@/components/layout/user-menu";
 import { formatMoney } from "@/components/shared/price";
-import { Stars as RatingStars } from "@/components/shared/rating";
 import { Reveal } from "@/components/shared/reveal";
 import { container, SectionHeading } from "@/components/shared/section";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -25,6 +24,7 @@ import { VerifiedBadge } from "@/features/sellers/verified-badge";
 import { plural } from "@/lib/format";
 import type { Category, Product, Review, Store } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { Balloons } from "./balloons";
 import { BestSellers } from "./best-sellers";
 import { Bottles } from "./bottles";
 import { Train } from "./train";
@@ -353,43 +353,24 @@ export function WhyMartique({ sample }: { sample?: Product }) {
 export function CustomerReviews({ reviews }: { reviews: Review[] }) {
   if (!reviews.length) return null;
   return (
-    <section className="night relative overflow-x-clip bg-stage pt-10 pb-20 sm:pb-28">
+    <section className="night relative overflow-hidden bg-stage pt-10 pb-24 sm:pb-28">
       <SideStars />
+      <SleepyMoon className="absolute top-4 left-[7%] hidden w-[15vw] max-w-60 md:block" />
+      <NightCloud className="absolute top-[16%] right-[5%] hidden w-[17vw] xl:block" />
+      <NightCloud className="absolute top-[52%] -left-[4%] w-[46vw] sm:w-[24vw]" />
+      <NightCloud className="absolute right-[-7%] bottom-[7%] w-[56vw] sm:w-[27vw]" />
+      <NightCloud className="absolute bottom-[3%] left-[24%] hidden w-[20vw] xl:block" />
       <Reveal className={cn(container, "relative")}>
         <SectionHeading title="What buyers say" text="Only people who bought a product can review it." />
-        <ul className="grid gap-x-7 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
-          {reviews.map((review) => (
-            <li key={review.id} className="day flex flex-col">
-              <div className="relative flex-1 rounded-3xl bg-surface p-6 sm:p-7">
-                <RatingStars value={review.rating} />
-                <blockquote className="mt-3 text-lg font-medium text-pretty">{review.comment}</blockquote>
-                <svg viewBox="0 0 40 30" aria-hidden className="absolute top-[calc(100%-2px)] left-8 w-9 fill-surface">
-                  <path d="M0 0h40Q22 8 8 30 12 12 0 0z" />
-                </svg>
-              </div>
-              <div className="night mt-8 flex items-center gap-3 pl-3">
-                <UserAvatar name={review.buyer.name} image={review.buyer.image} className="size-11" />
-                <div className="min-w-0">
-                  <p className="font-semibold">{review.buyer.name}</p>
-                  <p className="truncate text-sm text-dim">
-                    bought{" "}
-                    <Link href={`/products/${review.product.slug}`} className="text-ink underline underline-offset-4">
-                      {review.product.name}
-                    </Link>
-                  </p>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
       </Reveal>
+      <Balloons reviews={reviews} />
     </section>
   );
 }
 
 export function SellBand() {
   return (
-    <section className="night relative overflow-hidden bg-stage pt-6 pb-24 sm:pb-32">
+    <section className="night relative -mt-px overflow-hidden bg-stage pt-6 pb-24 sm:pb-32">
       <Stars className="-scale-x-100" />
       <svg viewBox="0 0 1440 760" aria-hidden fill="none" stroke={INK} strokeWidth={3} preserveAspectRatio="xMidYMax meet" className="pointer-events-none absolute bottom-0 left-1/2 hidden w-full min-w-[80rem] -translate-x-1/2 md:block">
         <Ribbon id="end-a" width={24} shade={[0, 200, 500, 560]} fade={[330, 0, 520, 0]} track={[[-200, 226], [268, 226, 118], [-92, 622, 100], [250, 622, 190], [400, 560, 190], [560, 606]]} />

@@ -261,6 +261,11 @@ main:has(> .night:last-child) ~ footer .edge {
     opacity: 0.55;
   }
 }
+@keyframes glimmer {
+  50% {
+    opacity: 0.35;
+  }
+}
 @keyframes flame {
   50% {
     transform: scaleX(0.72);
@@ -644,6 +649,11 @@ svg .dangle {
   }
   50% {
     transform: translateY(6px) rotate(1.4deg);
+  }
+}
+@keyframes hover-air {
+  50% {
+    transform: translateY(-12px);
   }
 }
 @keyframes sidle {

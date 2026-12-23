@@ -39,50 +39,38 @@ export const SideStars = () =>
       [98, 93, 0.8],
     ] as const
   ).map(([x, y, size], i) => (
-    <svg key={y} viewBox="-15 -15 30 30" aria-hidden className="pointer-events-none absolute w-4 lg:w-7" style={{ left: `${x}%`, top: `${y}%`, transform: `translateX(-50%) scale(${size})` }}>
-      <Star x={0} y={0} r={14} color={[SAND, "#8f8bc8", "#ff8455"][i % 3]!} wait={i * 0.5} />
+    <svg key={y} viewBox="-15 -15 30 30" aria-hidden className="pointer-events-none absolute w-4 lg:w-7" style={{ left: `${x}%`, top: `${y}%`, translate: "-50%", scale: size, animation: `twinkle 4.5s ${-i * 0.5}s ease-in-out infinite` }}>
+      <Star x={0} y={0} r={14} color={[SAND, "#8f8bc8", "#ff8455"][i % 3]!} still />
     </svg>
   ));
 
-/** Stars spread over a night section. */
+const sky = [
+  [92, 120, 14, SAND],
+  [240, 380, 9, "#8f8bc8"],
+  [60, 560, 11, "#ff8455"],
+  [330, 90, 7, SAND],
+  [430, 640, 12, SAND],
+  [640, 34, 8, "#8f8bc8"],
+  [760, 720, 9, "#ff8455"],
+  [930, 40, 11, SAND],
+  [1010, 560, 8, SAND],
+  [1120, 300, 10, "#8f8bc8"],
+  [1230, 96, 9, "#ff8455"],
+  [1350, 420, 14, SAND],
+  [1290, 690, 9, "#8f8bc8"],
+] as const;
+const dust = "M170 250h.1M500 220h.1M700 430h.1M840 330h.1M1070 200h.1M1180 520h.1M1400 210h.1M360 520h.1M30 330h.1M560 760h.1";
+
+/** Stars spread over a night section. One group stands still and two glimmer in turn. */
 export const Stars = ({ className }: { className?: string }) => (
-  <Art box="0 0 1440 800" fit="xMidYMin slice" className={cn("absolute inset-0 size-full", className)}>
-    {(
-      [
-        [92, 120, 14, SAND, 0],
-        [240, 380, 9, "#8f8bc8", 1],
-        [60, 560, 11, "#ff8455", 2],
-        [330, 90, 7, SAND, 3],
-        [430, 640, 12, SAND, 1.5],
-        [640, 34, 8, "#8f8bc8", 2.4],
-        [760, 720, 9, "#ff8455", 0.6],
-        [930, 40, 11, SAND, 3.4],
-        [1010, 560, 8, SAND, 2.2],
-        [1120, 300, 10, "#8f8bc8", 0.9],
-        [1230, 96, 9, "#ff8455", 1.8],
-        [1350, 420, 14, SAND, 2.8],
-        [1290, 690, 9, "#8f8bc8", 0.3],
-      ] as const
-    ).map(([x, y, r, color, wait]) => (
-      <Star key={x} {...{ x, y, r, color, wait }} />
+  <div aria-hidden className={cn("pointer-events-none absolute inset-0", className)}>
+    {[0, 1, 2].map((group) => (
+      <Art key={group} box="0 0 1440 800" fit="xMidYMin slice" className="absolute inset-0 size-full" style={group ? { animation: `glimmer 5s ${group * -2.5}s ease-in-out infinite` } : undefined}>
+        {sky.map(([x, y, r, color], i) => i % 3 === group && <Star key={x} {...{ x, y, r, color }} still />)}
+        {!group && <path d={dust} stroke={SAND} strokeWidth={6} opacity={0.55} />}
+      </Art>
     ))}
-    <g fill={SAND} stroke="none" opacity={0.55}>
-      {[
-        [170, 250],
-        [500, 220],
-        [700, 430],
-        [840, 330],
-        [1070, 200],
-        [1180, 520],
-        [1400, 210],
-        [360, 520],
-        [30, 330],
-        [560, 760],
-      ].map(([cx, cy]) => (
-        <circle key={cx} {...{ cx, cy }} r={3} />
-      ))}
-    </g>
-  </Art>
+  </div>
 );
 
 /** The machine that says yes: a card goes in, a tick comes out. */
