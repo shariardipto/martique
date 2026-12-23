@@ -91,7 +91,7 @@ export function Finder({ recolour = false }: { recolour?: boolean }) {
         ))}
       </div>
 
-      <div ref={results} aria-live="polite" className="scroll-mt-28">
+      <div ref={results} aria-live="polite" className="scroll-mt-24">
         {ask.isPending && (
           <div className="mt-10 flex items-center gap-5 [perspective:600px]">
             <LogoMark className="h-12 animate-[fold_1.6s_ease-in-out_infinite]" />

@@ -53,7 +53,7 @@ export function Navbar() {
         scrolled && "shadow-[0_3px_0_var(--outline)]",
       )}
     >
-      <div className={cn(container, "flex h-18 items-center gap-2 sm:gap-6 lg:grid lg:h-22 lg:grid-cols-[1fr_auto_1fr]")}>
+      <div className={cn(container, "flex h-18 items-center gap-2 sm:gap-6 lg:grid lg:grid-cols-[1fr_auto_1fr]")}>
         <nav aria-label="Main" className="hidden items-center gap-1 justify-self-start rounded-full border-2 border-ink/15 p-1 lg:flex">
           {links.filter(({ menuOnly }) => !menuOnly).map(({ href, label }) => (
             <Link
@@ -67,7 +67,7 @@ export function Navbar() {
           ))}
         </nav>
 
-        <Logo stacked />
+        <Logo short />
 
         <div className="-mr-2 ml-auto flex items-center sm:mr-0 sm:gap-1.5 lg:justify-self-end">
           {quickSearch && <SearchForm compact className="mr-1.5 hidden w-40 lg:flex xl:w-56" />}

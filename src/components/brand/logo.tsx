@@ -14,17 +14,14 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-/** `stacked` puts the M above the name on computers. Phones keep them side by side. */
-export function Logo({ className, stacked }: { className?: string; stacked?: boolean }) {
+/** `short` shows only the M on computers. The name stays there for screen readers. */
+export function Logo({ className, short }: { className?: string; short?: boolean }) {
   return (
-    <Link
-      href="/"
-      className={cn("group/logo inline-flex items-center gap-2.5 rounded-sm", stacked && "lg:flex-col lg:gap-1", className)}
-    >
-      <span className="grid size-9 shrink-0 place-items-center rounded-[0.7rem] bg-[oklch(0.5_0.16_var(--h))] text-white transition-transform duration-300 group-hover/logo:-rotate-6 sm:size-10">
-        <LogoMark className="h-5 sm:h-[1.4rem]" />
-      </span>
-      <span className={cn("font-groovy text-[1.3rem] leading-none sm:text-[1.65rem]", stacked && "lg:text-[1.35rem]")}>
+    <Link href="/" className={cn("group/logo inline-flex items-center gap-2.5 rounded-sm", className)}>
+      <LogoMark
+        className={cn("h-7 transition-transform duration-300 group-hover/logo:-rotate-6 sm:h-8", short && "lg:h-11")}
+      />
+      <span className={cn("font-groovy text-[1.3rem] leading-none sm:text-[1.65rem]", short && "lg:sr-only")}>
         Martique
       </span>
     </Link>
