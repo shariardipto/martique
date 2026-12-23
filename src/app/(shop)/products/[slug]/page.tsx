@@ -3,9 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
-import { Crate, Valance } from "@/components/art/counter";
-import { Edge, SideStars } from "@/components/art/scenery";
+import { Crate } from "@/components/art/counter";
+import { Edge } from "@/components/art/scenery";
 import { Burst } from "@/components/art/till";
+import { CounterBack, Promises, type Promised } from "@/components/shared/counter-back";
 import type { PriceView } from "@/components/shared/price";
 import { Rating } from "@/components/shared/rating";
 import { container, Section } from "@/components/shared/section";
@@ -77,11 +78,11 @@ function Saving({ price }: { price: PriceView }) {
   );
 }
 
-const promises = [
+const promises: Promised = [
   [Download, "Instant download"],
   [Wallet, "Pay once"],
   [RefreshCw, "Free updates"],
-] as const;
+];
 
 /** The first page of reviews comes with the page, a moment after the rest. If that fails, the browser asks again. */
 async function FirstReviews({ product }: { product: ProductDetail }) {
@@ -90,9 +91,6 @@ async function FirstReviews({ product }: { product: ProductDetail }) {
     : undefined;
   return <ProductReviews product={product} first={first} />;
 }
-
-/** A strip that is as wide as the window, behind one or more rows of the grid. */
-const wide = "absolute inset-y-0 left-1/2 w-screen -translate-x-1/2";
 
 export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
   const { related, ...product } = await getProduct((await params).slug);
@@ -117,21 +115,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
       {/* The counter of the shop: the open box on the left, the till on the right. On phones the till comes after the counter. */}
       <section className="relative overflow-x-clip">
         <div className={cn(container, "relative grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_24.5rem] lg:gap-x-6 xl:grid-cols-[minmax(0,1fr)_28rem]")}>
-          <div aria-hidden className="relative col-span-full col-start-1 row-start-1 row-end-4">
-            <div className={cn("night bg-stage", wide)}>
-              <SideStars />
-            </div>
-          </div>
-          <div aria-hidden className="relative col-span-full col-start-1 row-start-3 h-25">
-            <div className={cn("border-t-[3px] border-char bg-[#e9b878]", wide)}>
-              <div className="h-4 border-b-[3px] border-char/80 bg-[#f6d6a5]" />
-            </div>
-          </div>
-          <div aria-hidden className="relative col-span-full col-start-1 row-start-4 h-[43px]">
-            <div className={wide}>
-              <Valance className="border-t-[3px] border-char bg-paper" />
-            </div>
-          </div>
+          <CounterBack />
 
           <nav aria-label="Breadcrumb" className="night relative col-span-full col-start-1 row-start-1 flex flex-wrap gap-x-2 pt-5 pb-8 sm:pb-10">
             <Link href="/explore" className="underline-offset-4 hover:underline">
@@ -175,13 +159,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
               </div>
             </Till>
           </div>
-          <ul className="relative flex flex-wrap justify-center gap-x-5 gap-y-2 text-[0.95rem] font-semibold text-char max-lg:col-start-1 max-lg:row-start-6 max-lg:pt-6 lg:col-start-2 lg:row-start-3 lg:flex-nowrap lg:items-center lg:justify-between lg:gap-x-2 lg:pt-6 lg:max-xl:text-sm xl:px-3 xl:text-base">
-            {promises.map(([Icon, words]) => (
-              <li key={words} className="flex items-center gap-1.5 whitespace-nowrap">
-                <Icon aria-hidden className="size-4.5 shrink-0" /> {words}
-              </li>
-            ))}
-          </ul>
+          <Promises list={promises} className="max-lg:col-start-1 max-lg:row-start-6 lg:col-start-2 lg:pt-6" />
         </div>
       </section>
 
