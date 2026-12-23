@@ -32,7 +32,6 @@ export function Navbar() {
   const links = [
     { href: "/", label: "Home" },
     { href: "/explore", label: "Explore Products" },
-    ...(user?.role === "seller" || user?.role === "admin" ? [] : [{ href: "/become-a-seller", label: "Become a Seller" }]),
     ...(user ? [{ href: dashboardOf(user.role), label: "Dashboard" }] : []),
   ];
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
