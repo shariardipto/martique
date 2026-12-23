@@ -37,7 +37,7 @@ export function Navbar() {
 
   const links: { href: string; label: string; menuOnly?: boolean }[] = [
     { href: "/", label: "Home" },
-    { href: "/explore", label: "Explore Products" },
+    { href: "/explore", label: "Products" },
     ...(user?.role === "seller" || user?.role === "admin"
       ? []
       : [{ href: "/become-a-seller", label: "Become a Seller", menuOnly: true }]),
