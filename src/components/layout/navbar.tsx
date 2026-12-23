@@ -29,9 +29,12 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const links = [
+  const links: { href: string; label: string; menuOnly?: boolean }[] = [
     { href: "/", label: "Home" },
     { href: "/explore", label: "Explore Products" },
+    ...(user?.role === "seller" || user?.role === "admin"
+      ? []
+      : [{ href: "/become-a-seller", label: "Become a Seller", menuOnly: true }]),
     ...(user ? [{ href: dashboardOf(user.role), label: "Dashboard" }] : []),
   ];
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
@@ -46,7 +49,7 @@ export function Navbar() {
       <div className={cn(container, "flex h-18 items-center gap-2 sm:gap-6")}>
         <Logo />
         <nav aria-label="Main" className="ml-4 hidden items-center gap-1 lg:flex">
-          {links.map(({ href, label }) => (
+          {links.filter(({ menuOnly }) => !menuOnly).map(({ href, label }) => (
             <Link
               key={href}
               href={href}
