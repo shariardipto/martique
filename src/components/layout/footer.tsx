@@ -6,7 +6,7 @@ import { Logo } from "@/components/brand/logo";
 import { SocialIcon } from "@/components/brand/social-icons";
 import { container } from "@/components/shared/section";
 import { assetTypes } from "@/lib/catalog";
-import { CONTACT_EMAIL, TEST_MODE } from "@/lib/site";
+import { CONTACT_EMAIL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const groups = [
@@ -94,7 +94,6 @@ export function Footer() {
         <Bit className="absolute right-8 bottom-full hidden w-28 xl:block" />
         <div className="flex flex-wrap justify-between gap-x-8 gap-y-2 border-t-2 border-ink py-6 text-sm">
           <p>© {new Date().getFullYear()} Martique. All rights reserved.</p>
-          {TEST_MODE && <p>Preview version: payments run in test mode, and some products and reviews are samples.</p>}
         </div>
       </div>
     </footer>
