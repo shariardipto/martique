@@ -25,6 +25,7 @@ export function Hero() {
   const [index, setIndex] = useState(FIRST);
   const [touched, setTouched] = useState(false);
   const root = useRef<HTMLElement>(null);
+  const types = useRef<HTMLDivElement>(null);
   const current = assetTypes[index]!;
   const [wanted, setWanted] = useState(false);
   const [drawn, setDrawn] = useState(false);
@@ -50,6 +51,14 @@ export function Hero() {
     setHue(current.hue);
   }, [current.hue]);
   useEffect(() => () => setHue(BRAND_HUE), []);
+
+  // On phones the row scrolls sideways, so bring the chosen type to the middle.
+  useEffect(() => {
+    const row = types.current;
+    const tab = row?.children[index] as HTMLElement | undefined;
+    if (!row || !tab || row.scrollWidth <= row.clientWidth) return;
+    row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: still ? "auto" : "smooth" });
+  }, [index, still]);
 
   // Turns by itself until the visitor takes over or scrolls away.
   useEffect(() => {
@@ -116,15 +125,13 @@ export function Hero() {
 
       <Wave className="relative z-[2] -mt-14 -mb-px sm:-mt-24" />
       <div className="day relative z-10 bg-paper pt-2 pb-4">
-        <Fold className="absolute bottom-full left-[6%] z-10 -mb-8 hidden w-32 motion-safe:animate-[bob_5s_ease-in-out_infinite] lg:block" />
-        <div className={cn(container, "flex items-center gap-3")}>
-          <Button variant="ghost" size="icon-sm" aria-label="Previous type" onClick={() => show(index - 1)}>
-            <ArrowLeft />
-          </Button>
+        <Fold className="absolute bottom-full left-[6%] z-10 -mb-8 hidden w-32 motion-safe:animate-[bob_5s_ease-in-out_infinite] xl:block" />
+        <div className={cn(container, "flex flex-col items-center gap-4")}>
           <div
+            ref={types}
             role="tablist"
             aria-label="Product types"
-            className="flex flex-1 gap-1 overflow-x-auto [scrollbar-width:none] lg:justify-center"
+            className="relative -mx-5 flex max-w-[100vw] gap-1.5 self-stretch overflow-x-auto px-7 [mask-image:linear-gradient(90deg,transparent,#000_1.75rem,#000_calc(100%-1.75rem),transparent)] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 sm:[mask-image:none]"
             onKeyDown={(event) => {
               const move = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
               if (!move) return;
@@ -134,7 +141,7 @@ export function Hero() {
               tabs[(index + move + tabs.length) % tabs.length]?.focus();
             }}
           >
-            {assetTypes.map(({ slug, name }, i) => (
+            {assetTypes.map(({ slug, name, hue }, i) => (
               <button
                 key={slug}
                 type="button"
@@ -142,21 +149,32 @@ export function Hero() {
                 aria-selected={i === index}
                 tabIndex={i === index ? 0 : -1}
                 onClick={() => show(i)}
-                className="rounded-full border-2 border-transparent px-4 py-2 font-medium whitespace-nowrap transition-colors hover:bg-ink/8 aria-selected:border-ink aria-selected:bg-pop"
+                className="flex shrink-0 items-center gap-2 rounded-full border-2 border-transparent px-3.5 py-2 font-medium whitespace-nowrap lg:max-xl:px-2.5 lg:max-xl:text-[0.92rem] transition-colors hover:bg-ink/8 aria-selected:border-ink aria-selected:bg-pop"
               >
+                <span
+                  aria-hidden
+                  style={{ "--h": hue } as React.CSSProperties}
+                  className="hued size-3 rounded-full border-2 border-outline bg-pop"
+                />
                 {name}
               </button>
             ))}
           </div>
-          <Button variant="ghost" size="icon-sm" aria-label="Next type" onClick={() => show(index + 1)}>
-            <ArrowRight />
-          </Button>
-          <Link
-            href={`/explore?category=${current.slug}`}
-            className="hidden font-semibold whitespace-nowrap underline underline-offset-4 md:block"
-          >
-            See all {current.name}
-          </Link>
+          {/* The link keeps one width, so the arrows stay under the pointer. */}
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon-sm" aria-label="Previous type" onClick={() => show(index - 1)}>
+              <ArrowLeft />
+            </Button>
+            <Link
+              href={`/explore?category=${current.slug}`}
+              className="min-w-56 text-center font-semibold whitespace-nowrap underline underline-offset-4"
+            >
+              See all {current.name}
+            </Link>
+            <Button variant="ghost" size="icon-sm" aria-label="Next type" onClick={() => show(index + 1)}>
+              <ArrowRight />
+            </Button>
+          </div>
         </div>
       </div>
     </section>
