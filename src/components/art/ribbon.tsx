@@ -1,48 +1,34 @@
 "use client";
 
-/* The rainbow. Worked out in the browser too, so only its few corner points travel with the page. */
+/* The rainbow: only straight lines and true circles, so its bands stay parallel and equally wide the whole way. */
 
-export type Point = [number, number];
+/** A place where the rainbow turns: x, y, and the radius of the bend. The first and the last one are its ends. */
+export type Corner = [x: number, y: number, radius?: number];
 
-/** Points along a smooth curve through all the given ones. */
-function curve(points: Point[], steps = 3): Point[] {
-  const at = (i: number) => points[Math.max(0, Math.min(points.length - 1, i))]!;
-  const mix = (a: number, b: number, c: number, d: number, t: number) =>
-    0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
-  const line = points.slice(0, -1).flatMap((_, i) => {
-    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
-    return Array.from({ length: steps }, (_, k): Point => [mix(a[0], b[0], c[0], d[0], k / steps), mix(a[1], b[1], c[1], d[1], k / steps)]);
-  });
-  return [...line, points.at(-1)!];
-}
+const near = (value: number) => Math.round(value * 10) / 10;
 
-/** The same curve, moved sideways. `offset` may change along the way. */
-function beside(line: Point[], offset: (t: number) => number) {
-  return line
-    .map(([x, y], i) => {
-      const [px, py] = line[Math.max(0, i - 1)]!;
-      const [nx, ny] = line[Math.min(line.length - 1, i + 1)]!;
-      const length = Math.hypot(nx - px, ny - py) || 1;
-      const by = offset(i / (line.length - 1));
-      return [x - ((ny - py) / length) * by, y + ((nx - px) / length) * by] as Point;
-    });
-}
-
-/** The points as one smooth line, written short: every number counts from the point before it. */
-function smooth(list: Point[]) {
-  const near = (value: number) => Math.round(value * 10) / 10;
-  const p = list.map(([x, y]) => [near(x), near(y)] as const);
-  return p
-    .slice(1)
-    .map(([x, y], i) => {
-      const [x0, y0] = p[i]!;
-      const [xa, ya] = p[Math.max(0, i - 1)]!;
-      const [xb, yb] = p[Math.min(p.length - 1, i + 2)]!;
-      return `c${[(x - xa) / 6, (y - ya) / 6, x - x0 - (xb - x0) / 6, y - y0 - (yb - y0) / 6, x - x0, y - y0].map(near).join(" ")}`;
+/** The outline `by` to the right of the middle line. Each bend is a piece of a circle around the same centre. */
+function edge(corners: Corner[], by: number) {
+  const towards = (a: Corner, b: Corner): [number, number] => {
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+  };
+  return corners
+    .map((corner, i) => {
+      const [x, y, r = 0] = corner;
+      const from = i > 0 ? towards(corners[i - 1]!, corner) : undefined;
+      const to = i < corners.length - 1 ? towards(corner, corners[i + 1]!) : undefined;
+      const beside = ([dx, dy]: [number, number], along: number) => `${near(x + dx * along - dy * by)} ${near(y + dy * along + dx * by)}`;
+      if (!from) return `M${beside(to!, 0)}`;
+      if (!to) return `L${beside(from, 0)}`;
+      const right = from[0] * to[1] - from[1] * to[0] > 0;
+      const same = from[0] * to[0] + from[1] * to[1];
+      const cut = r * Math.sqrt((1 - same) / (1 + same));
+      const radius = near(right ? r - by : r + by);
+      return `L${beside(from, -cut)}A${radius} ${radius} 0 0 ${right ? 1 : 0} ${beside(to, cut)}`;
     })
     .join("");
 }
-const start = (list: Point[]) => list[0]!.map((value) => value.toFixed(1)).join(" ");
 
 /** Four bands around the hue of the page. At the shop's own hue: violet, pink, orange and yellow. */
 const bands: [turn: number, from: [number, number], to: [number, number]][] = [
@@ -54,9 +40,10 @@ const bands: [turn: number, from: [number, number], to: [number, number]][] = [
 
 interface RibbonProps {
   id: string;
-  points: Point[];
-  /** Width of one band at the start and at the end. */
-  width?: [number, number];
+  /** The way it goes. Every bend needs a radius of more than two bands. */
+  track: Corner[];
+  /** Width of one band. */
+  width: number;
   /** Where the colours go from deep to pale: x1, y1, x2, y2. */
   shade: [number, number, number, number];
   /** Wait before it is drawn, in seconds. */
@@ -66,10 +53,9 @@ interface RibbonProps {
   fade?: [number, number, number, number];
 }
 
-export function Ribbon({ id, points, width = [40, 40], shade, wait = 0, flip, fade }: RibbonProps) {
-  const line = curve(points);
-  const wide = (t: number) => width[0] + (width[1] - width[0]) * t;
-  const edges = Array.from({ length: bands.length + 1 }, (_, i) => beside(line, (t) => (i - bands.length / 2) * wide(t) * (flip ? -1 : 1)));
+export function Ribbon({ id, track, width, shade, wait = 0, flip, fade }: RibbonProps) {
+  const back = [...track].reverse();
+  const side = (i: number) => (i - bands.length / 2) * width * (flip ? -1 : 1);
   const [x1, y1, x2, y2] = shade;
   return (
     <g strokeWidth={3}>
@@ -87,14 +73,13 @@ export function Ribbon({ id, points, width = [40, 40], shade, wait = 0, flip, fa
           </linearGradient>
         )}
         <mask id={`${id}m`} maskUnits="userSpaceOnUse" x="-400" y="-400" width="2400" height="2600">
-          <path d={`M${start(line)}${smooth(line)}`} fill="none" stroke={fade ? `url(#${id}f)` : "#fff"} strokeLinecap="butt" strokeWidth={Math.max(...width) * bands.length + 30} pathLength={1} strokeDasharray="1 2" style={{ animation: `draw 1.7s ${wait}s cubic-bezier(.5,0,.25,1) both` }} />
+          <path d={edge(track, 0)} fill="none" stroke={fade ? `url(#${id}f)` : "#fff"} strokeLinecap="butt" strokeWidth={width * bands.length + 30} pathLength={1} strokeDasharray="1 2" style={{ animation: `draw 1.7s ${wait}s cubic-bezier(.5,0,.25,1) both` }} />
         </mask>
       </defs>
       <g mask={`url(#${id}m)`}>
-        {bands.map(([turn], i) => {
-          const back = [...edges[i + 1]!].reverse();
-          return <path key={turn} d={`M${start(edges[i]!)}${smooth(edges[i]!)}L${start(back)}${smooth(back)}z`} fill={`url(#${id}${i})`} />;
-        })}
+        {bands.map(([turn], i) => (
+          <path key={turn} d={`${edge(track, side(i))}${edge(back, -side(i + 1)).replace("M", "L")}z`} fill={`url(#${id}${i})`} />
+        ))}
       </g>
     </g>
   );

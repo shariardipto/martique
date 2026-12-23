@@ -53,27 +53,27 @@ export const Machine = ({ box = "0 0 1440 470", children, ...props }: ArtProps &
     {/* left: the pipe that feeds the machine */}
     <Pipe d="M-20 250H60q40 0 40-40V120" width={30} />
     <Joint x={100} y={124} w={46} h={18} />
-    <Pipe d="M150 446V390q0-44 44-44H560q38 0 38-38V214q0-40 40-40h34q34 0 34 34v44q0 40 40 40H880q42 0 42-42V178q0-42 42-42h332q44 0 44 44t-44 44h-40" width={30} />
+    <Pipe d="M150 446V390q0-44 44-44H540q40 0 40-40V236q0-40 40-40h20q40 0 40 40v70q0 40 40 40H1290q40 0 40-40V264q0-40-40-40h-44" width={30} />
     <Joint x={150} y={446} w={46} h={18} />
     <path d="M150 474c-9 13-13 19-13 26a13 13 0 0 0 26 0c0-7-4-13-13-26z" fill="url(#pink)" />
     <Joint x={250} y={346} h={46} />
     <Joint x={512} y={346} h={46} />
-    <circle cx={598} cy={262} r={25} fill="url(#steel)" />
-    <circle cx={598} cy={262} r={16} fill="url(#orange)" />
-    <path d="M598 262l7-8" />
+    <circle cx={580} cy={268} r={25} fill="url(#steel)" />
+    <circle cx={580} cy={268} r={16} fill="url(#orange)" />
+    <path d="M580 268l7-8" />
 
     <Dials />
 
     {/* right: the funnel */}
-    <path d="M742 270q34-12 70 0v44q-36 12-70 0z" fill="url(#cream)" />
-    <Joint x={1040} y={136} h={46} />
+    <path d="M742 324q34-12 70 0v44q-36 12-70 0z" fill="url(#cream)" />
+    <Joint x={1040} y={346} h={46} />
     <Pipe d="M1460 70h-60q-40 0-40-40v-56" width={30} />
     <Joint x={1360} y={-26} w={46} h={18} />
     <Joint x={1240} y={224} w={18} h={50} />
     {children}
-    <path d="M1160 158l72 44v44l-72 44z" fill="url(#yellow)" />
-    <path d="M1146 146h16v156h-16z" fill="url(#orange)" />
-    <path d="M1172 190v68" stroke="#fff" strokeWidth={5} />
+    <path d="M1160 148l72 54v44l-72 54z" fill="url(#yellow)" />
+    <path d="M1146 134h16v180h-16z" fill="url(#orange)" />
+    <path d="M1173 184v80" stroke="#fff" strokeWidth={5} />
   </Art>
 );
 

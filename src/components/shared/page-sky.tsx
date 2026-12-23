@@ -20,7 +20,7 @@ export function PageSky({ title, children, art, className }: PageSkyProps) {
       <SideStars />
       <Stars className="left-[62%] hidden w-[38%] lg:block" />
       <svg viewBox="0 0 900 460" aria-hidden fill="none" stroke={INK} strokeWidth={3} className="pointer-events-none absolute -top-2 -right-16 xl:-right-20 hidden h-[30rem] opacity-95 lg:block">
-        <Ribbon id="page" width={[28, 24]} shade={[260, 0, 900, 420]} points={[[290, -110], [340, 40], [440, 140], [560, 152], [650, 84], [700, 0], [768, -44], [842, -8], [866, 86], [828, 190], [800, 290], [826, 390], [900, 480]]} />
+        <Ribbon id="page" width={25} shade={[260, 0, 900, 420]} track={[[270, -160], [545, 270, 104], [740, -190, 96], [960, 560]]} />
       </svg>
       <div className={cn(container, "relative grid items-end gap-x-10 pt-10 sm:pt-16", Boolean(art) && "lg:grid-cols-[1fr_20rem]", className)}>
         <div className="pb-4">

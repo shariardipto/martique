@@ -414,8 +414,8 @@ export function SellBand() {
     <section className="night relative overflow-hidden bg-stage pt-6 pb-24 sm:pb-32">
       <Stars className="-scale-x-100" />
       <svg viewBox="0 0 1440 760" aria-hidden fill="none" stroke={INK} strokeWidth={3} preserveAspectRatio="xMidYMax meet" className="pointer-events-none absolute bottom-0 left-1/2 hidden w-full min-w-[80rem] -translate-x-1/2 md:block">
-        <Ribbon id="end-a" width={[30, 7]} shade={[0, 200, 500, 560]} fade={[330, 0, 520, 0]} points={[[-160, 250], [-20, 236], [90, 290], [112, 390], [40, 480], [-10, 560], [40, 625], [150, 620], [260, 566], [370, 560], [450, 600], [530, 606]]} />
-        <Ribbon id="end-b" flip width={[30, 7]} shade={[1440, 200, 940, 560]} fade={[1110, 0, 920, 0]} points={[[1600, 250], [1460, 236], [1350, 290], [1328, 390], [1400, 480], [1450, 560], [1400, 625], [1290, 620], [1180, 566], [1070, 560], [990, 600], [910, 606]]} />
+        <Ribbon id="end-a" width={24} shade={[0, 200, 500, 560]} fade={[330, 0, 520, 0]} track={[[-200, 226], [268, 226, 118], [-92, 622, 100], [250, 622, 190], [400, 560, 190], [560, 606]]} />
+        <Ribbon id="end-b" flip width={24} shade={[1440, 200, 940, 560]} fade={[1110, 0, 920, 0]} track={[[1640, 226], [1172, 226, 118], [1532, 622, 100], [1190, 622, 190], [1040, 560, 190], [880, 606]]} />
       </svg>
       <Glow className="absolute top-14 left-[13%] hidden w-40 xl:block" />
       <div className="relative mx-auto flex max-w-3xl flex-col items-center px-5 text-center">

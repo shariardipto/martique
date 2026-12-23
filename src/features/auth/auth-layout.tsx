@@ -22,9 +22,9 @@ export function AuthLayout({ title, text, art, children }: AuthLayoutProps) {
       <svg viewBox="0 0 1440 860" aria-hidden fill="none" stroke={INK} strokeWidth={3} preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 size-full">
         <Ribbon
           id="door"
-          width={[44, 32]}
+          width={38}
           shade={[0, 800, 1440, 100]}
-          points={[[-160, 700], [0, 756], [200, 770], [400, 742], [600, 690], [780, 620], [900, 520], [960, 400], [1030, 280], [1150, 200], [1300, 190], [1420, 250], [1560, 330]]}
+          track={[[-160, 752], [640, 752, 340], [1080, 214, 240], [1330, 214, 200], [1600, 420]]}
         />
       </svg>
       <div className={cn(container, "relative grid items-center gap-x-16 gap-y-8 pt-8 pb-16 lg:min-h-[calc(100svh-4.5rem)] lg:grid-cols-[1fr_30rem] lg:pb-24")}>

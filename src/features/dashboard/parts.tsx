@@ -25,7 +25,7 @@ export function PageHeader({ title, text, action, art }: PageHeaderProps) {
       {art && (
         <>
           <svg viewBox="0 0 1100 220" aria-hidden fill="none" stroke={INK} strokeWidth={3} preserveAspectRatio="xMaxYMid slice" className="pointer-events-none absolute inset-0 hidden size-full lg:block">
-            <Ribbon id="banner" width={[17, 20]} shade={[560, 0, 1100, 200]} points={[[590, -70], [620, 20], [690, 90], [790, 110], [880, 70], [950, 40], [1030, 70], [1070, 150], [1090, 260]]} />
+            <Ribbon id="banner" width={18} shade={[560, 0, 1100, 200]} track={[[540, -140], [770, 190, 80], [980, -60, 80], [1100, 260]]} />
           </svg>
           <div className="absolute right-12 -bottom-2 hidden h-46 *:h-full *:w-auto lg:block">{art}</div>
         </>
