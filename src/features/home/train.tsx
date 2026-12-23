@@ -113,7 +113,7 @@ export function Train({ categories }: { categories: Category[] }) {
       const passed = Math.min(time - last, 50) / 1000;
       last = time;
       const waits = calm || now.near || now.held || now.aim !== null;
-      slide += ((waits ? 0 : car * 0.09) - slide) * (1 - Math.exp(-passed / 0.3));
+      slide += ((waits ? 0 : car * 0.03) - slide) * (1 - Math.exp(-passed / 0.3));
       slid = (slid + slide * passed) % round;
       town.current!.style.translate = `${slid}px`;
       if (now.aim !== null) {
