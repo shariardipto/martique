@@ -9,3 +9,16 @@ export const beltImage = `url("data:image/svg+xml,${encodeURIComponent(
 export const bridgeImage = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' width='360' height='212' fill='none' stroke='#2e2c2f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><linearGradient id='a' x2='0' y2='1'><stop stop-color='#ffbb8c'/><stop offset='1' stop-color='#ff9160'/></linearGradient><path d='M-4 15h368' stroke='#b4aa99' stroke-width='10' stroke-dasharray='14 16' stroke-linecap='butt'/><path d='M-4 4h368v7h-368z' fill='#d3cabb'/><path d='M-4 42h368v154h-54v-14q0-88-126-88t-126 88v14h-62z' fill='url(#a)'/><path d='M46 182q2-104 142-104t142 104' stroke-width='2.500'/><path d='M66 108l-12-12M100 88l-8-13M142 80l-4-15M188 78v-15M234 80l4-15M276 88l8-13M310 108l12-12M48 142l-14-6M328 142l14-6' stroke-width='2.500'/><path d='M-4 21h368v22h-368z' fill='#ffe1a3'/><path d='M8 32h.1M68 32h.1M128 32h.1M188 32h.1M248 32h.1M308 32h.1' stroke-width='6'/><path d='M8 70h22M2 120h16M10 158h26M344 96h14M334 166h18' stroke-width='2.500'/><path d='M-4 180h72q6 0 6 6v8q0 6-6 6h-72zM364 180h-60q-6 0-6 6v8q0 6 6 6h60z' fill='#efe6d5'/><path d='M96 196q9 7 18 0t18 0 18 0M212 188q9 7 18 0t18 0 18 0' stroke-width='2.500'/></svg>`,
 )}")`;
+
+/** The top of the water: cups that meet in points, with a white line of foam. Repeats sideways every `wide`. */
+export const waveImage = (wide: number, water: string) => {
+  const cup = (x: number, y: number, deep: number, gap: number) => `M${x + gap} ${y}q${wide / 2 - gap} ${deep} ${wide - 2 * gap} 0`;
+  return `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='${wide}' height='56' fill='none' stroke-linecap='round' stroke-linejoin='round'><path d='M${-wide} 5q${wide / 2} 44 ${wide} 0q${wide / 2} 44 ${wide} 0q${wide / 2} 44 ${wide} 0V60H${-wide}z' fill='${water}' stroke='#2e2c2f' stroke-width='3'/><path d='${cup(0, 19, 33, wide * 0.16)}' stroke='#fff' stroke-width='5' opacity='.75'/></svg>`,
+  )}")`;
+};
+
+/** Small waves on open water. */
+export const rippleImage = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='520' height='150' fill='none' stroke='#2e2c2f' stroke-width='2.5' stroke-linecap='round'><path d='M60 36q10 8 20 0t20 0 20 0M330 74q10 8 20 0t20 0M190 122q10 8 20 0t20 0 20 0M442 18q10 8 20 0t20 0'/></svg>`,
+)}")`;

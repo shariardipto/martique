@@ -1,8 +1,8 @@
 import { ArrowDownToLine, ArrowRight, Check, Columns3, History, LockKeyhole, MessageCircle, RefreshCw, Search, SlidersHorizontal, Star, Tag } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FileScene, FindScene, PayScene } from "@/components/art/hills";
+import { Crab } from "@/components/art/beach";
 import { INK, SAND } from "@/components/art/kit";
 import { Ribbon } from "@/components/art/ribbon";
 import { Glow } from "@/components/art/people";
@@ -11,19 +11,20 @@ import { BubblePipe, BubbleRing, CreatorFace, PeekPipe } from "@/components/art/
 import { Bubbles, Chest, Edge, Fish, Shells, SideStars, Stars, Submarine, Weed } from "@/components/art/scenery";
 import { LayeredTitle } from "@/components/art/title";
 import { UserAvatar } from "@/components/layout/user-menu";
-import { formatMoney, Price } from "@/components/shared/price";
+import { formatMoney } from "@/components/shared/price";
 import { Stars as RatingStars } from "@/components/shared/rating";
 import { Reveal } from "@/components/shared/reveal";
 import { container, SectionHeading } from "@/components/shared/section";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Finder } from "@/features/finder/finder";
-import { huedStyle, ProductGrid } from "@/features/products/product-card";
+import { ProductGrid } from "@/features/products/product-card";
 import { VerifiedBadge } from "@/features/sellers/verified-badge";
 import { plural } from "@/lib/format";
 import type { Category, Product, Review, Store } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { BestSellers } from "./best-sellers";
+import { Bottles } from "./bottles";
 import { Train } from "./train";
 
 /*
@@ -266,29 +267,21 @@ export function Trending({ products }: { products: Product[] }) {
 export function Recent({ products }: { products: Product[] }) {
   if (!products.length) return null;
   return (
-    <section className="day relative overflow-x-clip bg-paper pt-6 pb-16 sm:pb-24">
+    <section className="day relative overflow-x-clip bg-paper pt-6">
       <Shells className="absolute -top-16 left-[5%] hidden w-56 md:block" />
-      <Reveal className={cn(container, "relative pt-10")}>
-        <SectionHeading title="Recently added" text="Just washed ashore: the newest products in the shop." action={<MoreLink href="/explore?sort=newest">See what&apos;s new</MoreLink>} />
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
-          {products.map((product, index) => (
-            <li key={product.id} style={huedStyle(product.hue)} className={cn("hued group relative transition-transform duration-300 hover:rotate-0", index % 2 ? "sm:rotate-2" : "sm:-rotate-2")}>
-              <div className="sticker rounded-lg bg-surface p-2.5 pb-4 sm:p-3.5 sm:pb-5">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-sm border-[3px] border-char bg-stage">
-                  <Image src={product.thumbnail} alt="" fill sizes="(min-width: 1024px) 300px, 46vw" className="object-cover transition-transform duration-300 group-hover:scale-105" />
-                </div>
-                <p className="mt-3.5 truncate text-sm text-dim">{product.category.name}</p>
-                <h3 className="truncate font-bold sm:text-lg">
-                  <Link href={`/products/${product.slug}`} className="after:absolute after:inset-0">
-                    {product.name}
-                  </Link>
-                </h3>
-                <Price price={product.price} />
-              </div>
-            </li>
-          ))}
-        </ul>
+      <Reveal className={cn(container, "relative z-10 pt-10")}>
+        <SectionHeading title="Recently added" text="Just washed ashore: the newest products in the shop." action={<MoreLink href="/explore?sort=newest">See what&apos;s new</MoreLink>} className="mb-8 sm:mb-10" />
       </Reveal>
+      {/* The water is deeper than this scene, so it ends here. */}
+      <div className="relative -mt-72 overflow-hidden pt-72">
+        <Bottles products={products} />
+        <div className="relative z-20 mt-2 sm:mt-4">
+          <Edge under={SAND} flip className="-mb-px" />
+          <div className="absolute right-[12%] bottom-2 w-36 motion-safe:animate-[sidle_16s_ease-in-out_infinite] sm:bottom-6 sm:w-52">
+            <Crab className="w-full" />
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
