@@ -43,25 +43,28 @@ export function Navbar() {
       : [{ href: "/become-a-seller", label: "Become a Seller", menuOnly: true }]),
     ...(user ? [{ href: dashboardOf(user.role), label: "Dashboard" }] : []),
   ];
+  const home = path === "/";
   // Home and Explore have a big search box of their own.
-  const quickSearch = path === "/" ? pastSearch : path !== "/explore";
+  const quickSearch = home ? pastSearch : path !== "/explore";
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
   return (
     <header
       className={cn(
-        "night sticky top-0 z-40 bg-stage transition-shadow duration-300",
+        "night sticky top-0 z-40 transition-[background-color,box-shadow] duration-300",
+        // On the home page the sky runs behind the menu.
+        home && !scrolled ? "bg-transparent" : "bg-stage",
         scrolled && "shadow-[0_3px_0_var(--outline)]",
       )}
     >
       <div className={cn(container, "flex h-18 items-center gap-2 sm:gap-6 lg:grid lg:grid-cols-[1fr_auto_1fr]")}>
-        <nav aria-label="Main" className="hidden items-center gap-1 justify-self-start rounded-full border-2 border-ink/15 p-1 lg:flex">
+        <nav aria-label="Main" className="-ml-3 hidden items-center gap-1 justify-self-start lg:flex">
           {links.filter(({ menuOnly }) => !menuOnly).map(({ href, label }) => (
             <Link
               key={href}
               href={href}
               aria-current={isActive(href) ? "page" : undefined}
-              className="rounded-full px-3 py-1.5 font-medium whitespace-nowrap transition-colors xl:px-4 hover:bg-ink/10 aria-[current=page]:bg-ink aria-[current=page]:text-stage"
+              className="rounded-full px-3 py-1.5 text-[1.05rem] font-medium whitespace-nowrap underline-offset-[7px] hover:underline aria-[current=page]:underline aria-[current=page]:decoration-pop aria-[current=page]:decoration-3 xl:px-4"
             >
               {label}
             </Link>
@@ -89,8 +92,8 @@ export function Navbar() {
           ) : user ? (
             <UserMenu />
           ) : (
-            <div className="hidden items-center gap-2 sm:flex">
-              <Button asChild variant="ghost">
+            <div className="hidden items-center gap-3 sm:flex">
+              <Button asChild variant="outline">
                 <Link href="/login">Login</Link>
               </Button>
               <Button asChild>

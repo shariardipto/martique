@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /** Cartoon pills: a thick outline and a solid shadow that disappears when pressed. */
 const edge =
-  "border-2 border-outline shadow-[-2px_3px_0_var(--outline)] hover:translate-x-px hover:-translate-y-px hover:shadow-[-4px_5px_0_var(--outline)] active:-translate-x-0.5 active:translate-y-[3px] active:shadow-[0_0_0_var(--outline)]";
+  "border-[2.5px] border-outline shadow-[-4px_4px_0_var(--outline)] hover:translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[-6px_6px_0_var(--outline)] active:-translate-x-1 active:translate-y-1 active:shadow-[0_0_0_var(--outline)]";
 
 const buttonVariants = cva(
   "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-[transform,box-shadow,background-color] duration-150 select-none disabled:pointer-events-none disabled:opacity-55 aria-invalid:border-danger [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[1.1em]",
@@ -13,7 +13,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: `bg-pop text-char ${edge}`,
-        outline: `bg-cream text-char ${edge}`,
+        outline: `bg-[#fffaf0] text-char ${edge}`,
         ghost: "text-ink hover:bg-ink/8",
         secondary: "bg-soft text-ink hover:bg-line",
         destructive: `bg-danger text-white ${edge}`,

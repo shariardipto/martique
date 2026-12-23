@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { Ribbon, Wave } from "@/components/brand/doodles";
+import { SAND } from "@/components/art/kit";
+import { Bit } from "@/components/art/people";
+import { Edge, SideStars } from "@/components/art/scenery";
 import { Logo } from "@/components/brand/logo";
 import { SocialIcon } from "@/components/brand/social-icons";
 import { container } from "@/components/shared/section";
@@ -39,12 +41,12 @@ const social = [
 
 export function Footer() {
   return (
-    <footer className="night sky relative overflow-hidden bg-stage">
-      <Wave flip className="-mt-px" />
-      <svg viewBox="0 0 700 420" aria-hidden className="pointer-events-none absolute right-0 -bottom-6 hidden h-80 opacity-95 xl:block">
-        <Ribbon width={16} points={[[760, 40], [640, 120], [600, 230], [500, 330], [380, 460]]} />
-      </svg>
-      <div className={cn(container, "relative grid gap-12 pt-8 pb-10 md:grid-cols-[1.6fr_repeat(3,1fr)]")}>
+    <footer className="night relative overflow-hidden bg-stage">
+      <SideStars />
+      <div className="edge -mt-px" style={{ background: SAND }}>
+        <Edge under="var(--stage)" shape="drop" />
+      </div>
+      <div className={cn(container, "relative grid gap-12 pt-8 pb-10 md:grid-cols-[1.6fr_repeat(3,1fr)] xl:pr-40")}>
         <div className="max-w-sm">
           <Logo />
           <p className="mt-4">
@@ -88,9 +90,12 @@ export function Footer() {
           </nav>
         ))}
       </div>
-      <div className={cn(container, "relative flex flex-wrap justify-between gap-x-8 gap-y-2 border-t border-ink/15 py-6 text-sm")}>
-        <p>© {new Date().getFullYear()} Martique. All rights reserved.</p>
-        {TEST_MODE && <p>Preview version: payments run in test mode, and some products and reviews are samples.</p>}
+      <div className={cn(container, "relative")}>
+        <Bit className="absolute right-8 bottom-full hidden w-28 xl:block" />
+        <div className="flex flex-wrap justify-between gap-x-8 gap-y-2 border-t-2 border-ink py-6 text-sm">
+          <p>© {new Date().getFullYear()} Martique. All rights reserved.</p>
+          {TEST_MODE && <p>Preview version: payments run in test mode, and some products and reviews are samples.</p>}
+        </div>
       </div>
     </footer>
   );

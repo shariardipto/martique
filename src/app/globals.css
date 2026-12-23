@@ -19,8 +19,8 @@
 :root,
 .day,
 .hued {
-  --char: oklch(0.275 0.012 320);
-  --cream: oklch(0.955 0.032 85);
+  --char: #2e2c2f;
+  --cream: #f6ebd8;
   --paper: var(--cream);
   --stage: oklch(0.84 0.115 var(--h));
   --stage-deep: oklch(0.74 0.14 var(--h));
@@ -45,16 +45,16 @@
 
 /* Night: cream text on charcoal. */
 .night {
-  --stage: oklch(0.275 0.026 var(--h));
-  --stage-deep: oklch(0.21 0.022 var(--h));
-  --soft: oklch(0.35 0.03 var(--h));
-  --surface: oklch(0.32 0.028 var(--h));
-  --line: oklch(0.46 0.03 var(--h));
+  --stage: oklch(0.297 0.004 var(--h));
+  --stage-deep: oklch(0.24 0.004 var(--h));
+  --soft: oklch(0.36 0.012 var(--h));
+  --surface: oklch(0.33 0.01 var(--h));
+  --line: oklch(0.47 0.014 var(--h));
   --ink: oklch(0.955 0.032 85);
   --dim: oklch(0.82 0.03 85);
   --brand: oklch(0.8 0.145 var(--h));
   --brand-deep: oklch(0.7 0.145 var(--h));
-  --outline: oklch(0.17 0.015 var(--h));
+  --outline: oklch(0.17 0.006 var(--h));
 }
 
 :root {
@@ -191,21 +191,46 @@ html:not([data-region="BD"]) .in-bdt {
 .sky {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='640'%3E%3Cpath fill='%23f7ecd8' opacity='0.45' d='M90 64q0.7 5.3 6 6q-5.3 0.7-6 6q-0.7-5.3-6-6q5.3-0.7 6-6z'/%3E%3Cpath fill='%23f7ecd8' opacity='0.45' d='M610 183q0.8 6.2 7 7q-6.2 0.8-7 7q-0.8-6.2-7-7q6.2-0.8 7-7z'/%3E%3Cpath fill='%23f79a5b' opacity='0.6' d='M300 295q0.6 4.4 5 5q-4.4 0.6-5 5q-0.6-4.4-5-5q4.4-0.6 5-5z'/%3E%3Cpath fill='%23f7ecd8' opacity='0.4' d='M480 514q0.7 5.3 6 6q-5.3 0.7-6 6q-0.7-5.3-6-6q5.3-0.7 6-6z'/%3E%3Ccircle cx='200' cy='140' r='1.6' fill='%23f7ecd8' opacity='.35'/%3E%3Ccircle cx='420' cy='60' r='1.4' fill='%23f7ecd8' opacity='.35'/%3E%3Ccircle cx='40' cy='420' r='1.6' fill='%23f7ecd8' opacity='.35'/%3E%3Ccircle cx='660' cy='420' r='1.4' fill='%23f7ecd8' opacity='.35'/%3E%3Ccircle cx='240' cy='560' r='1.6' fill='%23f7ecd8' opacity='.35'/%3E%3C/svg%3E");
 }
-.sky-big {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='480'%3E%3Cpath fill='%23f7ecd8' d='M70 77q1.6 11.4 13 13q-11.4 1.6-13 13q-1.6-11.4-13-13q11.4-1.6 13-13z'/%3E%3Cpath fill='%23f7ecd8' d='M410 51q1.1 7.9 9 9q-7.9 1.1-9 9q-1.1-7.9-9-9q7.9-1.1 9-9z'/%3E%3Cpath fill='%23f7ecd8' d='M500 236q1.7 12.3 14 14q-12.3 1.7-14 14q-1.7-12.3-14-14q12.3-1.7 14-14z'/%3E%3Cpath fill='%23f79a5b' d='M210 322q1.0 7.0 8 8q-7.0 1.0-8 8q-1.0-7.0-8-8q7.0-1.0 8-8z'/%3E%3Cpath fill='%23f7ecd8' d='M330 194q0.7 5.3 6 6q-5.3 0.7-6 6q-0.7-5.3-6-6q5.3-0.7 6-6z'/%3E%3Cpath fill='%23f7ecd8' d='M120 420q1.2 8.8 10 10q-8.8 1.2-10 10q-1.2-8.8-10-10q8.8-1.2 10-10z'/%3E%3Cpath fill='%23f2a7c3' d='M440 413q0.8 6.2 7 7q-6.2 0.8-7 7q-0.8-6.2-7-7q6.2-0.8 7-7z'/%3E%3Ccircle cx='180' cy='60' r='2' fill='%23f7ecd8' opacity='.7'/%3E%3Ccircle cx='290' cy='110' r='1.6' fill='%23f7ecd8' opacity='.7'/%3E%3Ccircle cx='40' cy='240' r='2' fill='%23f7ecd8' opacity='.7'/%3E%3Ccircle cx='380' cy='320' r='2' fill='%23f7ecd8' opacity='.7'/%3E%3Ccircle cx='530' cy='130' r='1.6' fill='%23f7ecd8' opacity='.7'/%3E%3Ccircle cx='270' cy='440' r='2' fill='%23f7ecd8' opacity='.7'/%3E%3C/svg%3E");
-}
-/* The wave above the footer continues the last section of the page. */
-main:has(> .night:last-child) ~ footer .wave {
+/* Pages that end in the night flow into the footer without an edge. */
+main:has(> .night:last-child) ~ footer .edge {
   display: none;
 }
-main:has(> .ends-bright:last-child) ~ footer {
-  --wave: oklch(0.8 0.145 var(--h));
+
+/* Parts of the page nobody is looking at stand still (set in smooth-scroll.tsx). */
+[data-away] * {
+  animation-play-state: paused !important;
 }
 
 /* Cards and panels: a thick line around, and a solid shadow to the lower left. */
 .sticker {
-  border: 2px solid var(--outline);
-  box-shadow: -4px 5px 0 var(--outline);
+  border: 3px solid var(--outline);
+  box-shadow: -5px 5px 0 var(--outline);
+}
+
+/* Rows of boxes on conveyor belts. The first box of a row draws the belt for the whole row. */
+.belts > li {
+  position: relative;
+  padding-bottom: 66px;
+}
+.belts > li::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: -100vw;
+  width: 300vw;
+  height: 66px;
+  background: var(--belt) center / 88px 66px repeat-x;
+  pointer-events: none;
+}
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .belts > li:not(:nth-child(2n + 1))::after {
+    display: none;
+  }
+}
+@media (min-width: 64rem) {
+  .belts > li:not(:nth-child(3n + 1))::after {
+    display: none;
+  }
 }
 
 @keyframes ticker {
@@ -217,6 +242,92 @@ main:has(> .ends-bright:last-child) ~ footer {
   50% {
     transform: translateY(-14px) rotate(4deg);
   }
+}
+/* Movement in the drawings. */
+@keyframes wave {
+  50% {
+    transform: rotate(-16deg);
+  }
+}
+@keyframes sway {
+  50% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes twinkle {
+  50% {
+    transform: scale(0.62);
+    opacity: 0.55;
+  }
+}
+@keyframes flame {
+  50% {
+    transform: scaleX(0.72);
+  }
+}
+@keyframes bar {
+  50% {
+    transform: scaleY(0.4);
+  }
+}
+@keyframes card {
+  0%,
+  20% {
+    transform: translateY(-26px);
+  }
+  50%,
+  80% {
+    transform: translateY(34px);
+  }
+  100% {
+    transform: translateY(-26px);
+  }
+}
+@keyframes rise {
+  0% {
+    transform: translateY(30px) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-60px);
+    opacity: 0;
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: rotate(var(--turn));
+  }
+  50% {
+    transform: translateY(-14px) rotate(calc(var(--turn) + 5deg));
+  }
+}
+.floating {
+  transform: rotate(var(--turn));
+  animation: float 6s ease-in-out infinite;
+}
+/* Holds still, so it can be clicked. */
+.floating:hover,
+.floating:focus-visible {
+  animation-play-state: paused;
+}
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+.blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5s infinite;
 }
 @keyframes draw {
   from {

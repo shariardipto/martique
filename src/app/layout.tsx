@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Caprasimo, Hind_Siliguri, Poppins } from "next/font/google";
+import { Paints } from "@/components/art/kit";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Martique", type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#2e2a2c" };
+export const viewport: Viewport = { themeColor: "#2e2c2f" };
 
 // Runs before the first paint, so the right currency shows straight away.
 const showRegion = `document.documentElement.dataset.region=/(?:^|; )region=INTL/.test(document.cookie)?"INTL":"BD"`;
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body>
         <script dangerouslySetInnerHTML={{ __html: showRegion }} />
+        <Paints />
         <Providers>{children}</Providers>
       </body>
     </html>
