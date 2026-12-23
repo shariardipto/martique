@@ -48,7 +48,7 @@ export default async function SellerPage({ params, searchParams }: PageProps<"/s
   return (
     <>
       <PageHue hue={store.hue} />
-      <section className="bg-stage pt-12 pb-14 sm:pt-16">
+      <section className="night sky bg-stage pt-12 pb-14 sm:pt-16">
         <div className={cn(container, "grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-end")}>
           <div>
             <UserAvatar name={store.name} image={store.image} className="size-24 border-4 border-surface text-3xl" />

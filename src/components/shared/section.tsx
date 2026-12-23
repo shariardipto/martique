@@ -9,7 +9,7 @@ export function SectionHeading({ title, text, action }: { title: string; text?: 
   return (
     <div className="mb-9 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
       <div className="max-w-2xl">
-        <h2 className="text-3xl leading-[1.1] font-extrabold sm:text-[2.6rem]">{title}</h2>
+        <h2 className="text-3xl leading-[1.1] font-bold sm:text-[2.9rem]">{title}</h2>
         {text && <p className="mt-3 text-lg text-dim">{text}</p>}
       </div>
       {action}

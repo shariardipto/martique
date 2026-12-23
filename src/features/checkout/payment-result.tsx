@@ -47,7 +47,7 @@ export function PaymentResult({ transactionId, expected }: { transactionId?: str
   if (paid) {
     return (
       <NoticePage object="book" hue={150} title="It's yours" text={`Payment confirmed. ${order.items.length === 1 ? "Your file is" : "Your files are"} ready to download.`}>
-        <div className="w-full rounded-xl bg-surface p-5 text-left shadow-[0_6px_0_var(--stage-deep)] sm:p-6">
+        <div className="w-full rounded-xl bg-surface p-5 text-left sticker sm:p-6">
           <ul>
             {order.items.map((item) => (
               <li key={item.productId} className="flex items-center justify-between gap-4 border-b border-line py-3 first:pt-0">

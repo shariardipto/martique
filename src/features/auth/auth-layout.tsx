@@ -12,7 +12,7 @@ interface AuthLayoutProps {
 export function AuthLayout({ title, text, object, children }: AuthLayoutProps) {
   return (
     <div className="grid lg:min-h-[calc(100svh-4.5rem)] lg:grid-cols-2">
-      <div className="flex flex-col justify-center bg-stage px-5 pt-8 pb-10 sm:px-8 lg:px-16">
+      <div className="flex flex-col justify-center night sky bg-stage px-5 pt-8 pb-10 sm:px-8 lg:px-16">
         <div className="mx-auto w-full max-w-md lg:max-w-lg">
           <SingleObject kind={object} hue={195} className="hidden h-72 w-full lg:block" />
           <h1 className="text-4xl leading-[1.05] font-extrabold sm:text-5xl">{title}</h1>

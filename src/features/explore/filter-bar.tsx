@@ -60,7 +60,7 @@ export function CategoryTabs({ filters, categories }: { filters: Filters; catego
           href={exploreHref(filters, { category: category.slug })}
           aria-current={filters.category === category.slug ? "page" : undefined}
           style={huedStyle(category.hue)}
-          className={cn(tab, "hued flex items-center gap-2 hover:bg-ink/8 aria-[current=page]:bg-ink aria-[current=page]:text-surface")}
+          className={cn(tab, "hued flex items-center gap-2 rounded-full border-2 border-outline bg-pop text-char hover:bg-cream aria-[current=page]:bg-cream aria-[current=page]:text-char")}
         >
           <span className="size-3 rounded-[3px] bg-brand ring-1 ring-surface/50" aria-hidden />
           {category.name}

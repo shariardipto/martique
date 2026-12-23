@@ -16,7 +16,7 @@ const answers = [
 export default function ContactPage() {
   return (
     <>
-      <section className="bg-stage py-12 sm:py-16">
+      <section className="night sky bg-stage py-12 sm:py-16">
         <div className={container}>
           <h1 className="text-4xl leading-[1.05] font-extrabold sm:text-6xl">Talk to a person</h1>
           <p className="mt-4 max-w-xl text-lg">

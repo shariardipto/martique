@@ -10,7 +10,7 @@ export default function ErrorPage({ error, reset }: { error: Error; reset: () =>
     console.error(error);
   }, [error]);
   return (
-    <main className="grid min-h-svh place-items-center bg-stage px-5 text-center">
+    <main className="grid min-h-svh place-items-center night sky bg-stage px-5 text-center">
       <div>
         <LogoMark className="mx-auto h-16" />
         <h1 className="mt-6 text-4xl font-extrabold sm:text-5xl">Something fell off the shelf</h1>

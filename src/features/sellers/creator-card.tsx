@@ -19,7 +19,7 @@ export function VerifiedBadge({ className }: { className?: string }) {
 export function CreatorCard({ store }: { store: Store }) {
   const turn = ["-rotate-6 group-hover:-rotate-12 group-hover:-translate-x-3", "rotate-0 z-10 group-hover:-translate-y-2", "rotate-6 group-hover:rotate-12 group-hover:translate-x-3"];
   return (
-    <article style={huedStyle(store.hue)} className="hued group relative flex h-full flex-col overflow-hidden rounded-xl bg-stage">
+    <article style={huedStyle(store.hue)} className="hued group relative flex h-full flex-col overflow-hidden rounded-xl border-2 border-outline bg-stage">
       <div className="flex h-44 items-end justify-center px-6 pt-8" aria-hidden>
         {store.thumbnails.map((src, index) => (
           <Image

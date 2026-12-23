@@ -44,7 +44,7 @@ export default async function ComparePage({ searchParams }: PageProps<"/compare"
 
   return (
     <>
-      <section className="bg-stage py-10 sm:py-14">
+      <section className="night sky bg-stage py-10 sm:py-14">
         <div className={container}>
           <h1 className="text-4xl leading-[1.05] font-extrabold sm:text-6xl">Side by side</h1>
           <p className="mt-4 max-w-xl text-lg">Compare up to three products before you decide.</p>
@@ -59,7 +59,7 @@ export default async function ComparePage({ searchParams }: PageProps<"/compare"
                   <td className="w-32 sm:w-44" />
                   {products.map((product) => (
                     <th key={product.id} scope="col" className="px-3 pb-5 align-bottom font-normal">
-                      <div style={huedStyle(product.hue)} className="hued relative overflow-hidden rounded-lg shadow-[0_5px_0_var(--stage-deep)]">
+                      <div style={huedStyle(product.hue)} className="hued relative overflow-hidden rounded-lg sticker">
                         <Image src={product.thumbnail} alt="" width={420} height={315} className="aspect-[4/3] w-full object-cover" />
                       </div>
                       <Link href={`/products/${product.slug}`} className="mt-5 block font-display text-xl font-bold underline-offset-4 hover:underline">

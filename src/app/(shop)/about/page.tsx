@@ -23,7 +23,7 @@ export default async function AboutPage() {
   const categories = await publicList<Category>("/categories");
   return (
     <>
-      <section className="bg-stage">
+      <section className="night sky bg-stage">
         <div className={cn(container, "grid items-center gap-6 py-10 lg:grid-cols-2")}>
           <div>
             <h1 className="text-4xl leading-[1.03] font-extrabold sm:text-6xl">Digital work deserves a proper shop window</h1>
@@ -49,7 +49,7 @@ export default async function AboutPage() {
         <Section tinted title="What's on the shelves" text="Every shelf has its own colour. You'll see the whole site change when you open one.">
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {categories.map((category) => (
-              <li key={category.slug} style={huedStyle(category.hue)} className="hued relative flex min-h-40 flex-col rounded-xl bg-stage p-5 transition-transform hover:-translate-y-1">
+              <li key={category.slug} style={huedStyle(category.hue)} className="hued relative flex min-h-40 flex-col rounded-xl border-2 border-outline bg-stage p-5 transition-transform hover:-translate-y-1">
                 <h3 className="text-xl font-extrabold">
                   <Link href={`/explore?category=${category.slug}`} className="after:absolute after:inset-0">
                     {category.name}

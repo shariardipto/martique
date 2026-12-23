@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <div className="min-h-svh bg-stage">
+    <div className="night sky min-h-svh bg-stage">
       <div className={`${container} flex h-18 items-center`}>
         <Logo />
       </div>

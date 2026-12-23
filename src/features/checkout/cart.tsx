@@ -57,7 +57,7 @@ export function Cart() {
       <ul>
         {cart.data.map((product) => (
           <li key={product.id} style={huedStyle(product.hue)} className="hued flex items-center gap-4 border-b border-line py-5 first:pt-0 sm:gap-6">
-            <Image src={product.thumbnail} alt="" width={200} height={150} className="aspect-[4/3] w-28 rounded-md object-cover shadow-[0_4px_0_var(--stage-deep)] sm:w-40" />
+            <Image src={product.thumbnail} alt="" width={200} height={150} className="aspect-[4/3] w-28 rounded-md object-cover sticker sm:w-40" />
             <div className="min-w-0 flex-1">
               <h2 className="text-lg font-bold sm:text-xl">
                 <Link href={`/products/${product.slug}`} className="underline-offset-4 hover:underline">

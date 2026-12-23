@@ -21,7 +21,7 @@ export function Gallery({ product }: { product: ProductDetail }) {
         initial={{ opacity: 0.3, scale: 0.985 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.25 }}
-        className="relative aspect-[4/3] overflow-hidden rounded-xl bg-stage-deep shadow-[0_8px_0_var(--stage-deep)]"
+        className="relative aspect-[4/3] overflow-hidden rounded-xl bg-stage-deep sticker"
       >
         {solid ? (
           <SingleObject kind={product.object} hue={product.hue} className="absolute inset-0 bg-stage" />

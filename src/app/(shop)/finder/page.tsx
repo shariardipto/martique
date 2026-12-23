@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function FinderPage() {
   return (
-    <section className="min-h-[80svh] bg-stage pt-6 pb-20">
+    <section className="min-h-[80svh] night sky bg-stage pt-6 pb-20">
       <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
         <div className="grid items-center gap-4 sm:grid-cols-[1fr_16rem]">
           <div className="pt-6">

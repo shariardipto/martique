@@ -19,7 +19,7 @@ export function SearchForm({ initial = "", className, onSearch }: SearchFormProp
       role="search"
       key={initial}
       className={cn(
-        "flex items-center gap-2 rounded-lg border-2 border-ink bg-surface p-1.5 pl-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand",
+        "day sticker flex items-center gap-2 rounded-full bg-surface p-1.5 pl-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand",
         className,
       )}
       onSubmit={(event) => {

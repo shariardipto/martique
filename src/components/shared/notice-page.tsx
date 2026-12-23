@@ -13,7 +13,7 @@ interface NoticeProps {
 /** Full-page messages: not found, no access, payment results. */
 export function NoticePage({ title, text, object, hue, children }: NoticeProps) {
   return (
-    <section className="grid min-h-[78svh] place-items-center bg-stage px-5 py-14">
+    <section className="grid min-h-[78svh] place-items-center night sky bg-stage px-5 py-14">
       <div className="w-full max-w-xl text-center">
         <SingleObject kind={object} hue={hue} className="mx-auto h-60 w-full max-w-md" />
         <h1 className="mt-4 text-4xl font-extrabold sm:text-5xl">{title}</h1>

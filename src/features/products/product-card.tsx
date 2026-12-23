@@ -16,7 +16,7 @@ export function ProductCard({ product, note, eager }: { product: Product; note?:
   return (
     <article
       style={huedStyle(product.hue)}
-      className="hued group relative flex h-full flex-col rounded-xl bg-surface shadow-[0_0_0_1px_var(--line),0_6px_0_var(--stage-deep)] transition-[transform,box-shadow] duration-200 focus-within:shadow-[0_0_0_2px_var(--brand),0_6px_0_var(--stage-deep)] hover:-translate-y-1 hover:shadow-[0_0_0_1px_var(--line),0_10px_0_var(--stage-deep)]"
+      className="hued group relative flex h-full flex-col rounded-xl bg-surface border-2 border-outline shadow-[-5px_6px_0_var(--stage-deep),-5px_6px_0_2px_var(--outline)] transition-[transform,box-shadow] duration-200 focus-within:outline-3 focus-within:outline-offset-4 focus-within:outline-brand hover:-translate-y-1 hover:translate-x-0.5 hover:shadow-[-8px_10px_0_var(--stage-deep),-8px_10px_0_2px_var(--outline)]"
     >
       <div className="relative">
         <div className="overflow-hidden rounded-t-xl bg-stage">

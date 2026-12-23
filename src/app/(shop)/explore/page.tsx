@@ -31,7 +31,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
   return (
     <>
       <PageHue hue={category?.hue ?? BRAND_HUE} />
-      <section className="bg-stage pt-10 pb-6 sm:pt-14">
+      <section className="night sky bg-stage pt-10 pb-6 sm:pt-14">
         <div className={container}>
           <h1 className="text-4xl leading-[1.05] font-extrabold sm:text-6xl">{category?.name ?? "Explore products"}</h1>
           <p className="mt-4 mb-8 max-w-xl text-lg">
@@ -51,7 +51,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
       </section>
       <section className={cn(container, "py-10")}>
         <FilterBar filters={filters} />
-        <p className="mt-8 mb-5 text-dim" aria-live="polite">
+        <h2 className="font-sans tracking-normal mt-8 mb-5 text-dim" aria-live="polite">
           {plural(meta.total, "product")}
           {filters.q && (
             <>
@@ -59,7 +59,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
               for <strong className="text-ink">{filters.q}</strong>
             </>
           )}
-        </p>
+        </h2>
         {products.length ? (
           <>
             <ProductGrid products={products} />

@@ -18,7 +18,7 @@ const steps = [
 export default function BecomeSellerPage() {
   return (
     <>
-      <section className="bg-stage py-12 sm:py-16">
+      <section className="night sky bg-stage py-12 sm:py-16">
         <div className={container}>
           <h1 className="max-w-3xl text-4xl leading-[1.03] font-extrabold sm:text-6xl">Open a store for the things you&apos;ve made</h1>
           <p className="mt-5 max-w-xl text-lg">No monthly fee and no exclusivity. You set the price and we take 10% when something sells.</p>
@@ -53,7 +53,7 @@ export default function BecomeSellerPage() {
             ))}
           </ol>
         </div>
-        <div className="rounded-xl bg-surface p-6 shadow-[0_0_0_1px_var(--line),0_8px_0_var(--stage)] sm:p-9">
+        <div className="rounded-xl bg-surface p-6 sticker sm:p-9">
           <SellerApplication />
         </div>
       </section>

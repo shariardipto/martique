@@ -46,7 +46,7 @@ export function Finder({ recolour = false }: { recolour?: boolean }) {
   return (
     <div>
       <form
-        className="rounded-xl border-2 border-ink bg-surface p-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand"
+        className="day sticker rounded-xl bg-surface p-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand"
         onSubmit={(event) => {
           event.preventDefault();
           send(text);

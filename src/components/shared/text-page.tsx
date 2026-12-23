@@ -5,7 +5,7 @@ import { container } from "./section";
 export function TextPage({ title, intro, updated, children }: { title: string; intro: string; updated?: string; children: ReactNode }) {
   return (
     <>
-      <section className="bg-stage py-12 sm:py-16">
+      <section className="night sky bg-stage py-12 sm:py-16">
         <div className={container}>
           <h1 className="max-w-3xl text-4xl leading-[1.05] font-extrabold sm:text-6xl">{title}</h1>
           <p className="mt-4 max-w-xl text-lg">{intro}</p>
