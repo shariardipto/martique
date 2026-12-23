@@ -3,6 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
+import { StarTalks } from "@/components/art/office";
 import { Stars } from "@/components/shared/rating";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
@@ -23,6 +25,7 @@ interface Eligible {
 
 function WaitingForReview() {
   const { user } = useUser();
+  const [all, setAll] = useState(false);
   const { data = [] } = useQuery({
     queryKey: ["reviews", "eligible", user?.id],
     enabled: Boolean(user),
@@ -30,12 +33,22 @@ function WaitingForReview() {
   });
   if (!data.length) return null;
   return (
-    <Panel title="Waiting for your review" className="mb-6">
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {data.slice(0, 6).map((product) => (
-          <li key={product.id} className="flex items-center gap-3 rounded-lg bg-soft p-3">
-            <Image src={product.thumbnail} alt="" width={96} height={72} className="aspect-[4/3] w-16 rounded-sm object-cover" />
-            <p className="min-w-0 flex-1 truncate font-semibold">{product.name}</p>
+    <Panel
+      title="Waiting for your review"
+      className="mb-7"
+      action={
+        data.length > 6 && (
+          <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="-my-1 py-1 font-semibold whitespace-nowrap underline underline-offset-4 hover:decoration-[3px]">
+            {all ? "Show fewer" : `Show all ${data.length}`}
+          </button>
+        )
+      }
+    >
+      <ul className="grid gap-4 sm:grid-cols-2 min-[1400px]:grid-cols-3">
+        {(all ? data : data.slice(0, 6)).map((product) => (
+          <li key={product.id} className="flex items-center gap-3 rounded-lg border-[2.5px] border-outline bg-[#fffaf0] p-3">
+            <Image src={product.thumbnail} alt="" width={96} height={72} className="aspect-[4/3] w-18 shrink-0 rounded-md border-[2.5px] border-outline object-cover" />
+            <p className="line-clamp-2 min-w-0 flex-1 leading-snug font-semibold">{product.name}</p>
             <ReviewDialog product={product}>
               <Button size="sm" variant="outline">
                 Review
@@ -51,7 +64,7 @@ function WaitingForReview() {
 export function MyReviews() {
   return (
     <>
-      <PageHeader title="My reviews" text="You can review every product you've bought, once each, and change your mind later." />
+      <PageHeader art={<StarTalks />} title="My reviews" text="You can review every product you've bought, once each, and change your mind later." />
       <WaitingForReview />
       <DataTable<Review>
         path="/reviews/mine"
@@ -85,7 +98,7 @@ export function MyReviews() {
           { head: "Date", cell: (review) => <span className="whitespace-nowrap">{formatDate(review.updatedAt)}</span> },
           {
             head: "Actions",
-            wide: true,
+            wide: "plain",
             cell: (review) =>
               review.removed ? null : (
                 <span className="flex gap-2">

@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { HeartWaves } from "@/components/art/office";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { ProductGrid } from "@/features/products/product-card";
@@ -19,11 +20,11 @@ export function Wishlist() {
   });
   return (
     <>
-      <PageHeader title="Wishlist" text="Things you want to come back to. Press the heart again to remove one." />
+      <PageHeader art={<HeartWaves />} title="Wishlist" text="Things you want to come back to. Press the heart again to remove one." />
       <Async query={saved}>
         {(products) =>
           products.length ? (
-            <ProductGrid products={products} />
+            <ProductGrid products={products} belts />
           ) : (
             <EmptyState className="bg-surface" title="Nothing saved yet" text="Press the heart on any product to keep it here.">
               <Button asChild>
