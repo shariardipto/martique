@@ -1,60 +1,73 @@
 "use client";
 
-import { Loader2, LockKeyhole, X } from "lucide-react";
-import Image from "next/image";
+import { Download, Loader2, LockKeyhole, Wallet } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { EmptyState } from "@/components/shared/empty-state";
+import { Fold, FoldSearching } from "@/components/art/people";
+import { CounterBack, Promises, type Promised } from "@/components/shared/counter-back";
 import { formatMoney } from "@/components/shared/price";
+import { container } from "@/components/shared/section";
+import { TillFrame } from "@/components/shared/till-frame";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { api, ApiError } from "@/lib/api";
 import { messageOf } from "@/lib/forms";
-import { Totals, useQuote } from "./summary";
+import { cn } from "@/lib/utils";
+import { BRAND_HUE, PageHue } from "@/theme/hue";
+import { BareCounter, counted } from "./bare-counter";
+import { CardMachine, methods } from "./card-machine";
+import { Coupon } from "./coupon";
+import { BoxWaiting, PackedBox } from "./packed-box";
+import { Steps } from "./steps";
+import { Amount, Receipt, useQuote } from "./summary";
+import { TillColumn } from "./till-column";
+import { TotalBar } from "./total-bar";
 
-
-const methods = {
-  sslcommerz: { name: "SSLCommerz", text: "bKash, Nagad, Rocket, cards and internet banking, in taka." },
-  stripe: { name: "Stripe", text: "Cards and the wallets Stripe supports in your country, in US dollars." },
-};
+const promises: Promised = [
+  [LockKeyhole, "Safe payment"],
+  [Download, "Instant download"],
+  [Wallet, "Pay once"],
+];
 
 export function Checkout({ productId }: { productId?: string }) {
-  const [code, setCode] = useState("");
   const [coupon, setCoupon] = useState<string>();
   const [paying, setPaying] = useState(false);
   const plain = useQuote({ productId });
   const reduced = useQuote({ productId, coupon, enabled: Boolean(coupon) });
   const quote = coupon && reduced.data ? reduced.data : plain.data;
 
-  if (plain.isError) {
-    const owned = plain.error instanceof ApiError && plain.error.code === "ALREADY_OWNED";
+  // Somebody who comes back from the payment page with the browser's back button finds this page as it was.
+  useEffect(() => {
+    const back = (event: PageTransitionEvent) => event.persisted && setPaying(false);
+    window.addEventListener("pageshow", back);
+    return () => window.removeEventListener("pageshow", back);
+  }, []);
+
+  const code = plain.error instanceof ApiError ? plain.error.code : undefined;
+  const owned = code === "ALREADY_OWNED";
+  const nothing = code === "NOTHING_TO_BUY";
+  // A lost connection doesn't take away a page that is already there.
+  if (plain.isError && (owned || nothing || !plain.data)) {
     return (
-      <EmptyState title={owned ? "You already own this" : "There's nothing to pay for"} text={messageOf(plain.error)}>
-        <Button asChild>
-          <Link href={owned ? "/dashboard/buyer/downloads" : "/explore"}>{owned ? "Go to your downloads" : "Explore products"}</Link>
-        </Button>
-        {!owned && (
-          <Button variant="outline" onClick={() => plain.refetch()}>
-            Try again
+      <>
+        <BareCounter title={owned ? "You already own this" : nothing ? "There's nothing to pay for" : "The checkout didn't load"} text={owned ? "It is in your downloads, ready whenever you need it." : messageOf(plain.error)} art={owned ? <Fold className="mx-auto w-3/4" /> : <FoldSearching />}>
+          <Button asChild size="lg">
+            <Link href={owned ? "/dashboard/buyer/downloads" : "/explore"}>{owned ? "Go to your downloads" : "Explore products"}</Link>
           </Button>
-        )}
-      </EmptyState>
-    );
-  }
-  if (!quote) {
-    return (
-      <div className="grid gap-10 lg:grid-cols-[1.7fr_1fr]">
-        <Skeleton className="h-64" />
-        <Skeleton className="h-64" />
-      </div>
+          {!owned && (
+            <Button variant="outline" size="lg" onClick={() => plain.refetch()}>
+              Try again
+            </Button>
+          )}
+        </BareCounter>
+        <div className="h-14" />
+      </>
     );
   }
 
-  const method = methods[quote.gateway];
+  const total = quote && formatMoney(quote.total, quote.currency);
   const pay = async () => {
+    if (!quote) return;
     setPaying(true);
     try {
       const { data } = await api<{ data: { url: string } }>("/checkout", {
@@ -67,100 +80,61 @@ export function Checkout({ productId }: { productId?: string }) {
       setPaying(false);
     }
   };
+  const waiting = !quote || paying || reduced.isFetching;
 
   return (
-    <div className="grid items-start gap-10 lg:grid-cols-[1.7fr_1fr]">
-      <div className="grid gap-10">
-        <section>
-          <h2 className="mb-4 text-2xl font-extrabold">Your order</h2>
-          <ul>
-            {quote.items.map((item) => (
-              <li key={item.id} className="flex items-center gap-4 border-t border-line py-4">
-                <Image src={item.thumbnail} alt="" width={160} height={120} className="aspect-[4/3] w-24 rounded-md object-cover" />
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-lg font-bold">{item.name}</h3>
-                  <p className="text-dim">by {item.sellerName}</p>
-                </div>
-                <p className="text-right tabular-nums">
-                  <span className="block font-semibold">{formatMoney(item.final, quote.currency)}</span>
-                  {item.final < item.list && <s className="text-sm text-dim">{formatMoney(item.list, quote.currency)}</s>}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section>
-          <h2 className="mb-4 text-2xl font-extrabold">Payment</h2>
-          <div className="flex items-start gap-4 rounded-lg border-2 border-ink p-5">
-            <LockKeyhole className="mt-0.5 size-6 shrink-0" aria-hidden />
-            <div>
-              <p className="text-lg font-semibold">{method.name}</p>
-              <p className="text-dim">{method.text}</p>
-              <p className="mt-2 text-sm text-dim">
-                You&apos;ll pay on {method.name}&apos;s own page and come straight back.
-              </p>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <aside className="sticker rounded-2xl bg-soft p-6 lg:sticky lg:top-24">
-        <h2 className="mb-5 text-2xl font-extrabold">Summary</h2>
-        <Totals quote={quote} />
-        <form
-          className="mt-6"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const next = code.trim().toUpperCase();
-            if (next && next === coupon) reduced.refetch();
-            else if (next) setCoupon(next);
-          }}
-        >
-          <Label htmlFor="coupon" className="mb-2 font-semibold">
-            Coupon
-          </Label>
-          {quote.coupon ? (
-            <p className="flex items-center justify-between rounded-md bg-success-soft py-1 pr-1 pl-3.5 text-success">
-              <span>
-                <strong>{quote.coupon.code}</strong> takes {quote.coupon.percent}% off
-              </span>
-              <Button type="button" variant="ghost" size="icon-sm" aria-label="Remove coupon" onClick={() => (setCoupon(undefined), setCode(""))}>
-                <X />
-              </Button>
-            </p>
-          ) : (
-            <div className="flex gap-2">
-              <Input
-                id="coupon"
-                value={code}
-                onChange={(event) => setCode(event.target.value)}
-                autoComplete="off"
-                maxLength={24}
-                className="uppercase"
-                aria-invalid={reduced.isError}
-                aria-describedby="coupon-note"
-              />
-              <Button type="submit" variant="outline" disabled={!code.trim() || reduced.isFetching}>
-                {reduced.isFetching ? <Loader2 className="animate-spin" /> : "Apply"}
-              </Button>
-            </div>
+    <>
+      <PageHue hue={quote?.items[0]?.hue ?? BRAND_HUE} />
+      <section className="relative overflow-x-clip">
+        <div
+          className={cn(
+            container,
+            "till relative grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_15rem] sm:gap-x-4 lg:grid-cols-[minmax(0,1fr)_14rem_24.5rem] lg:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1fr)_18.5rem_28rem] xl:gap-x-8",
           )}
-          <p id="coupon-note" role="alert" className="mt-1.5 text-sm font-medium text-danger">
-            {coupon && reduced.isError ? messageOf(reduced.error) : ""}
-          </p>
-        </form>
-        <Button size="lg" className="mt-4 w-full" disabled={paying || reduced.isFetching} onClick={pay}>
+        >
+          <CounterBack wood="h-10 lg:h-18" />
+
+          <div className="night relative col-start-1 row-start-1 pt-5 pb-10 sm:col-end-3">
+            <Steps at="Payment" />
+            <h1 className="mt-6 text-[clamp(2.7rem,4.7vw,4.4rem)] leading-[0.98] sm:mt-8">Checkout</h1>
+          </div>
+
+          <div className="relative col-start-1 row-start-2 -mb-2.5 self-end sm:-ml-9">{quote ? <PackedBox quote={quote} change={!productId} /> : <BoxWaiting />}</div>
+
+          <CardMachine gateway={quote?.gateway} className="max-sm:row-start-5 max-sm:mx-auto max-sm:mt-6 max-sm:w-full max-sm:max-w-md sm:col-start-2 sm:row-start-2 sm:-mb-2.5 sm:self-end" />
+
+          <TillColumn rides={(quote?.items.length ?? 0) > 6 && "always"} className="max-lg:col-span-full max-lg:row-start-6 lg:col-start-3">
+            <TillFrame print={quote ? `${quote.subtotal}-${quote.total}` : "none"} receipt={<Receipt quote={quote} />} display={<Amount total={total} busy={reduced.isFetching} />}>
+              <Coupon
+                used={quote?.coupon ?? null}
+                busy={reduced.isFetching}
+                error={coupon && reduced.isError ? messageOf(reduced.error) : undefined}
+                onApply={(code) => (code === coupon ? reduced.refetch() : setCoupon(code))}
+                onRemove={() => setCoupon(undefined)}
+              />
+              <Button size="lg" className="mt-3.5 h-14 w-full text-lg" data-buy disabled={waiting} onClick={pay}>
+                {paying && <Loader2 className="animate-spin" />}
+                {paying ? `Opening ${methods[quote!.gateway].name}` : quote ? `Pay ${total}` : "Pay"}
+              </Button>
+              <p className="mt-3.5 text-center text-[0.95rem]">
+                By paying you accept our{" "}
+                <Link href="/terms" className="font-semibold underline underline-offset-4">
+                  terms
+                </Link>
+                .
+              </p>
+            </TillFrame>
+          </TillColumn>
+          <Promises list={promises} className="max-lg:col-span-full max-lg:row-start-7 lg:col-start-3 xl:text-[0.95rem]" />
+        </div>
+      </section>
+      <div className="h-14" />
+      <TotalBar total={total} note={quote ? counted(quote.items.length) : ""}>
+        <Button disabled={waiting} onClick={pay}>
           {paying && <Loader2 className="animate-spin" />}
-          {paying ? `Opening ${method.name}` : `Pay ${formatMoney(quote.total, quote.currency)}`}
+          {paying ? "Opening" : "Pay now"}
         </Button>
-        <p className="mt-3 text-center text-sm text-dim">
-          By paying you accept our{" "}
-          <Link href="/terms" className="underline underline-offset-4">
-            terms
-          </Link>
-          .
-        </p>
-      </aside>
-    </div>
+      </TotalBar>
+    </>
   );
 }
