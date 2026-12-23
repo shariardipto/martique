@@ -275,6 +275,18 @@ main:has(> .night:last-child) ~ footer .edge {
     transform: rotate(0.5deg);
   }
 }
+/* The cart: the same from the other side, on the way to the till. */
+@keyframes ride-on {
+  0% {
+    transform: translateX(-105vw);
+  }
+  72% {
+    transform: translateX(1.2%) rotate(1.2deg);
+  }
+  88% {
+    transform: rotate(-0.5deg);
+  }
+}
 .riding > li > article {
   transform-origin: 50% 100%;
   animation: ride-in 900ms cubic-bezier(0.25, 0.7, 0.3, 1) backwards;
@@ -306,6 +318,20 @@ main:has(> .night:last-child) ~ footer .edge {
 @keyframes print {
   from {
     transform: translateY(72%);
+  }
+}
+
+/* The checkout: every product drops into the box. */
+@keyframes pack {
+  from {
+    transform: translateY(-62%) rotate(7deg);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  78% {
+    transform: translateY(5%);
   }
 }
 
