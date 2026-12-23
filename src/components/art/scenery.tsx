@@ -25,40 +25,6 @@ export function Edge({ under, shape = "hill", flip, className }: { under: string
   );
 }
 
-/** A bubble with something inside. Three shapes, so a row of them never looks copied. */
-export function BubbleRing({ look, className }: { look: number; className?: string }) {
-  const tone = ["yellow", "violet", "pink", "orange"][look % 4]!;
-  return (
-    <Art box="0 0 300 300" className={cn("absolute inset-0 size-full", className)} line={3.5}>
-      {look % 4 === 0 && (
-        <g style={own("bob 6s ease-in-out infinite")}>
-          <circle cx={34} cy={82} r={30} fill={`url(#${tone})`} />
-          <circle cx={66} cy={40} r={16} fill={`url(#${tone})`} />
-          <path d="M18 72q6-10 16-12M58 34q4-5 9-5" stroke="#fff" strokeWidth={5} />
-        </g>
-      )}
-      {look % 4 === 1 && (
-        <g style={own("bob 8s -3s ease-in-out infinite")}>
-          <circle cx={38} cy={232} r={27} fill={`url(#${tone})`} />
-          <circle cx={74} cy={274} r={14} fill={`url(#${tone})`} />
-          <path d="M24 226q4-9 13-11" stroke="#fff" strokeWidth={5} />
-        </g>
-      )}
-      {look % 4 === 2 && <path d="M52 118a32 32 0 1 1-10-62 27 27 0 1 1 48-16 40 40 0 0 1 20 10z" fill={`url(#${tone})`} />}
-      {look % 4 === 3 && (
-        <g style={own("bob 7s -2s ease-in-out infinite")}>
-          <circle cx={266} cy={62} r={24} fill={`url(#${tone})`} />
-          <circle cx={284} cy={106} r={12} fill={`url(#${tone})`} />
-          <path d="M254 54q4-8 12-9" stroke="#fff" strokeWidth={5} />
-        </g>
-      )}
-      <path fillRule="evenodd" d="M150 28a122 122 0 1 0 .1 0zM150 48a102 102 0 1 1-.1 0z" fill={`url(#${tone})`} />
-      <path d="M150 38q54 0 86 40M46 176q4 24 16 42" stroke="#fff" strokeWidth={7} />
-      <path d="M118 60A96 96 0 0 1 240 114 132 132 0 0 0 118 60z" fill="#fff" fillOpacity={0.92} stroke="none" />
-    </Art>
-  );
-}
-
 /** Stars along both sides of a night section, away from its text. */
 export const SideStars = () =>
   (

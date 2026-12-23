@@ -5,13 +5,15 @@ import type { ReactNode } from "react";
 import { INK, SAND } from "@/components/art/kit";
 import { Ribbon } from "@/components/art/ribbon";
 import { FoldSearching, Glow, Tube } from "@/components/art/people";
-import { BubbleRing, Bubbles, Chest, Delivery, Edge, Fish, PayMachine, Shells, SideStars, Stars, Submarine, Weed } from "@/components/art/scenery";
+import { BubblePipe, BubbleRing, CreatorFace, PeekPipe } from "@/components/art/creators";
+import { Bubbles, Chest, Delivery, Edge, Fish, PayMachine, Shells, SideStars, Stars, Submarine, Weed } from "@/components/art/scenery";
 import { LayeredTitle } from "@/components/art/title";
 import { UserAvatar } from "@/components/layout/user-menu";
 import { formatMoney, Price } from "@/components/shared/price";
 import { Rating, Stars as RatingStars } from "@/components/shared/rating";
 import { Reveal } from "@/components/shared/reveal";
 import { container, SectionHeading } from "@/components/shared/section";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Finder } from "@/features/finder/finder";
 import { huedStyle, ProductGrid } from "@/features/products/product-card";
@@ -61,31 +63,40 @@ export function Featured({ products }: { products: Product[] }) {
 
 /* ---------- Space ---------- */
 
+const firstSentence = (text: string) => text.match(/^[^]+?[.!?](?=\s|$)/)?.[0] ?? text;
+
 export function Creators({ stores }: { stores: Store[] }) {
   if (!stores.length) return null;
   return (
     <section className="night relative overflow-x-clip bg-stage pt-10 pb-20 sm:pb-28">
-      <SideStars />
-      <Reveal className={cn(container, "relative")}>
+      <div className="lg:hidden">
+        <SideStars />
+      </div>
+      <BubblePipe className="absolute top-[13vw] left-0 hidden w-[13.9vw] lg:block" />
+      <PeekPipe className="absolute top-[9vw] right-0 hidden w-[16vw] lg:block" />
+      <Reveal className="relative px-3 sm:px-8 lg:mx-auto lg:w-[74vw] lg:px-0">
         <SectionHeading title="Featured creators" text="Every shop is run by the person who makes the work." />
-        <ul className="grid grid-cols-2 gap-x-6 gap-y-14 lg:grid-cols-4 lg:gap-x-10">
+        <ul className="flex flex-wrap justify-center gap-y-14">
           {stores.map((store, index) => (
-            <li key={store.slug} style={huedStyle(store.hue)} className="group relative text-center">
-              <div className="relative mx-auto aspect-square w-full max-w-68 transition-transform duration-300 ease-out group-hover:-translate-y-2 group-hover:scale-104">
-                {store.thumbnails[0] && (
-                  <Image src={store.thumbnails[0]} alt="" width={420} height={420} className="absolute inset-[16.500%] size-[67%] rounded-full object-cover" />
-                )}
-                <BubbleRing look={index} />
-                <UserAvatar name={store.name} image={store.image} className="absolute right-[12%] bottom-[8%] size-13 border-[3px] border-char text-base sm:size-15" />
+            <li key={store.slug} className="group relative w-1/2 px-2 text-center lg:w-1/4">
+              {/* The bubble rolls one way, the face in it the other. */}
+              <div className="relative mx-auto aspect-square w-full max-w-68 lg:w-[17vw] lg:max-w-none">
+                <Avatar className="roll absolute inset-[17%] size-[66%] overflow-hidden [--roll:10deg]">
+                  {store.image && <AvatarImage src={store.image} alt="" className="object-cover" />}
+                  <AvatarFallback>
+                    <CreatorFace look={index} className="size-full" />
+                  </AvatarFallback>
+                </Avatar>
+                <BubbleRing look={index} className="roll [--roll:-20deg]" />
               </div>
-              <h3 className="mt-5 flex items-center justify-center gap-1.5 text-xl font-semibold">
-                <Link href={`/sellers/${store.slug}`} className="truncate after:absolute after:inset-0">
+              <h3 className="mt-5 text-[1.05rem] leading-tight font-medium text-balance sm:text-xl lg:text-[clamp(1.05rem,1.5vw,2rem)]">
+                <Link href={`/sellers/${store.slug}`} className="after:absolute after:inset-0">
                   {store.name}
                 </Link>
-                {store.verified && <VerifiedBadge className="shrink-0" />}
+                {store.verified && <VerifiedBadge className="ml-1.5 inline-flex align-[-0.15em]" />}
               </h3>
-              <p className="mt-1 text-dim">{plural(store.productCount, "product")}</p>
-              <p className="mx-auto mt-2 line-clamp-2 max-w-60 text-[0.95rem] text-dim max-sm:hidden">{store.description}</p>
+              <p className="mx-auto mt-2 line-clamp-4 max-w-64 font-medium text-dim max-sm:hidden">{firstSentence(store.description)}</p>
+              <p className="mt-2 text-sm text-dim">{plural(store.productCount, "product")}</p>
             </li>
           ))}
         </ul>
