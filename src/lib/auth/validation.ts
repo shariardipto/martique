@@ -12,22 +12,31 @@ export const passwordRules = [
 
 const name = z.string().trim().min(2, "Enter your name").max(60, "Use 60 characters or fewer");
 
+const newPassword = z
+  .string()
+  .max(128, "Use 128 characters or fewer")
+  .refine((value) => passwordRules.every((rule) => rule.test(value)), {
+    message: "Use at least 6 characters with an uppercase and a lowercase letter",
+  });
+
+const email = z.email("Enter a valid email address").trim().toLowerCase();
+
 export const registerSchema = z.object({
   name,
-  email: z.email("Enter a valid email address").trim().toLowerCase(),
+  email,
   image: z.union([z.literal(""), imageUrl]).optional(),
-  password: z
-    .string()
-    .max(128, "Use 128 characters or fewer")
-    .refine((value) => passwordRules.every((rule) => rule.test(value)), {
-      message: "Use at least 6 characters with an uppercase and a lowercase letter",
-    }),
+  password: newPassword,
 });
 
 export const loginSchema = z.object({
-  email: z.email("Enter a valid email address").trim().toLowerCase(),
+  email,
   password: z.string().min(1, "Enter your password"),
 });
+
+export const forgotSchema = z.object({ email });
+export const resetSchema = z.object({ password: newPassword });
+/** The same as the login service calls it. */
+export const newPasswordSchema = z.object({ newPassword });
 
 export const profileSchema = z.object({
   name: name.optional(),

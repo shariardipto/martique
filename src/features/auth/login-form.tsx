@@ -14,7 +14,8 @@ import { leaveFor } from "@/lib/leave";
 import { GoogleButton } from "./google-button";
 import { readAlong } from "./read-along";
 
-export function LoginForm({ next, notice }: { next: string; notice?: string }) {
+/** `forgot`: people can ask for a new password. */
+export function LoginForm({ next, notice, forgot }: { next: string; notice?: string; forgot: boolean }) {
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
@@ -47,7 +48,14 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
         className="grid gap-5"
       >
         <TextField form={form} name="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" />
-        <TextField form={form} name="password" label="Password" type="password" autoComplete="current-password" />
+        <div className="grid gap-2">
+          <TextField form={form} name="password" label="Password" type="password" autoComplete="current-password" />
+          {forgot && (
+            <Link href={`/forgot-password?next=${encodeURIComponent(next)}`} className="justify-self-end text-sm font-semibold text-brand underline underline-offset-4">
+              Forgot password?
+            </Link>
+          )}
+        </div>
         <Button type="submit" size="lg" disabled={busy}>
           {busy && <Loader2 className="animate-spin" />}
           {busy ? "Logging in" : "Log in"}

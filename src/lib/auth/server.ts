@@ -1,6 +1,6 @@
 import "server-only";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
-import { attachDatabasePool } from "@vercel/functions";
+import { attachDatabasePool, waitUntil } from "@vercel/functions";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { betterAuth } from "better-auth/minimal";
 import { nextCookies } from "better-auth/next-js";
@@ -8,13 +8,22 @@ import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 import { headers } from "next/headers";
 import { cache } from "react";
-import { profileSchema, registerSchema } from "./validation";
+import type { ZodType } from "zod";
+import { canResetPassword, sendResetLink } from "./reset";
+import { newPasswordSchema, profileSchema, registerSchema } from "./validation";
 
 function required(name: string) {
   const value = process.env[name];
   if (!value) throw new Error(`Missing environment variable: ${name}`);
   return value;
 }
+
+/** What a request must contain, besides what Better Auth checks itself. */
+const schemas: Record<string, ZodType | undefined> = {
+  "/sign-up/email": registerSchema,
+  "/update-user": profileSchema,
+  "/reset-password": newPasswordSchema,
+};
 
 function createClient() {
   const client = new MongoClient(required("MONGODB_URI"), {
@@ -37,7 +46,19 @@ function createAuth(client: MongoClient) {
     trustedOrigins: [baseURL],
     database: mongodbAdapter(client.db(process.env.MONGODB_DB_NAME || "martique"), { client }),
 
-    emailAndPassword: { enabled: true, minPasswordLength: 6, maxPasswordLength: 128, autoSignIn: true },
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 6,
+      maxPasswordLength: 128,
+      autoSignIn: true,
+      sendResetPassword: sendResetLink,
+      resetPasswordTokenExpiresIn: 60 * 60,
+      // Whoever knew the old password is out, on every device.
+      revokeSessionsOnPasswordReset: true,
+    },
+    rateLimit: { customRules: { "/request-password-reset": { window: 60, max: 3 } } },
+    // The answer doesn't wait for the mail, so its speed can't tell whether an email has an account.
+    advanced: process.env.VERCEL ? { backgroundTasks: { handler: waitUntil } } : {},
     socialProviders:
       GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET
         ? {
@@ -87,8 +108,7 @@ function createAuth(client: MongoClient) {
 
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        const schema =
-          ctx.path === "/sign-up/email" ? registerSchema : ctx.path === "/update-user" ? profileSchema : null;
+        const schema = schemas[ctx.path];
         if (!schema) return;
         const result = schema.safeParse(ctx.body ?? {});
         if (!result.success) {
@@ -110,8 +130,7 @@ function createAuth(client: MongoClient) {
     ],
 
     disabledPaths: [
-      "/request-password-reset",
-      "/reset-password",
+      ...(canResetPassword() ? [] : ["/request-password-reset", "/reset-password"]),
       "/send-verification-email",
       "/verify-email",
       "/change-email",
