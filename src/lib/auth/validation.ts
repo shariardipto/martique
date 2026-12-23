@@ -5,9 +5,9 @@ const imageUrl = z
   .refine((value) => value.startsWith("https://"), "The image link must start with https://");
 
 export const passwordRules = [
-  { label: "At least 6 characters", test: (value: string) => value.length >= 6 },
-  { label: "One uppercase letter", test: (value: string) => /[A-Z]/.test(value) },
-  { label: "One lowercase letter", test: (value: string) => /[a-z]/.test(value) },
+  { label: "6+ characters", test: (value: string) => value.length >= 6 },
+  { label: "Uppercase", test: (value: string) => /[A-Z]/.test(value) },
+  { label: "Lowercase", test: (value: string) => /[a-z]/.test(value) },
 ];
 
 const name = z.string().trim().min(2, "Enter your name").max(60, "Use 60 characters or fewer");

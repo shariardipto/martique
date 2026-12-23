@@ -12,6 +12,7 @@ import { authClient, forgetToken } from "@/lib/auth/client";
 import { loginSchema } from "@/lib/auth/validation";
 import { leaveFor } from "@/lib/leave";
 import { GoogleButton } from "./google-button";
+import { readAlong } from "./read-along";
 
 export function LoginForm({ next, notice }: { next: string; notice?: string }) {
   const form = useForm<z.infer<typeof loginSchema>>({
@@ -35,10 +36,16 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
 
   return (
     <>
-      <h2 className="mb-6 text-2xl font-extrabold">Log in</h2>
-      {notice && <p className="mb-6 rounded-md bg-warning-soft px-4 py-3 text-warning">{notice}</p>}
+      {notice && <p className="mb-5 rounded-md bg-warning-soft px-4 py-3 font-medium text-warning">{notice}</p>}
       <GoogleButton next={next} />
-      <form onSubmit={submit} noValidate className="grid gap-5">
+      <form
+        onSubmit={submit}
+        onFocus={readAlong}
+        onInput={readAlong}
+        data-done={form.formState.isSubmitSuccessful || undefined}
+        noValidate
+        className="grid gap-5"
+      >
         <TextField form={form} name="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" />
         <TextField form={form} name="password" label="Password" type="password" autoComplete="current-password" />
         <Button type="submit" size="lg" disabled={busy}>

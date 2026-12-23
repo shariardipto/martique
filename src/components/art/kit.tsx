@@ -71,31 +71,51 @@ export const own = (animation: string, origin = "center"): CSSProperties => ({ t
 
 export type Mouth = "smile" | "open" | "oh" | "sad";
 
-export const Face = ({ x, y, size = 1, look = [2, 1], mouth = "smile" }: { x: number; y: number; size?: number; look?: [number, number]; mouth?: Mouth }) => (
+/** Mouths, seen from the middle of the face. */
+export const lips: Record<Mouth, ReactNode> = {
+  smile: <path d="M-12 18q12 12 24 0" />,
+  open: (
+    <>
+      <path d="M-13 17h26q-1 17-13 17t-13-17z" fill={INK} />
+      <path d="M-6 30q6-6 12 0-6 5-12 0z" fill="#ff7d8f" stroke="none" />
+    </>
+  ),
+  sad: <path d="M-10 25q10-10 20 0" />,
+  oh: <ellipse cy={23} rx={5.5} ry={6.5} fill={INK} />,
+};
+
+export const Pupil = () => (
+  <>
+    <ellipse rx={5.4} ry={7.8} fill={INK} stroke="none" />
+    <circle cx={1.8} cy={-3.4} r={2} fill="#fff" stroke="none" />
+  </>
+);
+
+export interface FaceLook {
+  /** Where the eyes look. `null`: there are no pupils, because they are a picture of their own. */
+  look?: [number, number] | null;
+  /** `null`: no mouth. */
+  mouth?: Mouth | null;
+}
+
+export const Face = ({ x, y, size = 1, look = [2, 1], mouth = "smile" }: FaceLook & { x: number; y: number; size?: number }) => (
   <g transform={`translate(${x} ${y}) scale(${size})`}>
     <g className="blink">
       {[-13, 13].map((cx) => (
         <g key={cx}>
           <ellipse cx={cx} rx={9.5} ry={12.5} fill="#fff" />
-          <g style={{ transform: `translate(${cx + look[0]}px, ${look[1]}px)`, transition: "transform 250ms" }}>
-            <ellipse rx={5.4} ry={7.8} fill={INK} stroke="none" />
-            <circle cx={1.8} cy={-3.4} r={2} fill="#fff" stroke="none" />
-          </g>
+          {look && (
+            <g style={{ transform: `translate(${cx + look[0]}px, ${look[1]}px)`, transition: "transform 250ms" }}>
+              <Pupil />
+            </g>
+          )}
         </g>
       ))}
     </g>
     <path d="M-22-19q6-6 13-3M9-22q7-3 13 3" />
     <ellipse cx={-29} cy={15} rx={6} ry={4} fill="#ff7d8f" fillOpacity={0.65} stroke="none" />
     <ellipse cx={29} cy={15} rx={6} ry={4} fill="#ff7d8f" fillOpacity={0.65} stroke="none" />
-    {mouth === "smile" && <path d="M-12 18q12 12 24 0" />}
-    {mouth === "open" && (
-      <>
-        <path d="M-13 17h26q-1 17-13 17t-13-17z" fill={INK} />
-        <path d="M-6 30q6-6 12 0-6 5-12 0z" fill="#ff7d8f" stroke="none" />
-      </>
-    )}
-    {mouth === "sad" && <path d="M-10 25q10-10 20 0" />}
-    {mouth === "oh" && <ellipse cy={23} rx={5.5} ry={6.5} fill={INK} />}
+    {mouth && lips[mouth]}
   </g>
 );
 

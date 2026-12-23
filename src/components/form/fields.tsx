@@ -73,11 +73,16 @@ export function TextField<T extends FieldValues>({
 }: Common<T> & Omit<ComponentProps<"input">, "form" | "name">) {
   const id = useId();
   const [shown, setShown] = useState(false);
+  const [caps, setCaps] = useState(false);
   const error = errorOf(form, name);
   const secret = type === "password";
   return (
     <Field {...{ id, label, hint, optional, error, className }}>
-      <div className="relative">
+      <div
+        className="relative"
+        data-secret={secret ? (shown ? "shown" : "hidden") : undefined}
+        onKeyUp={secret ? (event) => setCaps(event.getModifierState("CapsLock")) : undefined}
+      >
         <Input
           id={id}
           type={secret && shown ? "text" : type}
@@ -98,6 +103,11 @@ export function TextField<T extends FieldValues>({
           </button>
         )}
       </div>
+      {caps && (
+        <p role="status" className="text-sm font-medium text-warning">
+          Caps Lock is on.
+        </p>
+      )}
     </Field>
   );
 }

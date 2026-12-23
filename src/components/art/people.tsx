@@ -1,10 +1,10 @@
 "use client";
 
-import { Art, Claw, CREAM, Face, Glove, Hose, INK, Limb, own, Shoe, Steam, type ArtProps, type Mouth } from "./kit";
+import { Art, Claw, CREAM, Face, Glove, Hose, INK, Limb, own, Shoe, Steam, type ArtProps, type FaceLook, type Mouth } from "./kit";
 
 /* The four who run the shop: Fold the folder, Bit the floppy disk, Glow the bulb and Tube the robot. */
 
-export const FoldBody = ({ mouth = "smile", look }: { mouth?: Mouth; look?: [number, number] }) => (
+export const FoldBody = ({ mouth, look }: FaceLook) => (
   <>
     <path d="M34 64q0-13 13-13h32q6 0 9 5l8 11h56q13 0 13 13v74q0 13-13 13H47q-13 0-13-13z" fill="url(#orange)" />
     <path d="M52 66l88-10 8 66-88 10z" fill="url(#cream)" />
@@ -77,11 +77,11 @@ export const Bit = (props: ArtProps) => (
 );
 
 /** The bulb of Glow without arms and legs. */
-export const GlowBulb = ({ look }: { look?: [number, number] }) => (
+export const GlowBulb = ({ mouth = "open", look }: FaceLook) => (
   <>
     <path d="M100 28q56 0 56 54 0 26-18 44-10 10-10 24H72q0-14-10-24Q44 108 44 82q0-54 56-54z" fill="url(#yellow)" />
     <path d="M62 70q6-22 26-28" stroke="#fff" strokeWidth={7} />
-    <Face x={100} y={92} mouth="open" look={look} />
+    <Face x={100} y={92} mouth={mouth} look={look} />
     <path d="M72 150h56v10q0 6-6 6H78q-6 0-6-6zM76 166h48v8q0 8-10 8H86q-10 0-10-8z" fill="url(#steel)" />
   </>
 );

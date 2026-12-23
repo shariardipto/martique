@@ -6,6 +6,12 @@
 @custom-variant on (&:is([data-turn="on"] *));
 /* Inside the till, while the pointer or the focus is on its "Buy now" key. */
 @custom-variant buy (&:is(.till:has([data-buy]:is(:hover, :focus-visible, :active)) *));
+/* The door of the shop, with the login or register form in it: somebody types, is at the password, shows the password, made a mistake, is in. */
+@custom-variant typing (&:is(.door:has(input:focus) *));
+@custom-variant shy (&:is(.door:has([data-secret]:focus-within) *));
+@custom-variant peek (&:is(.door:has([data-secret="shown"]:focus-within) *));
+@custom-variant wrong (&:is(.door:has([aria-invalid="true"]) *));
+@custom-variant inside (&:is(.door:has(form[data-done]) *));
 
 /*
  * Retro cartoon look: cream paper, charcoal night, thick outlines, one bright colour.
@@ -300,6 +306,29 @@ main:has(> .night:last-child) ~ footer .edge {
 @keyframes print {
   from {
     transform: translateY(72%);
+  }
+}
+
+/* At the door: somebody comes up from behind the board, shakes the head, and gets a stamp. */
+@keyframes appear {
+  from {
+    transform: translateY(60%);
+  }
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-9px) rotate(-3deg);
+  }
+  40%,
+  80% {
+    transform: translateX(9px) rotate(3deg);
+  }
+}
+@keyframes stamp {
+  from {
+    transform: scale(2.4);
+    opacity: 0;
   }
 }
 
