@@ -1,5 +1,6 @@
 "use client";
 
+import { Tube } from "@/components/art/people";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { formatMonth, plural } from "@/lib/format";
@@ -23,7 +24,7 @@ export function AdminOverview() {
   const stats = useStats("admin");
   return (
     <>
-      <PageHeader title="Overview" text="Counted live from the database. Revenue only includes payments the gateway confirmed." />
+      <PageHeader title="Overview" art={<Tube />} text="Counted live from the database. Revenue only includes payments the gateway confirmed." />
       <Async query={stats}>
         {(data) => (
           <div className="grid gap-6">

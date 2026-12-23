@@ -1,6 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { INK } from "@/components/art/kit";
+import { Ribbon } from "@/components/art/ribbon";
 import { EmptyState } from "@/components/shared/empty-state";
 import { formatMoney } from "@/components/shared/price";
 import { Button } from "@/components/ui/button";
@@ -9,14 +11,30 @@ import { messageOf } from "@/lib/forms";
 import type { Amount } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export function PageHeader({ title, text, action }: { title: string; text?: ReactNode; action?: ReactNode }) {
+interface PageHeaderProps {
+  title: string;
+  text?: ReactNode;
+  action?: ReactNode;
+  /** A drawing: the heading becomes a night banner with a rainbow. For overview pages. */
+  art?: ReactNode;
+}
+
+export function PageHeader({ title, text, action, art }: PageHeaderProps) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="text-3xl leading-[1.1] font-extrabold sm:text-4xl">{title}</h1>
-        {text && <p className="mt-2 max-w-2xl text-dim">{text}</p>}
+    <div className={cn("mb-8 flex flex-wrap items-end justify-between gap-4", art && "night sticker relative items-center overflow-hidden rounded-2xl bg-stage px-6 py-8 sm:px-9 sm:py-10 lg:min-h-52 lg:pr-72")}>
+      {art && (
+        <>
+          <svg viewBox="0 0 1100 220" aria-hidden fill="none" stroke={INK} strokeWidth={3} preserveAspectRatio="xMaxYMid slice" className="pointer-events-none absolute inset-0 hidden size-full lg:block">
+            <Ribbon id="banner" width={[17, 20]} shade={[560, 0, 1100, 200]} points={[[590, -70], [620, 20], [690, 90], [790, 110], [880, 70], [950, 40], [1030, 70], [1070, 150], [1090, 260]]} />
+          </svg>
+          <div className="absolute right-12 -bottom-2 hidden h-46 *:h-full *:w-auto lg:block">{art}</div>
+        </>
+      )}
+      <div className="relative">
+        <h1 className={cn("text-3xl leading-[1.1] font-extrabold sm:text-4xl", art && "sm:text-5xl")}>{title}</h1>
+        {text && <p className={cn("mt-2 max-w-2xl text-dim", art && "max-w-md font-medium")}>{text}</p>}
       </div>
-      {action && <div className="flex flex-wrap gap-3">{action}</div>}
+      {action && <div className="relative flex flex-wrap gap-3">{action}</div>}
     </div>
   );
 }

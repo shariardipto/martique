@@ -10,7 +10,7 @@ import { TextAreaField, TextField } from "@/components/form/fields";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { ProductGrid } from "@/features/products/product-card";
-import { VerifiedBadge } from "@/features/sellers/creator-card";
+import { VerifiedBadge } from "@/features/sellers/verified-badge";
 import { useProfile } from "@/features/sellers/seller-application";
 import { api } from "@/lib/api";
 import { showErrors } from "@/lib/forms";

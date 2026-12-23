@@ -70,7 +70,7 @@ function CategoryDialog({ category, children }: { category?: Category; children:
         >
           <TextField form={form} name="name" label="Name" />
           <TextField form={form} name="description" label="Description" optional />
-          <SelectField form={form} name="object" label="3D object" options={objects} />
+          <SelectField form={form} name="object" label="Drawing" options={objects} />
           <div style={huedStyle(hue)} className="hued">
             <Label htmlFor="category-hue" className="mb-2 font-semibold">
               Colour

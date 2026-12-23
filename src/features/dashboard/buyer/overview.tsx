@@ -1,5 +1,6 @@
 "use client";
 
+import { Fold } from "@/components/art/people";
 import Image from "next/image";
 import Link from "next/link";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -36,6 +37,7 @@ export function BuyerOverview() {
   return (
     <>
       <PageHeader
+        art={<Fold />}
         title={user ? `Hello, ${user.name.split(" ")[0]}` : "Overview"}
         text="Everything you've bought, in one place."
         action={

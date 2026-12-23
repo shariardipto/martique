@@ -1,5 +1,6 @@
 "use client";
 
+import { Glow } from "@/components/art/people";
 import Image from "next/image";
 import Link from "next/link";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -15,6 +16,7 @@ export function SellerOverview() {
     <>
       <PageHeader
         title="Your store"
+        art={<Glow />}
         text="Everything here comes from paid orders of your own products."
         action={
           <Button asChild>
