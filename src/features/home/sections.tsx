@@ -1,12 +1,13 @@
-import { ArrowDownToLine, ArrowRight, Check, LockKeyhole } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, Check, Columns3, History, LockKeyhole, MessageCircle, RefreshCw, Search, SlidersHorizontal, Star, Tag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { FileScene, FindScene, PayScene } from "@/components/art/hills";
 import { INK, SAND } from "@/components/art/kit";
 import { Ribbon } from "@/components/art/ribbon";
-import { FoldSearching, Glow } from "@/components/art/people";
+import { Glow } from "@/components/art/people";
 import { BubblePipe, BubbleRing, CreatorFace, PeekPipe } from "@/components/art/creators";
-import { Bubbles, Chest, Delivery, Edge, Fish, PayMachine, Shells, SideStars, Stars, Submarine, Weed } from "@/components/art/scenery";
+import { Bubbles, Chest, Edge, Fish, Shells, SideStars, Stars, Submarine, Weed } from "@/components/art/scenery";
 import { LayeredTitle } from "@/components/art/title";
 import { UserAvatar } from "@/components/layout/user-menu";
 import { formatMoney, Price } from "@/components/shared/price";
@@ -121,78 +122,93 @@ export function AskMartique() {
 
 /* ---------- Three hills ---------- */
 
+/** Phones see a part of each scene: `at` is its middle, and `wide` how much wider the whole drawing is. `pipe` is the side where a pipe comes in from the scene above. */
 const steps = [
   {
     title: "Find it",
-    under: VIOLET,
-    next: PINK,
-    art: <FoldSearching className="w-full max-w-104" />,
+    color: VIOLET,
+    Scene: FindScene,
+    at: "64.2%",
+    wide: 2.3,
     rows: [
-      ["Search", "by product, creator, software or type"],
-      ["Filter", "by price, rating and file type"],
-      ["Ask", "our assistant, in your own words"],
-      ["Compare", "up to three products side by side"],
+      [<Search key="i" />, "Search", "by name, creator or software"],
+      [<SlidersHorizontal key="i" />, "Filter", "by price, rating and file type"],
+      [<MessageCircle key="i" />, "Ask", "our assistant, in your own words"],
+      [<Columns3 key="i" />, "Compare", "up to three products side by side"],
     ],
   },
   {
     title: "Pay once",
-    under: PINK,
-    next: ORANGE,
-    art: <PayMachine className="w-full max-w-112" />,
+    color: PINK,
+    Scene: PayScene,
+    at: "50%",
+    wide: 2.3,
+    pipe: "left-[1.944%]",
     rows: [
-      ["Bangladesh", "taka, through SSLCommerz"],
-      ["Everywhere else", "dollars, through Stripe"],
-      ["No extras", "the price you see is the price you pay"],
+      ["৳", "In Bangladesh", "pay in taka, through SSLCommerz"],
+      ["$", "Everywhere else", "pay in dollars, through Stripe"],
+      [<Tag key="i" />, "No extras", "you pay the price you see"],
+      [<LockKeyhole key="i" />, "Private", "we never see your card number"],
     ],
   },
   {
     title: "Download it",
-    under: ORANGE,
-    next: SAND,
-    art: <Delivery className="w-full max-w-80" />,
+    color: ORANGE,
+    Scene: FileScene,
+    at: "53.3%",
+    wide: 2.02,
+    pipe: "left-[98.056%]",
     rows: [
-      ["Right away", "as soon as the payment is confirmed"],
-      ["Again later", "every file stays in your account"],
-      ["Updated", "you get every new version"],
+      [<ArrowDownToLine key="i" />, "Right away", "the moment your payment clears"],
+      [<History key="i" />, "Again later", "every file stays in your account"],
+      [<RefreshCw key="i" />, "Updated", "you get every new version"],
+      [<Star key="i" />, "Rate it", "and help the next buyer choose"],
     ],
   },
 ];
 
+/** One trip over three hills. The product Fold finds on the first one goes through the pipes to the last one. */
 export function HowItWorks() {
-  return (
-    <div className="day">
-      <div className="bg-(--from)" style={{ "--from": NIGHT } as React.CSSProperties}>
-        <Edge under={VIOLET} className="-mb-px" />
-      </div>
-      {steps.map(({ title, under, next, art, rows }, index) => (
-        <section key={title} style={{ background: under }} className="relative overflow-x-clip">
-          <Reveal className={cn(container, "relative pt-8 sm:pt-10")}>
-            {index === 0 && <SectionHeading title="How it works" text="From idea to file in about three minutes." />}
-            <div className="grid items-center gap-x-14 gap-y-8 lg:grid-cols-2">
-              <div className={cn("flex justify-center", index % 2 && "lg:order-2")}>{art}</div>
-              <div>
-                <div className="relative pb-6 sm:pb-8">
-                  <span aria-hidden className="block text-[7.5rem] leading-[0.82] font-bold tracking-[-0.06em] text-[#fff8ec] sm:text-[12rem]">
-                    0{index + 1}
-                  </span>
-                  <h3 className="absolute bottom-0 left-12 text-[2.5rem] leading-none font-bold tracking-[-0.035em] sm:left-22 sm:text-[4.2rem]">{title}</h3>
-                </div>
-                <dl className="mt-6 max-w-xl">
-                  {rows.map(([term, text]) => (
-                    <div key={term} className="grid gap-x-6 border-b-2 border-dashed border-char/35 py-3.5 text-lg sm:grid-cols-[10rem_1fr]">
-                      <dt className="font-bold">{term}</dt>
-                      <dd className="font-medium">{text}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
+  return steps.map(({ title, color, Scene, at, wide, pipe, rows }, index) => (
+    <section key={title} style={{ background: color }} className="day relative overflow-x-clip">
+      {index === 0 && (
+        <div style={{ background: `linear-gradient(${NIGHT} 75%, ${color} 0)` }}>
+          <Edge under={color} className="-mb-px" />
+        </div>
+      )}
+      <div className="relative">
+        {pipe && <span aria-hidden className={cn("absolute -top-px -bottom-[1.7vw] z-[1] hidden w-[1.806vw] -translate-x-1/2 bg-[linear-gradient(90deg,var(--char)_11.5%,#fff8ec_0_88.5%,var(--char)_0)] lg:block", pipe)} />}
+        <Reveal className={cn(container, "relative z-10 pt-8 sm:pt-10 lg:px-13")}>
+          {index === 0 && <SectionHeading title="How it works" text="From idea to file in about three minutes." />}
+          <div className="grid gap-x-12 gap-y-7 xl:grid-cols-[5fr_8fr]">
+            <div className="relative self-start pb-6 sm:pb-8">
+              <span aria-hidden className="block text-[7.5rem] leading-[0.82] font-bold tracking-[-0.06em] text-[#fff8ec] sm:text-[12rem]">
+                0{index + 1}
+              </span>
+              <h3 className="absolute bottom-0 left-12 text-[2.5rem] leading-none font-bold tracking-[-0.035em] whitespace-nowrap sm:left-22 sm:text-[4.2rem] xl:text-[3.8rem] 2xl:text-[4.2rem]">{title}</h3>
             </div>
-          </Reveal>
-          <Edge under={next} flip={index % 2 === 0} className="mt-2 -mb-px" />
-        </section>
-      ))}
-    </div>
-  );
+            <ul className="grid content-start gap-x-10 sm:grid-cols-2 xl:pt-3">
+              {rows.map(([icon, term, text]) => (
+                <li key={String(term)} className="flex items-center gap-4 border-b-2 border-dashed border-char/35 py-3.5">
+                  <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full border-[3px] border-char bg-[#fff8ec] text-xl font-bold [&_svg]:size-5 [&_svg]:stroke-[2.6]">
+                    {icon}
+                  </span>
+                  <p className="leading-snug">
+                    <b className="block text-lg">{term}</b>
+                    <span className="font-medium">{text}</span>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+      </div>
+      <Scene
+        style={{ "--at": at, "--phone": wide } as React.CSSProperties}
+        className="relative mt-4 -mb-px ml-[calc(50%-var(--at)*var(--wide))] block h-auto w-[calc(100%*var(--wide))] max-w-none [--wide:var(--phone)] sm:[--wide:1.6] lg:mt-[1.6vw] lg:ml-0 lg:[--wide:1]"
+      />
+    </section>
+  ));
 }
 
 /* ---------- The bridge ---------- */

@@ -4,7 +4,7 @@ import { Art, Claw, CREAM, Face, Glove, Hose, INK, Limb, own, Shoe, Steam, type 
 
 /* The four who run the shop: Fold the folder, Bit the floppy disk, Glow the bulb and Tube the robot. */
 
-const FoldBody = ({ mouth = "smile", look }: { mouth?: Mouth; look?: [number, number] }) => (
+export const FoldBody = ({ mouth = "smile", look }: { mouth?: Mouth; look?: [number, number] }) => (
   <>
     <path d="M34 64q0-13 13-13h32q6 0 9 5l8 11h56q13 0 13 13v74q0 13-13 13H47q-13 0-13-13z" fill="url(#orange)" />
     <path d="M52 66l88-10 8 66-88 10z" fill="url(#cream)" />
@@ -52,9 +52,9 @@ export const FoldSearching = (props: ArtProps) => (
   </Art>
 );
 
-/** Bit, an old floppy disk. */
-export const Bit = (props: ArtProps) => (
-  <Art box="0 0 210 220" {...props}>
+/** Bit, an old floppy disk, as a part of a bigger drawing. */
+export const BitBody = ({ look = [-2, 1] }: { look?: [number, number] }) => (
+  <>
     <Limb d="M84 168v36M124 168v36" color="#8f8bc8" />
     <Shoe x={82} y={210} color="url(#pink)" />
     <Shoe x={126} y={210} flip color="url(#pink)" />
@@ -66,7 +66,13 @@ export const Bit = (props: ArtProps) => (
     <path d="M66 28h68v38q0 6-6 6H72q-6 0-6-6z" fill="url(#steel)" />
     <rect x={108} y={36} width={15} height={26} rx={3} fill={INK} />
     <path d="M54 172V100q0-8 8-8h84q8 0 8 8v72z" fill="url(#cream)" />
-    <Face x={104} y={122} size={0.94} mouth="open" look={[-2, 1]} />
+    <Face x={104} y={122} size={0.94} mouth="open" look={look} />
+  </>
+);
+
+export const Bit = (props: ArtProps) => (
+  <Art box="0 0 210 220" {...props}>
+    <BitBody />
   </Art>
 );
 

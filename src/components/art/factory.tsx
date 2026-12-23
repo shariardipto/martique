@@ -20,7 +20,7 @@ const Over = ({ x, y, size = 34 }: { x: number; y: number; size?: number }) => (
 );
 
 /** The ring where two pipes meet. */
-const Ring = ({ x, y, upright, size = 40 }: { x: number; y: number; upright?: boolean; size?: number }) => (
+export const Ring = ({ x, y, upright, size = 40 }: { x: number; y: number; upright?: boolean; size?: number }) => (
   <rect x={upright ? x - size / 2 : x - 4.5} y={upright ? y - 4.5 : y - size / 2} width={upright ? size : 9} height={upright ? 9 : size} rx={3.5} fill="url(#steel)" />
 );
 
@@ -33,7 +33,7 @@ const Bulge = ({ x, y, upright }: { x: number; y: number; upright?: boolean }) =
   </g>
 );
 
-const Gauge = ({ x, y, r = 25, color = "url(#orange)" }: { x: number; y: number; r?: number; color?: string }) => (
+export const Gauge = ({ x, y, r = 25, color = "url(#orange)" }: { x: number; y: number; r?: number; color?: string }) => (
   <g transform={`translate(${x} ${y})`}>
     <circle r={r} fill="url(#cream)" />
     <circle r={r * 0.66} fill={color} />
@@ -43,8 +43,8 @@ const Gauge = ({ x, y, r = 25, color = "url(#orange)" }: { x: number; y: number;
   </g>
 );
 
-/** Steam in one piece: the balls share a single outline, and each one breathes at its own pace. */
-const Plume = ({ x, y, size = 1, flip }: { x: number; y: number; size?: number; flip?: boolean }) => {
+/** Steam in one piece: the balls share a single outline, and each one breathes at its own pace. A `calm` one keeps its shape. */
+export const Plume = ({ x, y, size = 1, flip, calm }: { x: number; y: number; size?: number; flip?: boolean; calm?: boolean }) => {
   const balls: [number, number, number][] = [
     [0, 0, 8],
     [11, -15, 13],
@@ -57,7 +57,7 @@ const Plume = ({ x, y, size = 1, flip }: { x: number; y: number; size?: number; 
     [126, -112, 7],
   ];
   const ball = ([cx, cy, r]: [number, number, number], i: number, line?: boolean) => (
-    <circle key={i} {...{ cx, cy, r }} fill="#fff" stroke={line ? INK : "none"} strokeWidth={line ? 6 / size : 0} style={own(`breathe ${3 + (i % 3) * 0.7}s ${-i * 0.6}s ease-in-out infinite`)} />
+    <circle key={i} {...{ cx, cy, r }} fill="#fff" stroke={line ? INK : "none"} strokeWidth={line ? 6 / size : 0} style={calm ? undefined : own(`breathe ${3 + (i % 3) * 0.7}s ${-i * 0.6}s ease-in-out infinite`)} />
   );
   return (
     <g transform={`translate(${x} ${y}) scale(${flip ? -size : size} ${size})`}>
@@ -68,7 +68,7 @@ const Plume = ({ x, y, size = 1, flip }: { x: number; y: number; size?: number; 
 };
 
 /** The funnel. Its mouth is at x, y. */
-const Funnel = ({ x, y, turn = 0 }: { x: number; y: number; turn?: number }) => (
+export const Funnel = ({ x, y, turn = 0 }: { x: number; y: number; turn?: number }) => (
   <g transform={`translate(${x} ${y}) rotate(${turn})`}>
     <path d="M4-68L80-17V17L4 68z" fill="url(#funnel)" />
     <path d="M20-44v18M20-12v44" stroke="#fff" strokeWidth={4.5} />

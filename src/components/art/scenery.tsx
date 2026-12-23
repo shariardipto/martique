@@ -16,7 +16,7 @@ export const Cloud = ({ tone = "pink", ...props }: ArtProps & { tone?: "pink" | 
 export function Edge({ under, shape = "hill", flip, className }: { under: string; shape?: "hill" | "drop"; flip?: boolean; className?: string }) {
   const d =
     shape === "hill"
-      ? "M-10 92C180 104 330 74 520 42S900 8 1090 52s280 34 360 22V202H-10z"
+      ? "M-10 92C180 104 330 74 520 42S900 8 1090 52s280 34 360 22V215H-10z"
       : "M-10 40C300 20 700 -8 836 26c96 24 8 62-22 82-46 32 40 60 190 62 210 4 320-14 446-8v42H-10z";
   return (
     <svg viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden className={cn("pointer-events-none relative block h-24 w-full sm:h-32 lg:h-[13.8vw]", flip && "-scale-x-100", className)}>

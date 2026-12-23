@@ -434,6 +434,79 @@ main:has(> .night:last-child) ~ footer .edge {
     transform: rotate(16deg);
   }
 }
+/* The three hills. */
+@keyframes nod {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes search {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes post {
+  0% {
+    transform: translateY(-70px) rotate(-14deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  60%,
+  100% {
+    transform: translateY(110px) rotate(10deg);
+  }
+}
+@keyframes sink {
+  50% {
+    transform: translateY(16px);
+  }
+}
+@keyframes swing {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes launch {
+  0% {
+    transform: translate(172px, 62px) scale(0.12);
+  }
+  14% {
+    transform: translate(60px, 0) scale(1);
+  }
+  100% {
+    transform: translate(-40px, 400px) scale(1);
+  }
+}
+@keyframes convey {
+  to {
+    transform: translateX(var(--gap));
+  }
+}
+.belt-row {
+  animation: convey 4.4s linear infinite;
+}
+@keyframes roll-on {
+  to {
+    stroke-dashoffset: -160;
+  }
+}
+.belt-run {
+  animation: roll-on 4.4s linear infinite;
+}
 @keyframes lean {
   50% {
     transform: translateX(-9px);

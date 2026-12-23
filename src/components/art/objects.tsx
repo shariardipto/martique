@@ -159,12 +159,12 @@ const Slides = () => (
 
 const kinds: Record<ObjectKind, () => React.JSX.Element> = { browser: Website, tiles: Kit, book: Book, poster: Poster, frame: Frame, brackets: Code, slides: Slides };
 
+/** One product type as a part of a bigger drawing, 220 by 190. */
+export const ProductShape = ({ kind }: { kind: ObjectKind }) => kinds[kind]();
+
 /** One product type as a drawing. */
-export function ProductArt({ kind, ...props }: ArtProps & { kind: ObjectKind }) {
-  const Drawing = kinds[kind];
-  return (
-    <Art box="0 0 220 190" {...props}>
-      <Drawing />
-    </Art>
-  );
-}
+export const ProductArt = ({ kind, ...props }: ArtProps & { kind: ObjectKind }) => (
+  <Art box="0 0 220 190" {...props}>
+    <ProductShape kind={kind} />
+  </Art>
+);
