@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { CREAM, INK } from "./kit";
 
 /** From front to back. They follow the colour of the page: yellow, orange, pink and violet for the shop's own. */
-const layers = [
+export const layers = [
   "oklch(0.82 0.15 calc(var(--h) + 34))",
   "oklch(0.7 0.19 calc(var(--h) - 8))",
   "oklch(0.64 0.18 calc(var(--h) - 40))",

@@ -7,7 +7,7 @@
 
 import type { ObjectKind } from "@/lib/catalog";
 import { Funnel, Gauge, Plume, Ring } from "./factory";
-import { Art, CREAM, Face, Glove, INK, Limb, own, Pipe, SAND, Shoe, Star, type ArtProps } from "./kit";
+import { Art, CREAM, Face, Glove, Grass, INK, Limb, own, Pipe, SAND, Shoe, Star, type ArtProps } from "./kit";
 import { ProductShape } from "./objects";
 import { BitBody, FoldBody } from "./people";
 
@@ -31,10 +31,6 @@ const Puff = ({ x, y, size = 1, wait = 0 }: { x: number; y: number; size?: numbe
       <path transform={`scale(${size})`} strokeWidth={3 / size} fill="#fff" d="M-26 12q-15 1-14-12 1-11 13-10 3-14 17-12 12 2 13 13 14-1 14 11 0 11-14 11z" />
     </g>
   </g>
-);
-
-const Grass = ({ x, y, color = "url(#green)" }: { x: number; y: number; color?: string }) => (
-  <path transform={`translate(${x} ${y})`} d="M-17 5q-1-14-9-22 13 3 17 14 0-16 7-27 8 12 7 27 5-11 17-14-8 9-8 22z" fill={color} />
 );
 
 /* ---------- 1. Find it ---------- */

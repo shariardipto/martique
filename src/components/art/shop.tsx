@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { DUSK } from "./balloons";
-import { Art, CREAM, Glove, INK, Limb, type ArtProps } from "./kit";
+import { Art, CREAM, drips, Glove, INK, Limb, type ArtProps } from "./kit";
 import { ProductShape } from "./objects";
 import { GlowBulb } from "./people";
 
@@ -17,8 +17,8 @@ const Part = ({ x, y, className, children }: ArtProps & { x: number; y: number; 
   </Art>
 );
 
-/** Grass that hangs over the edge. Every piece is [wide, deep], from right to left. */
-const GRASS = `M22 500q0-24 106-28 192-10 384 0 106 4 106 28${[
+/** Grass that hangs over the edge, from right to left. */
+const GRASS = `M22 500q0-24 106-28 192-10 384 0 106 4 106 28${drips([
   [44, 26],
   [56, 60],
   [50, 34],
@@ -30,9 +30,7 @@ const GRASS = `M22 500q0-24 106-28 192-10 384 0 106 4 106 28${[
   [52, 36],
   [58, 56],
   [44, 28],
-]
-  .map(([wide, deep]) => `q${-wide! * 0.08} ${deep} ${-wide! / 2} ${deep} ${-wide! * 0.42} 0 ${-wide! / 2} ${-deep!}`)
-  .join("")}z`;
+])}z`;
 
 /** What is for sale: left edge, floor, size, and when it hops into its place. */
 const goods = [

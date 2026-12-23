@@ -136,6 +136,15 @@ export const Shoe = ({ x, y, flip, color = "url(#orange)" }: { x: number; y: num
   <path transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`} d="M-9-9H9V7h-30q-3-13 12-16z" fill={color} />
 );
 
+/** The lower side of hanging grass, drawn from right to left. Every piece is [wide, deep]. */
+export const drips = (pieces: [wide: number, deep: number][]) =>
+  pieces.map(([wide, deep]) => `q${-wide * 0.08} ${deep} ${-wide / 2} ${deep} ${-wide * 0.42} 0 ${-wide / 2} ${-deep}`).join("");
+
+/** A tuft of grass. */
+export const Grass = ({ x, y, color = "url(#green)" }: { x: number; y: number; color?: string }) => (
+  <path transform={`translate(${x} ${y})`} d="M-17 5q-1-14-9-22 13 3 17 14 0-16 7-27 8 12 7 27 5-11 17-14-8 9-8 22z" fill={color} />
+);
+
 /** Width of a pipe without its outline. */
 export const PIPE = 20;
 

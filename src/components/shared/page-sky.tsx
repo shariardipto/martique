@@ -16,7 +16,8 @@ interface PageSkyProps {
 /** The top of every page: night sky, a rainbow in the colour of the page, a big title, and a hill into the paper below. */
 export function PageSky({ title, children, art, className }: PageSkyProps) {
   return (
-    <section className="night relative overflow-hidden bg-stage">
+    // The strip of paper at the bottom hides a dark line on screens where the height is not a whole number of pixels.
+    <section className="night relative overflow-hidden bg-stage" style={{ backgroundImage: `linear-gradient(to top, ${SAND} 3px, transparent 3px)` }}>
       <SideStars />
       <Stars className="left-[62%] hidden w-[38%] lg:block" />
       <svg viewBox="0 0 900 460" aria-hidden fill="none" stroke={INK} strokeWidth={3} className="pointer-events-none absolute -top-2 -right-16 xl:-right-20 hidden h-[30rem] opacity-95 lg:block">

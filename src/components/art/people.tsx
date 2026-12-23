@@ -103,7 +103,8 @@ export const Glow = (props: ArtProps) => (
   </Art>
 );
 
-export const TubeHead = ({ busy, ...face }: { busy?: boolean; mouth: Mouth; look: [number, number] }) => (
+/** `still`: the lamp on top does not flicker. */
+export const TubeHead = ({ busy, still, ...face }: { busy?: boolean; still?: boolean; mouth: Mouth; look: [number, number] }) => (
   <>
     <path d="M190 200h40v16h-40z" fill="url(#steel)" />
     <path d="M210 60V34" strokeWidth={11} />
@@ -112,7 +113,7 @@ export const TubeHead = ({ busy, ...face }: { busy?: boolean; mouth: Mouth; look
       [0, 0.6].map((wait) => (
         <circle key={wait} cx={210} cy={26} r={26} stroke="#fbbdd3" strokeWidth={4} style={own(`signal 1.2s ${-wait}s ease-out infinite`)} />
       ))}
-    <circle cx={210} cy={26} r={13} fill="url(#pink)" style={own(`twinkle ${busy ? 0.6 : 2}s ease-in-out infinite`)} />
+    <circle cx={210} cy={26} r={13} fill="url(#pink)" style={still ? undefined : own(`twinkle ${busy ? 0.6 : 2}s ease-in-out infinite`)} />
     <rect x={104} y={100} width={20} height={56} rx={8} fill="url(#steel)" />
     <rect x={296} y={100} width={20} height={56} rx={8} fill="url(#steel)" />
     <rect x={118} y={58} width={184} height={144} rx={30} fill="url(#violet)" />
