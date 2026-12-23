@@ -3,6 +3,7 @@
 
 /* The site has one look, so the components' dark styles stay off. */
 @custom-variant dark (&:is(.dark *));
+@custom-variant on (&:is([data-turn="on"] *));
 
 /*
  * Retro cartoon look: cream paper, charcoal night, thick outlines, one bright colour.
@@ -328,6 +329,18 @@ main:has(> .night:last-child) ~ footer .edge {
   transform-box: fill-box;
   transform-origin: center;
   animation: blink 5s infinite;
+}
+/* Things that take turns only blink when it is theirs: shut and open again, without painting the way between. */
+@keyframes blink-once {
+  50% {
+    transform: scaleY(0.08);
+  }
+}
+[data-turn] .blink {
+  animation: none;
+}
+[data-turn="on"] .blink {
+  animation: blink-once 260ms 240ms steps(1);
 }
 @keyframes draw {
   from {

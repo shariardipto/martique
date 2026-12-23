@@ -1,4 +1,4 @@
-import { ArrowDownToLine, ArrowRight, Check, Columns3, History, LockKeyhole, MessageCircle, RefreshCw, Search, SlidersHorizontal, Star, Tag } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, Columns3, History, LockKeyhole, MessageCircle, RefreshCw, Search, SlidersHorizontal, Star, Tag } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FileScene, FindScene, PayScene } from "@/components/art/hills";
@@ -7,8 +7,10 @@ import { INK, SAND } from "@/components/art/kit";
 import { Ribbon } from "@/components/art/ribbon";
 import { Glow } from "@/components/art/people";
 import { Rays, Reef } from "@/components/art/octopus";
+import { buntingImage } from "@/components/art/patterns";
 import { BubblePipe, BubbleRing, CreatorFace, PeekPipe } from "@/components/art/creators";
 import { Bubbles, Chest, Edge, Fish, Shells, SideStars, Stars, Submarine, Weed } from "@/components/art/scenery";
+import { Evening, LabelStand, MelonStand, SafeStand, ToasterStand } from "@/components/art/stands";
 import { LayeredTitle } from "@/components/art/title";
 import { UserAvatar } from "@/components/layout/user-menu";
 import { formatMoney } from "@/components/shared/price";
@@ -26,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { BestSellers } from "./best-sellers";
 import { Bottles } from "./bottles";
 import { Train } from "./train";
+import { Turns } from "./turns";
 
 /*
  * The home page is one long trip: sky, factory, space, three hills, a bridge, the sea, the beach and the sky again.
@@ -286,77 +289,61 @@ export function Recent({ products }: { products: Product[] }) {
   );
 }
 
-const panel = "sticker flex h-full flex-col rounded-2xl bg-surface p-6 sm:p-7";
+/** Flags from roof to roof, and the evening behind the stands. `--pitch` is the way from one stand to the next. */
+const Row = ({ className, evening }: { className?: string; evening?: boolean }) => (
+  <li aria-hidden className={cn("pointer-events-none relative col-span-full h-0 max-sm:hidden", className)}>
+    {evening && <Evening className="absolute top-0 left-1/2 w-[calc(var(--pitch)*4.39)] max-w-none -translate-x-1/2" />}
+    {/* On very wide windows the string goes on past the stands, from pole to pole. */}
+    {evening &&
+      [-4.5, -3.5, -2.5, 2.5, 3.5, 4.5].map((place) => (
+        <span
+          key={place}
+          style={{ left: `calc(50% + var(--pitch) * ${place})` }}
+          className="absolute -top-1 hidden h-[calc(var(--pitch)*1.27)] w-3 -translate-x-1/2 rounded-full border-[3px] border-char bg-[#e9b878] 2xl:block"
+        />
+      ))}
+    <div style={{ backgroundImage: buntingImage }} className="absolute -top-1 left-1/2 z-10 h-[calc(var(--pitch)*0.256)] w-screen -translate-x-1/2 bg-[length:var(--pitch)_auto] bg-top bg-repeat-x" />
+  </li>
+);
 
-/** Each promise is shown with a small piece of the real thing instead of an icon. */
+const Pledge = ({ title, stand, children }: { title: string; stand: ReactNode; children: ReactNode }) => (
+  <li data-turn="" className="relative items-center gap-x-5 max-sm:grid max-sm:grid-cols-[44%_1fr] sm:text-center">
+    {stand}
+    <div className="sm:mt-6">
+      <h3 className="text-xl leading-tight font-bold sm:text-2xl lg:text-xl xl:text-[1.4rem]">{title}</h3>
+      <p className="mt-2 text-dim max-sm:text-sm">{children}</p>
+    </div>
+  </li>
+);
+
+/** Four stands on the beach. Each one shows its promise instead of only saying it. */
 export function WhyMartique({ sample }: { sample?: Product }) {
+  const file = sample?.fileType ?? "ZIP";
   return (
-    <section className="day relative overflow-x-clip bg-paper pb-10 sm:pb-14">
-      <Reveal className={cn(container, "relative")}>
-        <SectionHeading title="Why choose Martique" text="Four promises, and what each one looks like." />
-        <ul className="grid gap-6 md:grid-cols-2">
-          <li className={panel}>
-            <div className="mb-6 flex items-center gap-3 rounded-xl border-[3px] border-char bg-[#cbdc5d] p-4">
-              <LockKeyhole className="size-6 shrink-0" aria-hidden />
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold">Payment confirmed</p>
-                <p className="truncate text-sm">Checked with the payment company</p>
-              </div>
-              <Check className="size-7 rounded-full bg-char p-1.5 text-white" aria-hidden />
-            </div>
-            <h3 className="mt-auto text-2xl font-bold">Secure purchases</h3>
-            <p className="mt-2 text-dim">
-              You pay on Stripe or SSLCommerz. We never see your card, and an order only counts after the payment company confirms it.
-            </p>
-          </li>
-          <li className={panel}>
-            <div className="mb-6 flex items-center gap-3 rounded-xl border-[3px] border-char p-4" style={{ background: VIOLET }}>
-              <span className="grid h-11 w-9 shrink-0 place-items-center rounded-sm border-2 border-char bg-cream text-[0.65rem] font-bold">{sample?.fileType ?? "ZIP"}</span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{sample?.name ?? "Your file"}</p>
-                <p className="text-sm">Ready now, and again next year</p>
-              </div>
-              <ArrowDownToLine className="size-6" aria-hidden />
-            </div>
-            <h3 className="mt-auto text-2xl font-bold">Instant downloads</h3>
-            <p className="mt-2 text-dim">
-              Files unlock the second a payment is confirmed. They stay in your purchases, including every update the creator makes.
-            </p>
-          </li>
-          <li className={panel}>
-            <div className="mb-6 rounded-xl border-[3px] border-char p-4" style={{ background: ORANGE }}>
-              <div className="flex h-9 overflow-hidden rounded-full border-2 border-char text-sm font-semibold">
-                <span className="flex flex-[9] items-center bg-cream px-3">90% to the creator</span>
-                <span className="grid flex-1 place-items-center border-l-2 border-char bg-char text-white">10%</span>
-              </div>
-              <p className="mt-2.5 text-sm">
-                <span className="in-bdt">From a {formatMoney(200000, "BDT")} sale, {formatMoney(180000, "BDT")} goes to the seller</span>
-                <span className="in-usd">From a {formatMoney(2000, "USD")} sale, {formatMoney(1800, "USD")} goes to the seller</span>
-              </p>
-            </div>
-            <h3 className="mt-auto text-2xl font-bold">Tools creators like using</h3>
-            <p className="mt-2 text-dim">Upload, price and update products from one dashboard. Sales, commission and earnings are listed for every order.</p>
-          </li>
-          <li className={panel}>
-            <dl className="mb-6 grid grid-cols-3 gap-3 rounded-xl border-[3px] border-char p-4 text-sm" style={{ background: PINK }}>
-              <div>
-                <dt>File</dt>
-                <dd className="text-lg font-bold">{sample?.fileType ?? "ZIP"}</dd>
-              </div>
-              <div>
-                <dt>Sold</dt>
-                <dd className="text-lg font-bold">{sample?.totalSales ?? 0}</dd>
-              </div>
-              <div>
-                <dt>Rating</dt>
-                <dd className="text-lg font-bold">{sample?.rating.count ? sample.rating.average.toFixed(1) : "None yet"}</dd>
-              </div>
-            </dl>
-            <h3 className="mt-auto text-2xl font-bold">Clear product information</h3>
-            <p className="mt-2 text-dim">File type, size, last update and real sales are on every page. Only people who bought a product can review it.</p>
-          </li>
-        </ul>
+    <section className="day relative overflow-x-clip bg-paper pt-8 pb-10 sm:pb-14">
+      <Reveal className={cn(container, "relative z-10")}>
+        <SectionHeading title="Why choose Martique" text="Four stands on the beach, one promise at each." className="max-w-5xl sm:mb-20" />
       </Reveal>
+      <div className="@container">
+        <Turns className="relative mx-auto grid max-w-[84rem] gap-8 px-5 [--pitch:calc((min(100cqw,84rem)-2rem)/2)] sm:grid-cols-2 sm:gap-y-0 sm:px-8 lg:grid-cols-4 lg:[--pitch:calc((min(100cqw,84rem)-2rem)/4)]">
+          <Row evening />
+          <Pledge title="Secure purchases" stand={<SafeStand className="w-full" />}>
+            You pay on Stripe or SSLCommerz. We never see your card, and an order only counts after they confirm it.
+          </Pledge>
+          <Pledge title="Instant downloads" stand={<ToasterStand file={file} className="w-full" />}>
+            Files pop out the second a payment is confirmed. They stay in your purchases, with every update the creator makes.
+          </Pledge>
+          <Row className="mt-20 lg:hidden" />
+          <Pledge title="Tools creators like using" stand={<MelonStand className="w-full" />}>
+            Upload, price and update from one dashboard. From a <span className="in-bdt">{formatMoney(200000, "BDT")}</span>
+            <span className="in-usd">{formatMoney(2000, "USD")}</span> sale, <span className="in-bdt">{formatMoney(180000, "BDT")}</span>
+            <span className="in-usd">{formatMoney(1800, "USD")}</span> goes to the seller.
+          </Pledge>
+          <Pledge title="Clear product information" stand={<LabelStand file={file} sold={sample?.totalSales ?? 0} rating={sample?.rating.count ? sample.rating.average.toFixed(1) : "New"} className="w-full" />}>
+            File type, last update and real sales are on every page. Only people who bought a product can review it.
+          </Pledge>
+        </Turns>
+      </div>
     </section>
   );
 }

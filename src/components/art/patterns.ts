@@ -22,3 +22,13 @@ export const waveImage = (wide: number, water: string) => {
 export const rippleImage = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' width='520' height='150' fill='none' stroke='#2e2c2f' stroke-width='2.5' stroke-linecap='round'><path d='M60 36q10 8 20 0t20 0 20 0M330 74q10 8 20 0t20 0M190 122q10 8 20 0t20 0 20 0M442 18q10 8 20 0t20 0'/></svg>`,
 )}")`;
+
+const flags = ["#ffc85c", "#cbdc5d", "#eca3bd", "#a19ed8", "#ffa679", "#ffc85c"].map((color, i, all) => {
+  const t = 0.14 + (i * 0.72) / (all.length - 1);
+  const turn = (Math.atan(((1 - 2 * t) * 176) / 328) * 180) / Math.PI;
+  return `<path transform='translate(${(t * 328).toFixed(1)} ${(4 + 176 * t * (1 - t)).toFixed(1)}) rotate(${turn.toFixed(1)})' d='M-14 0h28L0 31z' fill='${color}'/>`;
+});
+/** Little flags on a string, hung up at both ends. Repeats sideways, so one end meets the next. */
+export const buntingImage = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 84' fill='none' stroke='#2e2c2f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'>${flags.join("")}<path d='M0 4Q164 92 328 4'/></svg>`,
+)}")`;

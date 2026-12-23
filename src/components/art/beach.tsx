@@ -3,7 +3,7 @@ import { Art, CREAM, INK, Limb, type ArtProps } from "./kit";
 /* The beach where new products come in with the tide. */
 
 /** Palm tree, standing on its own zero point. */
-const Palm = ({ x, y, size, flip }: { x: number; y: number; size: number; flip?: boolean }) => (
+export const Palm = ({ x, y, size, flip }: { x: number; y: number; size: number; flip?: boolean }) => (
   <g transform={`translate(${x} ${y}) scale(${flip ? -size : size} ${size})`}>
     <path d="M-15 20Q14-90-12-232l17-4Q36-100 18 20z" fill="#e2d8c3" />
     <path d="M-8-22l25-3M-3-62l25-4M-1-104l24-4M-3-146l21-4M-7-188l19-4" />
