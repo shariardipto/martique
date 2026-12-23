@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const PRIVATE = /^\/(dashboard|checkout|cart|payment|profile)(\/|$)/;
 
 /**
- * Two quick jobs before a page loads: remember where the visitor is, and send
+ * Two quick jobs before a page loads: note where the visitor is, and send
  * signed-out visitors to the login page. The real login and role checks happen
  * in the dashboard layouts and again in the API.
  */
@@ -18,13 +18,11 @@ export function proxy(request: NextRequest) {
   }
 
   const response = NextResponse.next();
-  if (!request.cookies.has("region")) {
-    const country = request.headers.get("x-vercel-ip-country");
-    response.cookies.set("region", !country || country === "BD" ? "BD" : "INTL", {
-      path: "/",
-      maxAge: 60 * 60 * 24 * 365,
-      sameSite: "lax",
-    });
+  // Checked on every page, so the currency follows someone who travels.
+  const country = request.headers.get("x-vercel-ip-country");
+  const region = !country || country === "BD" ? "BD" : "INTL";
+  if (request.cookies.get("region")?.value !== region) {
+    response.cookies.set("region", region, { path: "/", sameSite: "lax" });
   }
   return response;
 }

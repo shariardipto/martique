@@ -16,7 +16,7 @@ This repository is the website: every public page, the checkout, and the dashboa
 - A 3D shelf of product types on the home page, and a 3D object for every category
 - The colours of the whole site follow the category or product you're looking at
 - Search, filters, sorting and page numbers that work together and live in the page address
-- Prices in taka for visitors in Bangladesh and in dollars everywhere else, with a switch in the header
+- Prices in taka for visitors in Bangladesh and in dollars everywhere else, picked automatically from their location
 - An AI assistant that turns "I run a small restaurant" into real products, with a reason for each one
 - Comparison of up to three products
 

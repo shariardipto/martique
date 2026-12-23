@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
-import { RegionSwitch } from "@/components/layout/region-switch";
 import { UserAvatar, UserMenu } from "@/components/layout/user-menu";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -125,7 +124,6 @@ export function DashboardShell({ person: first, children }: { person: Person; ch
               <Search /> Go to
               <kbd className="hidden rounded-sm bg-surface px-1.5 font-sans text-xs sm:inline">Ctrl K</kbd>
             </Button>
-            <RegionSwitch />
             <UserMenu />
           </div>
         </header>

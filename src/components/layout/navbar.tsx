@@ -12,7 +12,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useShop } from "@/features/products/use-shop";
 import { dashboardOf, useLogout, useUser } from "@/lib/auth/use-user";
 import { cn } from "@/lib/utils";
-import { RegionSwitch } from "./region-switch";
 import { UserMenu } from "./user-menu";
 
 export function Navbar() {
@@ -61,7 +60,6 @@ export function Navbar() {
         </nav>
 
         <div className="-mr-2 ml-auto flex items-center sm:mr-0 sm:gap-1.5">
-          <RegionSwitch />
           {canShop && (
             <Button asChild variant="ghost" size="icon" className="relative">
               <Link href="/cart" aria-label={cart.length ? `Cart, ${cart.length} products` : "Cart"}>
