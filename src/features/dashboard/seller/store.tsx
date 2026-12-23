@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { CameraSmiles } from "@/components/art/office";
 import { TextAreaField, TextField } from "@/components/form/fields";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
@@ -128,7 +129,7 @@ export function SellerProfile() {
   });
   return (
     <>
-      <PageHeader
+      <PageHeader art={<CameraSmiles />}
         title="Profile"
         text="Your account, your store and how buyers see it."
         action={
@@ -153,7 +154,7 @@ export function SellerProfile() {
         )}
         {listings && listings.data.length > 0 && (
           <section>
-            <h2 className="mb-5 text-xl font-extrabold">Approved products</h2>
+            <h2 className="mb-6 font-groovy text-3xl tracking-normal">Approved products</h2>
             <ProductGrid products={listings.data} />
           </section>
         )}

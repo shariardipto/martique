@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { StarTalks } from "@/components/art/office";
 import { Stars } from "@/components/shared/rating";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
@@ -11,8 +12,8 @@ import { PageHeader } from "../parts";
 export const ratingFilter = {
   name: "rating",
   label: "Rating",
-  all: "Any rating",
-  options: [5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${n} star${n > 1 ? "s" : ""}` })),
+  all: "All",
+  options: [5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${n} ★` })),
 };
 
 export function SellerReviews() {
@@ -22,12 +23,12 @@ export function SellerReviews() {
   });
   return (
     <>
-      <PageHeader title="Reviews" text="What buyers say about your products. Reviews can't be changed or removed by sellers." />
+      <PageHeader art={<StarTalks />} title="Reviews" text="What buyers say about your products. Reviews can't be changed or removed by sellers." />
       <DataTable<Review>
         path="/seller/reviews"
         rowKey={(review) => review.id}
         filters={[
-          { name: "product", label: "Product", all: "All products", options: (data?.data ?? []).map(({ id, name }) => ({ value: id, label: name })) },
+          { name: "product", label: "Product", list: true, all: "All products", options: (data?.data ?? []).map(({ id, name }) => ({ value: id, label: name })) },
           ratingFilter,
         ]}
         empty={{ title: "No reviews yet", text: "Buyers can review a product after they've paid for it." }}
