@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/logo";
+import { SearchForm } from "@/components/shared/search-form";
 import { container } from "@/components/shared/section";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -21,9 +22,13 @@ export function Navbar() {
   const { cart, canShop } = useShop();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [pastSearch, setPastSearch] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 12);
+      setPastSearch(window.scrollY > 460);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -37,6 +42,8 @@ export function Navbar() {
       : [{ href: "/become-a-seller", label: "Become a Seller", menuOnly: true }]),
     ...(user ? [{ href: dashboardOf(user.role), label: "Dashboard" }] : []),
   ];
+  // Home and Explore have a big search box of their own.
+  const quickSearch = path === "/" ? pastSearch : path !== "/explore";
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 
   return (
@@ -46,22 +53,23 @@ export function Navbar() {
         scrolled && "shadow-[0_3px_0_var(--outline)]",
       )}
     >
-      <div className={cn(container, "flex h-18 items-center gap-2 sm:gap-6")}>
-        <Logo />
-        <nav aria-label="Main" className="ml-4 hidden items-center gap-1 lg:flex">
+      <div className={cn(container, "flex h-18 items-center gap-2 sm:gap-6 lg:grid lg:grid-cols-[1fr_auto_1fr]")}>
+        <Logo className="lg:justify-self-start" />
+        <nav aria-label="Main" className="hidden items-center gap-1 rounded-full border-2 border-ink/15 p-1 lg:flex">
           {links.filter(({ menuOnly }) => !menuOnly).map(({ href, label }) => (
             <Link
               key={href}
               href={href}
               aria-current={isActive(href) ? "page" : undefined}
-              className="relative rounded-sm px-3 py-2 font-medium after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-ink after:transition-transform hover:after:scale-x-100 aria-[current=page]:after:scale-x-100"
+              className="rounded-full px-4 py-1.5 font-medium transition-colors hover:bg-ink/10 aria-[current=page]:bg-ink aria-[current=page]:text-stage"
             >
               {label}
             </Link>
           ))}
         </nav>
 
-        <div className="-mr-2 ml-auto flex items-center sm:mr-0 sm:gap-1.5">
+        <div className="-mr-2 ml-auto flex items-center sm:mr-0 sm:gap-1.5 lg:justify-self-end">
+          {quickSearch && <SearchForm compact className="mr-1.5 hidden w-50 lg:flex xl:w-60" />}
           {user && canShop && (
             <Button asChild variant="ghost" size="icon" className="relative">
               <Link href="/cart" aria-label={cart.length ? `Cart, ${cart.length} products` : "Cart"}>
