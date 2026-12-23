@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 import { useUser } from "@/lib/auth/use-user";
 import { messageOf } from "@/lib/forms";
 
-interface ShopState {
+export interface ShopState {
   cart: string[];
   wishlist: string[];
   owned: string[];
