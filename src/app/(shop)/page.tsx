@@ -1,4 +1,3 @@
-import { Machine } from "@/components/brand/doodles";
 import { Hero } from "@/features/home/hero";
 import {
   AskMartique,
@@ -8,6 +7,8 @@ import {
   HowItWorks,
   Recent,
   SellBand,
+  Shelves,
+  ToNight,
   Trending,
   WhyMartique,
 } from "@/features/home/sections";
@@ -27,16 +28,18 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
-      <Machine className="mb-4 hidden w-full md:block" />
       <Featured products={featured} />
+      <ToNight />
+      <Creators stores={stores} />
+      <AskMartique />
+      <HowItWorks />
+      <Shelves />
       <Trending products={trending} />
       <Recent products={recent} />
-      <AskMartique />
-      <Creators stores={stores} />
       <WhyMartique sample={trending[0]} />
-      <HowItWorks />
+      <ToNight />
       <CustomerReviews reviews={reviews} />
-      <SellBand stores={stores} />
+      <SellBand />
     </>
   );
 }
