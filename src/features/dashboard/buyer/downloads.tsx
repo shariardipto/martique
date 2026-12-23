@@ -35,7 +35,7 @@ export function Downloads() {
           items.length ? (
             <ul className="grid gap-5 lg:grid-cols-2">
               {items.map((item) => (
-                <li key={item.orderId + item.productId} className="flex flex-col gap-4 rounded-xl bg-surface p-4 shadow-[0_0_0_1px_var(--line)] sm:flex-row sm:p-5">
+                <li key={item.orderId + item.productId} className="flex flex-col gap-4 rounded-xl bg-surface p-4 sticker sm:flex-row sm:p-5">
                   <Image src={item.thumbnail} alt="" width={280} height={210} className="aspect-[4/3] w-full rounded-md object-cover sm:w-40 sm:self-start" />
                   <div className="flex min-w-0 flex-1 flex-col">
                     <h2 className="truncate text-lg font-bold">

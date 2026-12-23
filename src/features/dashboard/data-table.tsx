@@ -68,7 +68,7 @@ export function DataTable<T>({ path, columns, rowKey, search, filters = [], empt
   const narrowed = Object.values(query).some(Boolean);
 
   return (
-    <section className="overflow-hidden rounded-xl bg-surface shadow-[0_0_0_1px_var(--line)]">
+    <section className="overflow-hidden rounded-xl bg-surface sticker">
       {(search || filters.length > 0 || tools) && (
         <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
           {search && (

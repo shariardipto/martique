@@ -23,7 +23,7 @@ export function PageHeader({ title, text, action }: { title: string; text?: Reac
 
 export function Panel({ title, action, className, children }: { title?: string; action?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section className={cn("min-w-0 rounded-xl bg-surface p-5 shadow-[0_0_0_1px_var(--line)] sm:p-6", className)}>
+    <section className={cn("min-w-0 rounded-xl bg-surface p-5 sticker sm:p-6", className)}>
       {title && (
         <div className="mb-5 flex items-center justify-between gap-4">
           <h2 className="text-xl font-extrabold">{title}</h2>
@@ -54,7 +54,7 @@ export interface Stat {
 /** The numbers of an overview page, on one card with lines between them. */
 export function StatStrip({ stats, className }: { stats: Stat[]; className?: string }) {
   return (
-    <dl className={cn("grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-line shadow-[0_0_0_1px_var(--line)]", stats.length % 3 === 0 ? "lg:grid-cols-3" : "lg:grid-cols-4", className)}>
+    <dl className={cn("grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-line sticker", stats.length % 3 === 0 ? "lg:grid-cols-3" : "lg:grid-cols-4", className)}>
       {stats.map(({ label, value, note }) => (
         <div key={label} className="flex flex-col bg-surface p-5 last:odd:col-span-2 sm:p-6 lg:last:odd:col-span-1">
           <dt className="text-dim">{label}</dt>

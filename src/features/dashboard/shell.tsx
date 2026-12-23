@@ -89,7 +89,7 @@ export function DashboardShell({ person: first, children }: { person: Person; ch
       <a href="#content" className="sr-only z-50 bg-ink p-3 text-surface focus:not-sr-only focus:fixed">
         Skip to content
       </a>
-      <aside className="sticky top-0 hidden h-svh flex-col gap-6 overflow-y-auto bg-stage p-4 lg:flex">
+      <aside className="sticky top-0 hidden h-svh flex-col gap-6 overflow-y-auto night sky bg-stage p-4 lg:flex">
         <div className="px-3 pt-2">
           <Logo />
         </div>
@@ -107,7 +107,7 @@ export function DashboardShell({ person: first, children }: { person: Person; ch
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-[18rem] overflow-y-auto bg-stage p-4">
+            <SheetContent side="left" className="w-[18rem] overflow-y-auto night bg-stage p-4">
               <SheetHeader className="px-3 pt-1 pb-0">
                 <SheetTitle className="font-display text-xl">Dashboard</SheetTitle>
               </SheetHeader>

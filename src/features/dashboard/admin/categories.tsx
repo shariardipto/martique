@@ -124,7 +124,7 @@ export function Categories() {
         {(categories) => (
           <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {categories.map((category) => (
-              <li key={category.id} style={huedStyle(category.hue)} className="hued flex flex-col overflow-hidden rounded-xl bg-surface shadow-[0_0_0_1px_var(--line)]">
+              <li key={category.id} style={huedStyle(category.hue)} className="hued flex flex-col overflow-hidden rounded-xl bg-surface sticker">
                 <div className="flex h-16 items-start justify-end bg-stage p-3">
                   <StatusBadge status={category.active ? "active" : "inactive"} />
                 </div>
