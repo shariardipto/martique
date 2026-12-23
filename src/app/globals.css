@@ -491,6 +491,24 @@ main:has(> .night:last-child) ~ footer .edge {
     transform: translate(-40px, 400px) scale(1);
   }
 }
+[data-resting] * {
+  animation: none !important;
+}
+/* The train. Its wheels turn as far as it rolls (set in train.tsx). */
+.wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes flap {
+  50% {
+    transform: skewY(7deg) scaleX(0.93);
+  }
+}
+@keyframes chuff {
+  50% {
+    transform: translateY(2px);
+  }
+}
 @keyframes convey {
   to {
     transform: translateX(var(--gap));

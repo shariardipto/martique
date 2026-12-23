@@ -20,7 +20,7 @@ import { Finder } from "@/features/finder/finder";
 import { huedStyle, ProductGrid } from "@/features/products/product-card";
 import { VerifiedBadge } from "@/features/sellers/verified-badge";
 import { plural } from "@/lib/format";
-import type { Product, Review, Store } from "@/lib/types";
+import type { Category, Product, Review, Store } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Train } from "./train";
 
@@ -213,13 +213,13 @@ export function HowItWorks() {
 
 /* ---------- The bridge ---------- */
 
-export function Shelves() {
+export function Shelves({ categories }: { categories: Category[] }) {
   return (
     <section className="day relative overflow-x-clip bg-paper pt-10 sm:pt-14">
       <Reveal className={cn(container, "relative z-10")}>
-        <SectionHeading title="Pick your wagon" text="Seven kinds of digital goods, all aboard." className="mb-0 sm:mb-0" />
+        <SectionHeading title="Pick your wagon" text="All aboard! Each wagon carries one kind of digital goods." className="mb-0 sm:mb-0" />
       </Reveal>
-      <Train />
+      <Train categories={categories} />
     </section>
   );
 }

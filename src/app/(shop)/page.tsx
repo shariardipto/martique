@@ -13,16 +13,17 @@ import {
   WhyMartique,
 } from "@/features/home/sections";
 import { publicList } from "@/lib/api";
-import type { Product, Review, Store } from "@/lib/types";
+import type { Category, Product, Review, Store } from "@/lib/types";
 
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const [featured, trending, recent, stores, reviews] = await Promise.all([
+  const [featured, trending, recent, stores, categories, reviews] = await Promise.all([
     publicList<Product>("/products/featured"),
     publicList<Product>("/products/trending"),
     publicList<Product>("/products/recent"),
     publicList<Store>("/sellers/featured"),
+    publicList<Category>("/categories"),
     publicList<Review>("/reviews/latest"),
   ]);
   return (
@@ -33,7 +34,7 @@ export default async function HomePage() {
       <Creators stores={stores} />
       <AskMartique />
       <HowItWorks />
-      <Shelves />
+      <Shelves categories={categories} />
       <Trending products={trending} />
       <Recent products={recent} />
       <WhyMartique sample={trending[0]} />

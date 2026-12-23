@@ -76,6 +76,16 @@ export const Bit = (props: ArtProps) => (
   </Art>
 );
 
+/** The bulb of Glow without arms and legs. */
+export const GlowBulb = ({ look }: { look?: [number, number] }) => (
+  <>
+    <path d="M100 28q56 0 56 54 0 26-18 44-10 10-10 24H72q0-14-10-24Q44 108 44 82q0-54 56-54z" fill="url(#yellow)" />
+    <path d="M62 70q6-22 26-28" stroke="#fff" strokeWidth={7} />
+    <Face x={100} y={92} mouth="open" look={look} />
+    <path d="M72 150h56v10q0 6-6 6H78q-6 0-6-6zM76 166h48v8q0 8-10 8H86q-10 0-10-8z" fill="url(#steel)" />
+  </>
+);
+
 /** Glow, who always has an idea. */
 export const Glow = (props: ArtProps) => (
   <Art box="0 0 200 230" {...props}>
@@ -89,14 +99,11 @@ export const Glow = (props: ArtProps) => (
     <Glove x={19} y={158} turn={190} />
     <Limb d="M152 120q28-2 28-34" color="#ffb640" />
     <Glove x={180} y={74} />
-    <path d="M100 28q56 0 56 54 0 26-18 44-10 10-10 24H72q0-14-10-24Q44 108 44 82q0-54 56-54z" fill="url(#yellow)" />
-    <path d="M62 70q6-22 26-28" stroke="#fff" strokeWidth={7} />
-    <Face x={100} y={92} mouth="open" />
-    <path d="M72 150h56v10q0 6-6 6H78q-6 0-6-6zM76 166h48v8q0 8-10 8H86q-10 0-10-8z" fill="url(#steel)" />
+    <GlowBulb />
   </Art>
 );
 
-const TubeHead = ({ busy, ...face }: { busy?: boolean; mouth: Mouth; look: [number, number] }) => (
+export const TubeHead = ({ busy, ...face }: { busy?: boolean; mouth: Mouth; look: [number, number] }) => (
   <>
     <path d="M190 200h40v16h-40z" fill="url(#steel)" />
     <path d="M210 60V34" strokeWidth={11} />
