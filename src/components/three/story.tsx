@@ -120,7 +120,8 @@ function Play({ progress }: { progress: RefObject<number> }) {
       if (!side) return;
       const gone = part(p, 0.13, 0.26);
       side.position.set((i ? 1 : -1) * mix(2.45, 3.6, gone), -gone * 0.5 - float * 0.6, -1.5 - gone * 2);
-      side.scale.setScalar(Math.max(0.001, 0.74 * (1 - gone)));
+      side.scale.setScalar(0.74 * (1 - gone));
+      side.visible = gone < 0.9;
       side.rotation.y = (i ? -1 : 1) * 0.35;
     });
     if (lens.current) {
