@@ -26,6 +26,8 @@ export interface MenuItem {
   /** For the row of tabs on phones. Items without it are only in the menu. */
   tab?: string;
   icon: LucideIcon;
+  /** Other words people type when they look for this page. */
+  also?: string;
 }
 interface MenuGroup {
   title?: string;
@@ -33,10 +35,10 @@ interface MenuGroup {
 }
 
 const shopping = (tabs: boolean): MenuItem[] => [
-  { href: "/dashboard/buyer/purchases", label: "My purchases", icon: ReceiptText, tab: tabs ? "Purchases" : undefined },
-  { href: "/dashboard/buyer/downloads", label: "Downloads", icon: ArrowDownToLine, tab: tabs ? "Downloads" : undefined },
-  { href: "/dashboard/buyer/wishlist", label: "Wishlist", icon: Heart, tab: tabs ? "Wishlist" : undefined },
-  { href: "/dashboard/buyer/reviews", label: "My reviews", icon: MessageSquareText },
+  { href: "/dashboard/buyer/purchases", label: "My purchases", icon: ReceiptText, also: "orders receipts invoices", tab: tabs ? "Purchases" : undefined },
+  { href: "/dashboard/buyer/downloads", label: "Downloads", icon: ArrowDownToLine, also: "files", tab: tabs ? "Downloads" : undefined },
+  { href: "/dashboard/buyer/wishlist", label: "Wishlist", icon: Heart, also: "saved favourites hearts", tab: tabs ? "Wishlist" : undefined },
+  { href: "/dashboard/buyer/reviews", label: "My reviews", icon: MessageSquareText, also: "stars ratings" },
 ];
 
 /** One menu per role. Sellers can also shop, so they get the shopping pages too. */
@@ -46,7 +48,7 @@ export const menus: Record<Role, MenuGroup[]> = {
       items: [
         { href: "/dashboard/buyer", label: "Overview", icon: LayoutDashboard, tab: "Overview" },
         ...shopping(true),
-        { href: "/dashboard/buyer/profile", label: "Profile", icon: UserRound },
+        { href: "/dashboard/buyer/profile", label: "Profile", icon: UserRound, also: "name photo account settings become seller" },
       ],
     },
   ],
@@ -55,12 +57,12 @@ export const menus: Record<Role, MenuGroup[]> = {
       title: "Store",
       items: [
         { href: "/dashboard/seller", label: "Overview", icon: LayoutDashboard, tab: "Overview" },
-        { href: "/dashboard/seller/products", label: "My products", icon: Package, tab: "Products" },
-        { href: "/dashboard/seller/products/add", label: "Add product", icon: PackagePlus, tab: "Add" },
-        { href: "/dashboard/seller/sales", label: "Sales", icon: ChartColumn, tab: "Sales" },
-        { href: "/dashboard/seller/earnings", label: "Earnings", icon: Wallet },
-        { href: "/dashboard/seller/reviews", label: "Reviews", icon: MessageSquareText },
-        { href: "/dashboard/seller/profile", label: "Profile", icon: UserRound },
+        { href: "/dashboard/seller/products", label: "My products", icon: Package, also: "edit rejected pending", tab: "Products" },
+        { href: "/dashboard/seller/products/add", label: "Add product", icon: PackagePlus, also: "new upload sell", tab: "Add" },
+        { href: "/dashboard/seller/sales", label: "Sales", icon: ChartColumn, also: "orders buyers customers", tab: "Sales" },
+        { href: "/dashboard/seller/earnings", label: "Earnings", icon: Wallet, also: "money income payout" },
+        { href: "/dashboard/seller/reviews", label: "Reviews", icon: MessageSquareText, also: "stars ratings" },
+        { href: "/dashboard/seller/profile", label: "Profile", icon: UserRound, also: "name photo account settings badge" },
       ],
     },
     { title: "Shopping", items: shopping(false) },
@@ -70,28 +72,28 @@ export const menus: Record<Role, MenuGroup[]> = {
     {
       title: "People",
       items: [
-        { href: "/dashboard/admin/users", label: "Users", icon: UsersRound, tab: "Users" },
-        { href: "/dashboard/admin/sellers", label: "Seller applications", icon: Store },
-        { href: "/dashboard/admin/verifications", label: "Verification", icon: BadgeCheck },
+        { href: "/dashboard/admin/users", label: "Users", icon: UsersRound, also: "accounts buyers block people", tab: "Users" },
+        { href: "/dashboard/admin/sellers", label: "Seller applications", icon: Store, also: "requests approve" },
+        { href: "/dashboard/admin/verifications", label: "Verification", icon: BadgeCheck, also: "badge requests approve" },
       ],
     },
     {
       title: "Shop",
       items: [
-        { href: "/dashboard/admin/products", label: "Products", icon: Package, tab: "Products" },
-        { href: "/dashboard/admin/reviews", label: "Reviews", icon: MessageSquareText },
-        { href: "/dashboard/admin/categories", label: "Categories", icon: Shapes },
-        { href: "/dashboard/admin/coupons", label: "Coupons", icon: TicketPercent },
+        { href: "/dashboard/admin/products", label: "Products", icon: Package, also: "approve reject pending", tab: "Products" },
+        { href: "/dashboard/admin/reviews", label: "Reviews", icon: MessageSquareText, also: "stars ratings hide" },
+        { href: "/dashboard/admin/categories", label: "Categories", icon: Shapes, also: "types" },
+        { href: "/dashboard/admin/coupons", label: "Coupons", icon: TicketPercent, also: "discount codes" },
       ],
     },
     {
       title: "Money",
       items: [
-        { href: "/dashboard/admin/orders", label: "Orders", icon: ReceiptText, tab: "Orders" },
-        { href: "/dashboard/admin/payments", label: "Payments", icon: CreditCard },
+        { href: "/dashboard/admin/orders", label: "Orders", icon: ReceiptText, also: "receipts purchases", tab: "Orders" },
+        { href: "/dashboard/admin/payments", label: "Payments", icon: CreditCard, also: "money stripe sslcommerz transactions" },
       ],
     },
-    { title: "You", items: [{ href: "/dashboard/admin/profile", label: "Profile", icon: UserRound }] },
+    { title: "You", items: [{ href: "/dashboard/admin/profile", label: "Profile", icon: UserRound, also: "name photo account settings" }] },
   ],
 };
 

@@ -196,7 +196,7 @@ export function DashboardShell({ person: first, children }: { person: Person; ch
           </div>
         </SheetContent>
       </Sheet>
-      <CommandMenu role={person.role} open={searching} onOpenChange={setSearching} />
+      <CommandMenu role={person.role} counts={counts} open={searching} onOpenChange={setSearching} />
     </div>
   );
 }
