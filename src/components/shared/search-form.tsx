@@ -39,8 +39,8 @@ export function SearchForm({ initial = "", className, compact, onSearch }: Searc
         type="search"
         defaultValue={initial}
         maxLength={80}
-        aria-label="Search by product, creator, software or type"
-        placeholder={compact ? "Search" : "Product, creator, software or type"}
+        aria-label="Search by product, software or anything"
+        placeholder={compact ? "Search" : "Product, software or anything"}
         className="min-w-0 flex-1 bg-transparent py-2 outline-none placeholder:text-dim"
       />
       {!compact && <Button type="submit">Search</Button>}
