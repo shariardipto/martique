@@ -34,11 +34,12 @@ const Car = ({ href, name, count, children }: { href: string; name: string; coun
 
 /**
  * The product types come by train. It drives over the bridge by itself, and once the last car is out of sight it comes
- * in again from the right. It waits while the mouse or the keyboard is on it, and can be pulled or swiped. The site
+ * in again from the right. The town slides past the other way. Everything waits while the mouse or the keyboard is on it, and can be pulled or swiped. The site
  * takes the colour of the wagon you point at.
  */
 export function Train({ categories }: { categories: Category[] }) {
   const train = useRef<HTMLUListElement>(null);
+  const town = useRef<HTMLDivElement>(null);
   const ride = useRef({ x: 0, way: 0, speed: 0, aim: null as number | null, near: false, held: false, pulled: false, hand: 0, at: 0, hue: BRAND_HUE });
   const wagons: (Pick<Category, "slug" | "name" | "hue" | "object"> & { productCount?: number })[] = categories.length ? categories : assetTypes;
 
@@ -68,10 +69,14 @@ export function Train({ categories }: { categories: Category[] }) {
     let drawn = NaN;
     let turned = NaN;
     let pause = 0;
+    let slid = 0;
+    let slide = 0;
+    let round = 1;
     const measure = () => {
       long = row.offsetWidth;
       car = cars[1]!.car.offsetWidth;
       wide = scene.clientWidth;
+      round = town.current!.offsetWidth;
       scale = car / 340;
       drawn = turned = NaN;
       for (const one of cars) one.left = one.car.offsetLeft;
@@ -107,6 +112,10 @@ export function Train({ categories }: { categories: Category[] }) {
     const step = (time: number) => {
       const passed = Math.min(time - last, 50) / 1000;
       last = time;
+      const waits = calm || now.near || now.held || now.aim !== null;
+      slide += ((waits ? 0 : car * 0.09) - slide) * (1 - Math.exp(-passed / 0.3));
+      slid = (slid + slide * passed) % round;
+      town.current!.style.translate = `${slid}px`;
       if (now.aim !== null) {
         now.speed = 0;
         move((now.aim - now.x) * (1 - Math.exp(-passed * 6)));
@@ -193,7 +202,9 @@ export function Train({ categories }: { categories: Category[] }) {
 
   return (
     <div className="relative">
-      <Town className="absolute bottom-16 -left-140 w-[max(80rem,110%,min(130%,117rem))] sm:bottom-[min(6rem,calc(6rem-(100vw-125rem)*0.33))] sm:-left-40 lg:left-0" />
+      <div ref={town} className="absolute bottom-16 -left-140 w-[max(80rem,110%,min(130%,117rem))] will-change-transform sm:bottom-[min(6rem,calc(6rem-(100vw-106rem)*0.285))] sm:-left-40 lg:left-0">
+        <Town className="w-full" />
+      </div>
       <div className="absolute inset-x-0 bottom-0 h-16 border-t-[3px] border-char bg-[#86adc6] sm:h-24" />
       <ul
         ref={train}

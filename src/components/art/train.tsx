@@ -303,11 +303,16 @@ const Bush = ({ x, y, size = 1 }: { x: number; y: number; size?: number }) => (
   />
 );
 
-/** A quiet town on the other side of the water. Wider than the window, because it moves past slowly. */
+/** The hills and the near bank begin and end at the same height, so the town can go on forever. */
+const HILLS = "M0 384q150-100 310-24 160-120 360-20 170-90 350 6 170-120 380-8 190-100 340 0 90-46 160 46";
+const BANK = "M0 414q170-22 330-2t340 4 360-14 350 10 340-10q100 14 180 12";
+
+/** A quiet town on the other side of the water, drawn twice: a copy waits on the left, because the town slides to the right. */
 export const Town = (props: ArtProps) => (
   <Art box="0 0 1900 560" {...props}>
-    <g stroke="#b9ae9c" strokeWidth={3}>
-      <path d="M-20 600V404q150-116 330-44 160-120 360-20 170-90 350 6 170-120 380-8 190-100 340 0 110-50 180 20v220z" fill="#ece2cf" />
+    <g id="town" stroke="#b9ae9c" strokeWidth={3}>
+      <path d={`${HILLS}h1V600H0z`} fill="#ece2cf" stroke="none" />
+      <path d={HILLS} />
       <path
         d="M150 180q-28 0-24-24 6-18 28-14 10-26 42-20 24 6 24 28 28-2 26 18-4 14-22 12zM1500 120q-24 0-21-20 5-16 24-12 9-22 36-17 20 5 21 24 24-1 22 15-3 12-19 10zM880 214q-18 0-16-15 4-12 18-9 6-16 26-13 16 4 16 18 18-1 17 11-2 9-15 8z"
         fill="#f1e8d8"
@@ -336,13 +341,15 @@ export const Town = (props: ArtProps) => (
       <circle cx={974} cy={276} r={7} fill="#cfc4af" />
       <Bush x={1090} y={428} />
       {/* the water tower */}
-      <path d="M1206 430l24-228M1274 430l-8-228M1330 430l-8-228M1398 430l-24-228" strokeWidth={15} />
-      <path d="M1206 430l24-228M1274 430l-8-228M1330 430l-8-228M1398 430l-24-228" strokeWidth={9} stroke="#e2d8c3" />
-      <path d="M1222 300h160M1214 372h176M1224 300l166 72M1382 300l-168 72" strokeWidth={2.4} />
-      <path d="M1212 74h180v112q0 20-20 20h-140q-20 0-20-20z" fill="#e2d8c3" />
-      <path d="M1196 76l106-68 106 68z" fill="#cfc4af" />
-      <path d="M1302 10v64" />
-      <path transform="translate(1302 140) scale(1) translate(-55.500 -50)" d={STROKE} fill="#b9ae9c" stroke="none" />
+      <g transform="translate(1302 430) scale(.86) translate(-1302 -430)" strokeWidth={3.4}>
+        <path d="M1206 430l24-228M1274 430l-8-228M1330 430l-8-228M1398 430l-24-228" strokeWidth={15} />
+        <path d="M1206 430l24-228M1274 430l-8-228M1330 430l-8-228M1398 430l-24-228" strokeWidth={9} stroke="#e2d8c3" />
+        <path d="M1222 300h160M1214 372h176M1224 300l166 72M1382 300l-168 72" strokeWidth={2.4} />
+        <path d="M1212 74h180v112q0 20-20 20h-140q-20 0-20-20z" fill="#e2d8c3" />
+        <path d="M1196 76l106-68 106 68z" fill="#cfc4af" />
+        <path d="M1302 10v64" />
+        <path transform="translate(1302 140) scale(1) translate(-55.500 -50)" d={STROKE} fill="#b9ae9c" stroke="none" />
+      </g>
       <Tree x={1466} y={424} size={1.1} tall />
       {/* the chapel and the fort */}
       <path d="M1520 432V296h96v136" fill="#e2d8c3" />
@@ -350,10 +357,12 @@ export const Town = (props: ArtProps) => (
       <path d="M1542 324h20v32h-20zM1578 324h20v32h-20zM1542 380h20v32h-20zM1578 380h20v32h-20z" fill="#f1e8d8" />
       <path d="M1636 432v-88l22-20 22 20 22-20 22 20 22-20 22 20v88" fill="#ebe1cd" />
       <path d="M1660 366h24v24h-24zM1716 366h24v24h-24z" fill="#d8cdb8" />
-      <Bush x={1838} y={430} size={1.2} />
+      <Bush x={1804} y={430} size={0.92} />
       {/* the near bank */}
-      <path d="M-20 760V424q170-30 350-12t340 4 360-14 350 10 340-10 220 6v352z" fill="#e4dac6" />
+      <path d={`${BANK}h1V760H0z`} fill="#e4dac6" stroke="none" />
+      <path d={BANK} />
       <path d="M210 450h34M560 458h40M900 446h30M1160 456h36M1480 450h40M1700 460h28" strokeWidth={2.4} />
     </g>
+    <use href="#town" x={-1900} />
   </Art>
 );
