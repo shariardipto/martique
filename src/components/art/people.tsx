@@ -90,6 +90,27 @@ export const Glow = (props: ArtProps) => (
   </Art>
 );
 
+const TubeHead = ({ busy, ...face }: { busy?: boolean; mouth: Mouth; look: [number, number] }) => (
+  <>
+    <path d="M190 200h40v16h-40z" fill="url(#steel)" />
+    <path d="M210 60V34" strokeWidth={11} />
+    <path d="M210 60V34" stroke="#cbc2b3" strokeWidth={5} />
+    {busy &&
+      [0, 0.6].map((wait) => (
+        <circle key={wait} cx={210} cy={26} r={26} stroke="#fbbdd3" strokeWidth={4} style={own(`signal 1.2s ${-wait}s ease-out infinite`)} />
+      ))}
+    <circle cx={210} cy={26} r={13} fill="url(#pink)" style={own(`twinkle ${busy ? 0.6 : 2}s ease-in-out infinite`)} />
+    <rect x={104} y={100} width={20} height={56} rx={8} fill="url(#steel)" />
+    <rect x={296} y={100} width={20} height={56} rx={8} fill="url(#steel)" />
+    <rect x={118} y={58} width={184} height={144} rx={30} fill="url(#violet)" />
+    <path d="M136 96q2-20 22-22" stroke="#fff" strokeWidth={6} strokeOpacity={0.7} />
+    <rect x={138} y={76} width={144} height={104} rx={22} fill="url(#cream)" />
+    <Face x={210} y={120} size={1.35} {...face} />
+    <circle cx={270} cy={191} r={4} fill="#cbdc5d" strokeWidth={2} />
+    <circle cx={254} cy={191} r={4} fill="#ff7d5c" strokeWidth={2} />
+  </>
+);
+
 /** Tube, the robot who answers questions. */
 export const Tube = (props: ArtProps) => (
   <Art box="0 0 420 330" {...props}>
@@ -104,18 +125,36 @@ export const Tube = (props: ArtProps) => (
     <path d="M192 258v-8M203 258v-16M214 258v-11M225 258v-19" stroke="#5a57ab" strokeWidth={6} />
     <path d="M176 298v14h-22M244 298v14h22" strokeWidth={17} />
     <path d="M176 298v14h-22M244 298v14h22" strokeWidth={10} stroke="#cbc2b3" />
-    <path d="M190 200h40v16h-40z" fill="url(#steel)" />
-    <path d="M210 62V34" strokeWidth={7} />
-    <circle cx={210} cy={26} r={13} fill="url(#pink)" style={own("twinkle 2s ease-in-out infinite")} />
-    <rect x={104} y={100} width={20} height={56} rx={8} fill="url(#steel)" />
-    <rect x={296} y={100} width={20} height={56} rx={8} fill="url(#steel)" />
-    <rect x={118} y={58} width={184} height={144} rx={30} fill="url(#violet)" />
-    <rect x={138} y={76} width={144} height={104} rx={22} fill="url(#cream)" />
-    <Face x={210} y={120} size={1.35} mouth="open" look={[0, 2]} />
-    <circle cx={270} cy={191} r={4} fill="#cbdc5d" strokeWidth={2} />
-    <circle cx={254} cy={191} r={4} fill="#ff7d5c" strokeWidth={2} />
+    <TubeHead mouth="open" look={[0, 2]} />
   </Art>
 );
+
+export type Mood = "hello" | "listen" | "think" | "done" | "sorry";
+
+const mouths: Record<Mood, Mouth> = { hello: "open", listen: "smile", think: "oh", done: "open", sorry: "sad" };
+
+/** Tube behind its desk. The bottom of the drawing is the top of the desk, and one claw holds on to it. `reading` says how far along a line it reads, from 0 to 1. */
+export const TubeAtDesk = ({ mood, reading, ...props }: ArtProps & { mood: Mood; reading: number }) => {
+  const look: Record<Mood, [number, number]> = { hello: [1, 2], listen: [reading * 8 - 4, 4], think: [3, -4], done: [2, 4], sorry: [-1, 4] };
+  return (
+    <Art box="0 0 420 268" {...props}>
+      <Hose d="M132 190C70 168 34 184 42 244" />
+      <Claw x={42} y={250} turn={90} color="url(#orange)" />
+      <Hose d="M290 188c60 20 74 38 92 6s-12-50 8-84" />
+      <g style={own("sway 5s ease-in-out infinite", "20% 90%")}>
+        <Claw x={391} y={106} turn={-74} color="url(#orange)" />
+      </g>
+      <path d="M166 214h88l10 57H156z" fill="url(#orange)" />
+      <rect x={181} y={226} width={58} height={36} rx={6} fill="url(#cream)" />
+      {[8, 16, 11, 19].map((tall, i) => (
+        <path key={tall} d={`M${193 + i * 11} 254v-${tall}`} stroke="#5a57ab" strokeWidth={6} style={mood === "think" ? own(`bar ${0.5 + i * 0.12}s ${-i * 0.2}s ease-in-out infinite`, "50% 100%") : undefined} />
+      ))}
+      <g key={mood === "done" ? "hop" : "still"} style={mood === "done" ? { animation: "hop 700ms ease-out" } : undefined}>
+        <TubeHead mouth={mouths[mood]} look={look[mood]} busy={mood === "think"} />
+      </g>
+    </Art>
+  );
+};
 
 /** A small planet that likes being looked at. */
 export const Planet = (props: ArtProps) => {

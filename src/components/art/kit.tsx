@@ -77,8 +77,10 @@ export const Face = ({ x, y, size = 1, look = [2, 1], mouth = "smile" }: { x: nu
       {[-13, 13].map((cx) => (
         <g key={cx}>
           <ellipse cx={cx} rx={9.5} ry={12.5} fill="#fff" />
-          <ellipse cx={cx + look[0]} cy={look[1]} rx={5.4} ry={7.8} fill={INK} stroke="none" />
-          <circle cx={cx + look[0] + 1.8} cy={look[1] - 3.4} r={2} fill="#fff" stroke="none" />
+          <g style={{ transform: `translate(${cx + look[0]}px, ${look[1]}px)`, transition: "transform 250ms" }}>
+            <ellipse rx={5.4} ry={7.8} fill={INK} stroke="none" />
+            <circle cx={1.8} cy={-3.4} r={2} fill="#fff" stroke="none" />
+          </g>
         </g>
       ))}
     </g>

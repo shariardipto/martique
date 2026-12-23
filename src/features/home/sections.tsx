@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { INK, SAND } from "@/components/art/kit";
 import { Ribbon } from "@/components/art/ribbon";
-import { FoldSearching, Glow, Tube } from "@/components/art/people";
+import { FoldSearching, Glow } from "@/components/art/people";
 import { BubblePipe, BubbleRing, CreatorFace, PeekPipe } from "@/components/art/creators";
 import { Bubbles, Chest, Delivery, Edge, Fish, PayMachine, Shells, SideStars, Stars, Submarine, Weed } from "@/components/art/scenery";
 import { LayeredTitle } from "@/components/art/title";
@@ -108,16 +108,12 @@ export function Creators({ stores }: { stores: Store[] }) {
 export function AskMartique() {
   return (
     <section className="night relative overflow-x-clip bg-stage pb-16 sm:pb-24">
-      <Stars className="-scale-x-100" />
-      <Reveal className={cn(container, "relative grid max-w-6xl items-center gap-x-10 gap-y-6 lg:grid-cols-[0.75fr_1fr] lg:gap-y-0")}>
-        <Tube className="relative mx-auto w-full max-w-88 lg:-mb-2 lg:max-w-none" />
-        <div>
-          <h2 className="text-[clamp(2.2rem,4.4vw,4.2rem)] leading-[1.03] font-bold tracking-[-0.035em]">Not sure what it&apos;s called? Ask Tube.</h2>
+      <SideStars />
+      <Reveal className={cn(container, "relative max-w-6xl")}>
+        <Finder>
+          <h2 className="text-[clamp(2.2rem,4.4vw,4.2rem)] leading-[1.03] font-bold tracking-[-0.035em] text-balance">Not sure what it&apos;s called? Ask Tube.</h2>
           <p className="mt-4 max-w-xl text-lg font-medium">Our AI assistant reads your request and picks products that are really in the shop, with a reason for each one.</p>
-        </div>
-        <div className="lg:col-span-2">
-          <Finder />
-        </div>
+        </Finder>
       </Reveal>
     </section>
   );
