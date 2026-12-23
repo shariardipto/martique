@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Sparkles, X } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useForm, useWatch, type Control } from "react-hook-form";
 import { toast } from "sonner";
 import { Tube } from "@/components/art/people";
@@ -40,7 +40,7 @@ function Length({ control, name, least, most }: { control: Control<Values>; name
 }
 
 /** Used for a new product and for changes to an existing one. */
-export function ProductForm({ product, onChanged }: { product?: StaffProduct; onChanged?: (changed: boolean) => void }) {
+export function ProductForm({ product }: { product?: StaffProduct }) {
   const router = useRouter();
   const queries = useQueryClient();
   const [hue, setHue] = useState<number | null>(product?.hue ?? null);
@@ -73,7 +73,6 @@ export function ProductForm({ product, onChanged }: { product?: StaffProduct; on
   const { thumbnail = "", previews = [] } = useWatch({ control: form.control });
   const { isSubmitting, isDirty } = form.formState;
   useUnsaved(isDirty);
-  useEffect(() => onChanged?.(isDirty), [onChanged, isDirty]);
   const set = <K extends keyof Values>(name: K, value: Values[K]) =>
     form.setValue(name as never, value as never, { shouldDirty: true, shouldValidate: form.formState.isSubmitted });
 

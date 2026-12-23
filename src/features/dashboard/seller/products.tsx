@@ -104,7 +104,6 @@ export function MyProducts() {
 /** Details first, and the form behind an "Edit" button. */
 export function MyProduct({ id }: { id: string }) {
   const [editing, setEditing] = useState(false);
-  const [changed, setChanged] = useState(false);
   const product = useQuery({
     queryKey: ["detail", "seller-product", id],
     queryFn: ({ signal }) => api<{ data: StaffProduct }>(`/seller/products/${id}`, { signal }).then(({ data }) => data),
@@ -124,11 +123,11 @@ export function MyProduct({ id }: { id: string }) {
                       <Link href={`/products/${data.slug}`}>See it in the shop</Link>
                     </Button>
                   )}
-                  <Button onClick={() => (!editing || !changed || mayLeave()) && setEditing(!editing)}>{editing ? "Stop editing" : data.status === "archived" ? "Edit and put back" : "Edit product"}</Button>
+                  <Button onClick={() => (!editing || mayLeave()) && setEditing(!editing)}>{editing ? "Stop editing" : data.status === "archived" ? "Edit and put back" : "Edit product"}</Button>
                 </>
               }
             />
-            {editing ? <ProductForm key={data.updatedAt} product={data} onChanged={setChanged} /> : <ProductSummary product={data} />}
+            {editing ? <ProductForm key={data.updatedAt} product={data} /> : <ProductSummary product={data} />}
           </>
         )}
       </Async>
