@@ -223,6 +223,27 @@ main:has(> .night:last-child) ~ footer .edge {
   background: var(--belt) center / 88px 66px repeat-x;
   pointer-events: none;
 }
+.belt::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: -100vw;
+  width: 300vw;
+  height: 66px;
+  background: var(--belt) center / 88px 66px repeat-x;
+}
+@media (max-width: 39.99rem) {
+  .belts.dense > li {
+    padding-bottom: 42px;
+  }
+  .belts.dense > li::after {
+    height: 42px;
+    background-size: 56px 42px;
+  }
+  .belts.dense > li:not(:nth-child(2n + 1))::after {
+    display: none;
+  }
+}
 @media (min-width: 40rem) and (max-width: 63.99rem) {
   .belts > li:not(:nth-child(2n + 1))::after {
     display: none;
@@ -231,6 +252,37 @@ main:has(> .night:last-child) ~ footer .edge {
 @media (min-width: 64rem) {
   .belts > li:not(:nth-child(3n + 1))::after {
     display: none;
+  }
+}
+
+/* New boxes roll in from the right, one behind the other, and stop with a little swing. */
+@keyframes ride-in {
+  0% {
+    transform: translateX(105vw);
+  }
+  72% {
+    transform: translateX(-1.2%) rotate(-1.2deg);
+  }
+  88% {
+    transform: rotate(0.5deg);
+  }
+}
+.riding > li > article {
+  transform-origin: 50% 100%;
+  animation: ride-in 900ms cubic-bezier(0.25, 0.7, 0.3, 1) backwards;
+}
+.riding > li:nth-child(2n) > article {
+  animation-delay: 90ms;
+}
+@media (min-width: 64rem) {
+  .riding > li:nth-child(3n + 1) > article {
+    animation-delay: 0ms;
+  }
+  .riding > li:nth-child(3n + 2) > article {
+    animation-delay: 90ms;
+  }
+  .riding > li:nth-child(3n) > article {
+    animation-delay: 180ms;
   }
 }
 

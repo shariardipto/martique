@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { useCompare } from "./use-compare";
 import { useSaved, useShop } from "./use-shop";
 
-const round = "bg-surface/92 shadow-sm backdrop-blur-sm hover:bg-surface";
+const round = "@max-3xs:size-8 bg-surface/92 shadow-sm backdrop-blur-sm hover:bg-surface";
 
 export function WishlistButton({ product, className }: { product: Pick<Product, "id" | "name">; className?: string }) {
   const { wishlist, canShop } = useShop();

@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface PaginationProps {
   page: number;
@@ -16,10 +17,12 @@ export function Pagination({ page, totalPages, href, onPage }: PaginationProps) 
 
   const item = (target: number, label: React.ReactNode, name: string, current = false) => {
     const off = target < 1 || target > totalPages;
-    const look = current ? "bg-ink text-surface hover:bg-ink" : "";
+    const arrow = typeof label !== "number";
+    const variant = arrow ? "outline" : "ghost";
+    const look = cn("tabular-nums", current && "border-[2.5px] border-outline bg-pop text-char hover:bg-pop", arrow && "mx-2");
     if (href && !off) {
       return (
-        <Button asChild variant="ghost" size="icon" className={look}>
+        <Button asChild variant={variant} size="icon" className={look}>
           <Link href={href(target)} aria-label={name} aria-current={current ? "page" : undefined}>
             {label}
           </Link>
@@ -27,7 +30,7 @@ export function Pagination({ page, totalPages, href, onPage }: PaginationProps) 
       );
     }
     return (
-      <Button type="button" variant="ghost" size="icon" className={look} aria-label={name} aria-current={current ? "page" : undefined} disabled={off} onClick={onPage && (() => onPage(target))}>
+      <Button type="button" variant={variant} size="icon" className={look} aria-label={name} aria-current={current ? "page" : undefined} disabled={off} onClick={onPage && (() => onPage(target))}>
         {label}
       </Button>
     );

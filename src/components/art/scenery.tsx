@@ -30,16 +30,16 @@ export const SideStars = () =>
   (
     [
       [1.2, 9, 1],
-      [97, 16, 0.8],
-      [2.6, 34, 0.7],
+      [98, 16, 0.8],
+      [1.8, 34, 0.7],
       [98.2, 47, 1.1],
       [1, 63, 0.8],
-      [96.6, 71, 0.7],
-      [2.2, 88, 1],
+      [97.8, 71, 0.7],
+      [1.8, 88, 1],
       [98, 93, 0.8],
     ] as const
   ).map(([x, y, size], i) => (
-    <svg key={y} viewBox="-15 -15 30 30" aria-hidden className="pointer-events-none absolute w-4 lg:w-7" style={{ left: `${x}%`, top: `${y}%`, translate: "-50%", scale: size, animation: `twinkle 4.5s ${-i * 0.5}s ease-in-out infinite` }}>
+    <svg key={y} viewBox="-15 -15 30 30" aria-hidden className="pointer-events-none absolute w-4 lg:w-5 xl:w-7" style={{ left: `${x}%`, top: `${y}%`, translate: "-50%", scale: size, animation: `twinkle 4.5s ${-i * 0.5}s ease-in-out infinite` }}>
       <Star x={0} y={0} r={14} color={[SAND, "#8f8bc8", "#ff8455"][i % 3]!} still />
     </svg>
   ));
