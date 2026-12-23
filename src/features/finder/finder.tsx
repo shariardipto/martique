@@ -10,9 +10,9 @@ import { TubeAtDesk, type Mood } from "@/components/art/people";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { huedStyle, ProductCard } from "@/features/products/product-card";
+import { ProductCard } from "@/features/products/product-card";
 import { api } from "@/lib/api";
-import { assetTypes } from "@/lib/catalog";
+import type { ObjectKind } from "@/lib/catalog";
 import { messageOf } from "@/lib/forms";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/lib/types";
@@ -26,13 +26,13 @@ interface Answer {
 
 const SHORTEST = 5;
 
-/** The keys on the desk. Each one has the colour and the picture of the kind of product it asks for. */
-const examples = [
-  { text: "A warm website for my small restaurant", type: "website-templates" },
-  { text: "Slides for a pitch to investors next week", type: "presentations" },
-  { text: "Help me decide what to charge clients", type: "e-books" },
-  { text: "A dark dashboard my support team can read at night", type: "ui-kits" },
-].map(({ text, type }) => ({ text, ...assetTypes.find(({ slug }) => slug === type)! }));
+/** The keys on the desk: a short label to read, a full request to send. */
+const examples: { label: string; kind: string; request: string; object: ObjectKind; tile: string }[] = [
+  { label: "Café website", kind: "Template", request: "A warm website for my small café", object: "browser", tile: "from-[#ffb07c] to-[#ff6a3f]" },
+  { label: "Pitch deck", kind: "Presentation", request: "Slides for a pitch to investors next week", object: "slides", tile: "from-[#ffe1a3] to-[#ffb640]" },
+  { label: "Pricing help", kind: "E-book", request: "Help me decide what to charge clients", object: "book", tile: "from-[#fbbdd3] to-[#e25a87]" },
+  { label: "Night mode", kind: "UI kit", request: "A dark dashboard my support team can read at night", object: "tiles", tile: "from-[#b3cfee] to-[#6490cb]" },
+];
 
 /** A pipe from the side of the desk to the edge of the window. */
 const SidePipe = ({ className }: { className: string }) => (
@@ -152,20 +152,28 @@ export function Finder({ recolour = false, children }: { recolour?: boolean; chi
             ))}
           </span>
         </div>
-        <ul className="mt-3 grid gap-3 pb-1.5 sm:grid-cols-2 xl:grid-cols-4">
-          {examples.map(({ text: example, hue, object }) => (
-            <li key={example} style={huedStyle(hue)} className="hued flex">
+        <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-4 pb-2 sm:gap-x-4 xl:grid-cols-4">
+          {examples.map(({ label, kind, request, object, tile }) => (
+            <li key={label}>
+              {/* A pressed key stays down until Tube has an answer. */}
               <button
                 type="button"
+                title={request}
                 disabled={ask.isPending}
+                data-down={(ask.isPending && ask.variables === request) || undefined}
                 onClick={() => {
-                  setText(example);
-                  send(example);
+                  setText(request);
+                  send(request);
                 }}
-                className="flex w-full items-center gap-3 rounded-2xl border-[3px] border-outline bg-pop px-3 py-2 text-left leading-snug font-semibold text-char shadow-[0_5px_0_var(--outline)] transition-[transform,box-shadow] duration-100 hover:-translate-y-0.5 hover:shadow-[0_7px_0_var(--outline)] active:translate-y-[5px] active:shadow-none"
+                className="day group flex size-full gap-1.5 rounded-[1.15rem] border-[3px] border-outline bg-surface p-1.5 text-left shadow-[0_6px_0_var(--outline)] transition-[transform,box-shadow] duration-150 hover:-translate-y-1 hover:shadow-[0_10px_0_var(--outline)] active:translate-y-1.5 active:shadow-none data-down:translate-y-1.5 data-down:shadow-none max-sm:flex-col sm:items-center sm:gap-3.5 sm:pr-4"
               >
-                <ProductArt kind={object} className="w-13 shrink-0" />
-                {example}
+                <span className={cn("grid h-19 shrink-0 place-items-center rounded-[0.8rem] border-[2.5px] border-outline bg-linear-150 sm:w-24 xl:w-21 2xl:w-24", tile)}>
+                  <ProductArt kind={object} className="h-16 transition-transform duration-300 ease-out group-hover:scale-108 group-hover:-rotate-6 xl:h-14.5 2xl:h-16" />
+                </span>
+                <span className="px-1.5 pb-1 whitespace-nowrap sm:p-0">
+                  <span className="block leading-tight font-bold max-[359px]:text-sm sm:text-[1.05rem]">{label}</span>
+                  <span className="mt-0.5 block text-sm text-dim">{kind}</span>
+                </span>
               </button>
             </li>
           ))}
