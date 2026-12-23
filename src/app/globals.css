@@ -564,3 +564,56 @@ main:has(> .night:last-child) ~ footer .edge {
     left: 100%;
   }
 }
+
+/* The octopus and its bags. A bag swings on the arm it hangs on. */
+@keyframes dangle {
+  18% {
+    transform: rotate(4.5deg);
+  }
+  40% {
+    transform: rotate(-3.2deg);
+  }
+  62% {
+    transform: rotate(1.8deg);
+  }
+  82% {
+    transform: rotate(-0.8deg);
+  }
+}
+.dangle {
+  transform-origin: 50% 0;
+  animation: dangle 1.5s ease-in-out;
+}
+svg .dangle {
+  transform-origin: 0 0;
+}
+/* One blink. It is here twice, because a new name is what starts it again. */
+@keyframes wink-odd {
+  45% {
+    transform: scaleY(0.06);
+  }
+}
+@keyframes wink-even {
+  45% {
+    transform: scaleY(0.06);
+  }
+}
+.wink-odd,
+.wink-even {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wink-odd 320ms ease-in-out;
+}
+.wink-even {
+  animation-name: wink-even;
+}
+@keyframes swim {
+  to {
+    transform: translateX(calc(-100vw - 20rem));
+  }
+}
+@keyframes octo {
+  50% {
+    transform: scale(1.012, 0.975);
+  }
+}

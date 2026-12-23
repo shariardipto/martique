@@ -6,12 +6,13 @@ import { FileScene, FindScene, PayScene } from "@/components/art/hills";
 import { INK, SAND } from "@/components/art/kit";
 import { Ribbon } from "@/components/art/ribbon";
 import { Glow } from "@/components/art/people";
+import { Rays, Reef } from "@/components/art/octopus";
 import { BubblePipe, BubbleRing, CreatorFace, PeekPipe } from "@/components/art/creators";
 import { Bubbles, Chest, Edge, Fish, Shells, SideStars, Stars, Submarine, Weed } from "@/components/art/scenery";
 import { LayeredTitle } from "@/components/art/title";
 import { UserAvatar } from "@/components/layout/user-menu";
 import { formatMoney, Price } from "@/components/shared/price";
-import { Rating, Stars as RatingStars } from "@/components/shared/rating";
+import { Stars as RatingStars } from "@/components/shared/rating";
 import { Reveal } from "@/components/shared/reveal";
 import { container, SectionHeading } from "@/components/shared/section";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -22,6 +23,7 @@ import { VerifiedBadge } from "@/features/sellers/verified-badge";
 import { plural } from "@/lib/format";
 import type { Category, Product, Review, Store } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { BestSellers } from "./best-sellers";
 import { Train } from "./train";
 
 /*
@@ -226,61 +228,30 @@ export function Shelves({ categories }: { categories: Category[] }) {
 
 /* ---------- The sea ---------- */
 
-/** The twisted end of a candy wrapper. */
-const Twist = ({ flip }: { flip?: boolean }) => (
-  <svg viewBox="0 0 44 80" aria-hidden style={{ fill: "oklch(0.8 0.145 var(--h))" }} stroke={INK} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" className={cn("absolute top-1/2 h-[76%] -translate-y-1/2", flip ? "-right-8 -scale-x-100 sm:-right-10" : "-left-8 sm:-left-10")}>
-    <path d="M44 28L6 4q-6 10 2 16-8 6-3 13-7 7 0 14-5 7 3 13-8 6-2 16L44 52z" />
-    <path d="M40 34L18 22M40 40H16M40 46L18 58" strokeWidth={2.4} />
-  </svg>
-);
-
 /** Ranked by real sales. */
 export function Trending({ products }: { products: Product[] }) {
   if (!products.length) return null;
   return (
     <section className="relative overflow-hidden bg-linear-to-b from-[#86adc6] via-[#5a86a3] to-(--sea) text-[#fff8ec]" style={{ "--sea": SEA } as React.CSSProperties}>
+      <Rays className="absolute inset-x-0 top-0 h-[70%] w-full" />
       <svg viewBox="0 0 1440 260" aria-hidden fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" className="absolute top-4 left-1/2 w-[90rem] -translate-x-1/2">
         <path d="M120 60q14 12 28 0t28 0 28 0M330 44q14 12 28 0t28 0M1010 34q14 12 28 0t28 0 28 0M1310 70q14 12 28 0t28 0M700 24q14 12 28 0t28 0" />
       </svg>
-      <Submarine className="absolute top-[7%] right-[3%] hidden w-64 motion-safe:animate-[bob_7s_ease-in-out_infinite] xl:block" />
-      <Fish className="absolute top-[13%] left-[7%] hidden w-30 motion-safe:animate-[bob_5s_ease-in-out_infinite] lg:block" />
-      <Fish tone="violet" className="absolute top-[24%] left-[14%] hidden w-22 motion-safe:animate-[bob_6s_-2s_ease-in-out_infinite] lg:block" />
-      <Fish tone="pink" className="absolute right-[2%] bottom-[25%] hidden w-24 -scale-x-100 xl:block" />
-      <Bubbles className="absolute top-[34%] right-[2%] w-20" />
-      <Bubbles className="absolute bottom-[24%] left-[2%] w-20" />
-      <Reveal className={cn(container, "relative pt-24 sm:pt-32")}>
-        <SectionHeading title="Trending products" text="Ranked by how many people bought them." action={<MoreLink href="/explore?sort=popular">See best sellers</MoreLink>} />
-        <ol className="mx-auto grid max-w-6xl gap-x-28 gap-y-7 px-7 sm:px-10 lg:grid-cols-2">
-          {products.map((product, index) => (
-            <li key={product.id} style={huedStyle(product.hue)} className="hued group relative transition-transform duration-300 hover:-translate-y-1 hover:-rotate-1">
-              <Twist />
-              <Twist flip />
-              <div className="relative flex items-center gap-2.5 rounded-[1.6rem] border-[3px] border-char bg-linear-to-br from-[oklch(0.88_0.1_var(--h))] to-[oklch(0.76_0.155_var(--h))] py-3 pr-3 pl-2 sm:gap-4 sm:pr-5 sm:pl-3">
-                <svg viewBox="0 0 60 24" aria-hidden className="absolute top-2 right-5 hidden w-10 sm:block" fill="none" stroke="#fff" strokeWidth={6} strokeLinecap="round">
-                  <path d="M6 6h22q20 0 24 12" />
-                </svg>
-                <span aria-hidden className="w-8 shrink-0 text-center font-groovy text-3xl sm:w-13 sm:text-5xl">
-                  {index + 1}
-                </span>
-                <Image src={product.thumbnail} alt="" width={160} height={120} className="aspect-[4/3] w-20 shrink-0 rounded-xl border-[3px] border-char object-cover sm:w-26" />
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate font-bold sm:text-xl">
-                    <Link href={`/products/${product.slug}`} className="after:absolute after:inset-0">
-                      {product.name}
-                    </Link>
-                  </h3>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-x-3 font-medium">
-                    <Price price={product.price} />
-                    <Rating {...product.rating} />
-                    <span className="text-sm">{product.totalSales} sold</span>
-                  </div>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ol>
+      <Reef className="absolute bottom-10 left-1/2 w-full min-w-[60rem] sm:bottom-14 lg:bottom-[6vw] -translate-x-1/2" />
+      <Submarine className="absolute top-28 right-[4%] hidden w-60 motion-safe:animate-[bob_7s_ease-in-out_infinite] xl:block" />
+      <Fish className="absolute top-36 left-[8%] hidden w-28 motion-safe:animate-[bob_5s_ease-in-out_infinite] lg:block" />
+      <Fish tone="violet" className="absolute top-60 left-[16%] hidden w-20 motion-safe:animate-[bob_6s_-2s_ease-in-out_infinite] lg:block" />
+      <div className="absolute top-[52%] -right-40 motion-safe:animate-[swim_70s_linear_infinite]">
+        <Fish tone="pink" className="w-24 -scale-x-100" />
+        <Fish tone="green" className="-mt-2 ml-20 w-16 -scale-x-100" />
+      </div>
+      <Bubbles className="absolute top-[34%] right-[1%] w-20" />
+      <Bubbles className="absolute bottom-[26%] left-[1%] w-20" />
+      <Reveal className={cn(container, "relative pt-20 sm:pt-24")}>
+        <SectionHeading title="Trending products" text="What people buy most, one in every arm." action={<MoreLink href="/explore?sort=popular">See best sellers</MoreLink>} className="mb-30 sm:mb-32" />
       </Reveal>
-      <div className="relative mt-20 sm:mt-28">
+      <BestSellers products={products} />
+      <div className="relative mt-2 lg:-mt-12">
         <Weed className="absolute -bottom-4 left-[1%] w-28 sm:w-44" />
         <Weed className="absolute -bottom-6 right-[3%] w-24 -scale-x-100 sm:w-36" />
         <Edge under={SAND} className="-mb-px" />

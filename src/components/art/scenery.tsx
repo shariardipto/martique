@@ -174,32 +174,32 @@ export const Fish = ({ tone = "orange", ...props }: ArtProps & { tone?: string }
   </Art>
 );
 
-export const Weed = ({ tone = "green", ...props }: ArtProps & { tone?: string }) => (
-  <Art box="0 0 170 320" {...props}>
-    <g style={own("sway 6s ease-in-out infinite", "50% 100%")}>
+export const Weed = ({ tone = "green", className }: ArtProps & { tone?: string }) => (
+  <Art box="0 0 170 320" className={cn("origin-bottom animate-[sway_6s_ease-in-out_infinite]", className)}>
       <path d="M58 320q-46-60-14-120 24-44-8-90 54 32 40 92-14 58 14 118z" fill={`url(#${tone})`} />
       <path d="M100 320q-14-76 20-126 34-54 6-126-6-26-20-48 66 36 62 112-6 66-28 100-18 38-4 88z" fill={`url(#${tone})`} />
       <path d="M70 312q-30-50-8-104M116 312q-8-66 18-112 24-44 14-98" strokeWidth={2.4} />
-    </g>
   </Art>
 );
 
-const bubble = [
-  [30, 190, 12],
-  [62, 150, 7],
-  [44, 96, 16],
-  [76, 50, 8],
-  [36, 20, 10],
+/** Every bubble is a small element of its own, so the browser moves it without drawing anything again. */
+const bubbles = [
+  [27, 86, 22],
+  [56, 68, 13],
+  [40, 44, 29],
+  [69, 23, 15],
+  [33, 9, 18],
 ] as const;
-export const Bubbles = (props: ArtProps) => (
-  <Art box="0 0 110 220" {...props}>
-    {bubble.map(([x, y, r], i) => (
-      <g key={y} style={own(`rise 5s ${-i}s ease-in infinite both`)}>
-        <circle cx={x} cy={y} r={r} fill="#ffffff30" stroke="#dcebf7" strokeWidth={2.600} />
-        <path d={`M${x - r * 0.4} ${y - r * 0.2}q${r * 0.1}-${r * 0.3} ${r * 0.4}-${r * 0.35}`} stroke="#fff" strokeWidth={2.4} />
-      </g>
+export const Bubbles = ({ className }: ArtProps) => (
+  <div aria-hidden className={cn("pointer-events-none aspect-[1/2]", className)}>
+    {bubbles.map(([x, y, size], i) => (
+      <span
+        key={y}
+        style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, animation: `rise 5s ${-i}s ease-in infinite both` }}
+        className="absolute aspect-square -translate-1/2 rounded-full border-2 border-[#dcebf7] bg-white/20 before:absolute before:top-[16%] before:left-[20%] before:size-[26%] before:rounded-full before:bg-white"
+      />
     ))}
-  </Art>
+  </div>
 );
 
 /** The treasure: files, of course. */
