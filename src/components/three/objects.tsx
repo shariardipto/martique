@@ -1,6 +1,6 @@
 "use client";
 
-import { RoundedBox } from "@react-three/drei";
+import { Outlines, RoundedBox } from "@react-three/drei";
 import { useEffect, useMemo } from "react";
 import type { Texture } from "three";
 import type { ObjectKind } from "@/lib/catalog";
@@ -15,12 +15,16 @@ interface PartProps {
   round?: number;
 }
 
+/** The thick dark line around every piece, like in a cartoon. */
+const Line = () => <Outlines thickness={0.028} color="#2b272a" />;
+
 /** A solid piece with soft corners. Everything in the display case is made of these. */
 export function Slab({ size, at = [0, 0, 0], turn = [0, 0, 0], color, round = 0.06 }: PartProps) {
   const radius = Math.min(round, Math.min(...size) / 2.05);
   return (
     <RoundedBox args={size} radius={radius} smoothness={3} position={at} rotation={turn}>
-      <meshStandardMaterial color={color} roughness={0.42} metalness={0.02} />
+      <meshToonMaterial color={color} />
+      <Line />
     </RoundedBox>
   );
 }
@@ -29,7 +33,7 @@ function Print({ map, size, at }: { map: Texture; size: [number, number]; at: [n
   return (
     <mesh position={at}>
       <planeGeometry args={size} />
-      <meshStandardMaterial map={map} roughness={0.5} />
+      <meshToonMaterial map={map} />
     </mesh>
   );
 }
@@ -40,8 +44,8 @@ export function AssetObject({ kind, hue }: { kind: ObjectKind; hue: number }) {
   useEffect(() => () => art.dispose(), [art]);
 
   const pale = tone(0.96, 0.025, hue);
-  const mid = tone(0.8, 0.13, hue);
-  const deep = tone(0.47, 0.15, hue);
+  const mid = tone(0.8, 0.15, hue);
+  const deep = tone(0.6, 0.17, hue);
   const ink = tone(0.25, 0.05, hue);
   const warm = tone(0.82, 0.14, hue + 150);
 
@@ -67,18 +71,21 @@ export function AssetObject({ kind, hue }: { kind: ObjectKind; hue: number }) {
           <Slab size={[1.05, 0.5, 0.26]} at={[0.92, 0.66, 0.22]} color={deep} round={0.24} />
           <mesh position={[1.17, 0.66, 0.4]}>
             <sphereGeometry args={[0.21, 32, 24]} />
-            <meshStandardMaterial color={pale} roughness={0.3} />
+            <meshToonMaterial color={pale} />
+            <Line />
           </mesh>
           <Slab size={[0.98, 0.98, 0.2]} at={[0.88, -0.24, 0.1]} color={warm} round={0.16} />
           <mesh position={[0.88, -0.24, 0.24]} rotation={[0.4, 0.5, 0]}>
             <torusGeometry args={[0.22, 0.09, 16, 40]} />
-            <meshStandardMaterial color={ink} roughness={0.35} />
+            <meshToonMaterial color={ink} />
+            <Line />
           </mesh>
           <Slab size={[1.7, 0.62, 0.18]} at={[-0.44, -0.66, 0.2]} color={ink} round={0.14} />
           <Slab size={[1.3, 0.09, 0.05]} at={[-0.44, -0.66, 0.31]} color={mid} />
           <mesh position={[-0.2, -0.66, 0.36]}>
             <sphereGeometry args={[0.13, 24, 20]} />
-            <meshStandardMaterial color={pale} roughness={0.3} />
+            <meshToonMaterial color={pale} />
+            <Line />
           </mesh>
         </group>
       );
@@ -107,11 +114,11 @@ export function AssetObject({ kind, hue }: { kind: ObjectKind; hue: number }) {
             >
               <mesh>
                 <boxGeometry args={[width, 2.1, 0.035]} />
-                <meshStandardMaterial color={pale} />
+                <meshToonMaterial color={pale} />
               </mesh>
               <mesh position={[0, 0, 0.019]}>
                 <PanelGeometry index={i} count={4} width={width - 0.01} height={2.08} />
-                <meshStandardMaterial map={art} roughness={0.55} />
+                <meshToonMaterial map={art} />
               </mesh>
             </group>
           ))}
@@ -139,7 +146,7 @@ export function AssetObject({ kind, hue }: { kind: ObjectKind; hue: number }) {
             <Slab size={[1.56, 2.06, 0.07]} at={[0.78, 0, 0]} color={deep} />
             <mesh position={[0.78, 0, 0.037]}>
               <planeGeometry args={[1.5, 2]} />
-              <meshStandardMaterial map={art} roughness={0.5} />
+              <meshToonMaterial map={art} />
             </mesh>
           </group>
           <Slab size={[0.16, 0.7, 0.02]} at={[0.36, -0.98, 0.08]} color={warm} round={0.01} />

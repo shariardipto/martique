@@ -22,11 +22,11 @@ function Lens() {
     <>
       <mesh>
         <torusGeometry args={[0.62, 0.09, 20, 56]} />
-        <meshStandardMaterial color={ink} roughness={0.35} />
+        <meshToonMaterial color={ink} />
       </mesh>
       <mesh>
         <circleGeometry args={[0.57, 48]} />
-        <meshStandardMaterial color="#ffffff" transparent opacity={0.28} roughness={0.1} />
+        <meshToonMaterial color="#ffffff" transparent opacity={0.28} />
       </mesh>
       <Slab size={[0.2, 0.95, 0.2]} at={[0.76, -0.86, 0]} turn={[0, 0, 0.72]} color={ink} round={0.09} />
     </>
@@ -50,7 +50,7 @@ function Confirmed() {
     <>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.52, 0.52, 0.14, 48]} />
-        <meshStandardMaterial color={green} roughness={0.35} />
+        <meshToonMaterial color={green} />
       </mesh>
       <Slab size={[0.13, 0.32, 0.08]} at={[-0.17, -0.07, 0.1]} turn={[0, 0, 0.78]} color={paper} />
       <Slab size={[0.13, 0.58, 0.08]} at={[0.1, 0.02, 0.1]} turn={[0, 0, -0.72]} color={paper} />

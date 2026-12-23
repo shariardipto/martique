@@ -46,7 +46,7 @@ export function Scene({ camera, lookAt = [0, 1, 0], className, fallback = null, 
           onCreated={({ camera: view }) => view.lookAt(...lookAt)}
           fallback={fallback}
         >
-          <ambientLight intensity={0.95} />
+          <ambientLight intensity={1.75} />
           <directionalLight position={[4, 8, 6]} intensity={1.5} />
           {/* Studio lights drawn in code, so there is no environment photo to download. */}
           <Environment resolution={128} frames={1}>

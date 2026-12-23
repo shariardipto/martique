@@ -77,13 +77,13 @@ function FirstFrame({ onReady }: { onReady?: () => void }) {
   return null;
 }
 
-/** On wide screens the display case stands on the right, beside the headline. */
+/** On wide screens the camera steps back a little, so the neighbours are in the picture too. */
 function Framing() {
   const { camera, size } = useThree();
   useLayoutEffect(() => {
     const view = camera as PerspectiveCamera;
     const { width, height } = size;
-    if (width >= 1024) view.setViewOffset(width, height, -width * 0.245, -height * 0.02, width, height);
+    if (width >= 1024) view.setViewOffset(width, height, 0, -height * 0.03, width, height);
     else view.clearViewOffset();
   }, [camera, size]);
   return null;
@@ -101,7 +101,7 @@ function Wheel({ items, index, onIndex, onOpen, still, drag, calm }: Omit<Turnta
   const turn = useRef(index);
   const target = useRef(index);
   const shadow = useMemo(() => softShadow(), []);
-  const fog = useMemo(() => new Fog("#ffffff", 9.8, 18.5), []);
+  const fog = useMemo(() => new Fog("#ffffff", 12.5, 24), []);
   useEffect(() => () => shadow.dispose(), [shadow]);
 
   useEffect(() => {
@@ -114,7 +114,7 @@ function Wheel({ items, index, onIndex, onOpen, still, drag, calm }: Omit<Turnta
 
   const colors = useMemo(
     () =>
-      items.map(({ hue }) => ({ stage: new Color(tone(0.86, 0.11, hue)), disc: new Color(tone(0.8, 0.12, hue)) })),
+      items.map(({ hue }) => ({ stage: new Color(tone(0.275, 0.026, hue)), disc: new Color(tone(0.74, 0.14, hue)) })),
     [items],
   );
 
@@ -155,7 +155,7 @@ function Wheel({ items, index, onIndex, onOpen, still, drag, calm }: Omit<Turnta
       <group ref={wheel}>
         <mesh position={[0, -0.14, 0]}>
           <cylinderGeometry args={[5.9, 6.05, 0.26, 96]} />
-          <meshBasicMaterial ref={disc} color={tone(0.8, 0.12, items[0]!.hue)} />
+          <meshBasicMaterial ref={disc} color={tone(0.74, 0.14, items[0]!.hue)} />
         </mesh>
         {items.map((item, i) => {
           const angle = i * step;
