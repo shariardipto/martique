@@ -25,21 +25,21 @@ const Plate = ({ name, count }: { name: string; count?: number }) => (
   </span>
 );
 
-const Car = ({ href, name, count, copy, children }: { href: string; name: string; count?: number; copy: boolean; children: ReactNode }) => (
-  <Link href={href} draggable={false} tabIndex={copy ? -1 : undefined} className="group relative block text-char outline-none">
+const Car = ({ href, name, count, children }: { href: string; name: string; count?: number; children: ReactNode }) => (
+  <Link href={href} draggable={false} className="group relative block text-char outline-none">
     {children}
     <Plate name={name} count={count} />
   </Link>
 );
 
 /**
- * The product types come by train. It drives over the bridge by itself, round and round: a copy follows right behind,
- * and once the first train is gone the two change places. It waits while the mouse or the keyboard is on it, and
- * can be pulled or swiped. The site takes the colour of the wagon you point at.
+ * The product types come by train. It drives over the bridge by itself, and once the last car is out of sight it comes
+ * in again from the right. It waits while the mouse or the keyboard is on it, and can be pulled or swiped. The site
+ * takes the colour of the wagon you point at.
  */
 export function Train({ categories }: { categories: Category[] }) {
-  const train = useRef<HTMLDivElement>(null);
-  const ride = useRef({ x: 0, way: 0, speed: 0, aim: null as number | null, entering: false, near: false, held: false, pulled: false, hand: 0, at: 0, hue: BRAND_HUE });
+  const train = useRef<HTMLUListElement>(null);
+  const ride = useRef({ x: 0, way: 0, speed: 0, aim: null as number | null, near: false, held: false, pulled: false, hand: 0, at: 0, hue: BRAND_HUE });
   const wagons: (Pick<Category, "slug" | "name" | "hue" | "object"> & { productCount?: number })[] = categories.length ? categories : assetTypes;
 
   const move = (by: number) => {
@@ -61,24 +61,29 @@ export function Train({ categories }: { categories: Category[] }) {
       rod: car.querySelector<SVGGElement>(".rod"),
       left: 0,
     }));
-    let loop = 0; // from the front of one train to the front of the next
+    let long = 0;
     let car = 0;
     let wide = 0;
     let scale = 1;
     let drawn = NaN;
     let turned = NaN;
+    let pause = 0;
     const measure = () => {
-      loop = (row.firstElementChild as HTMLElement).offsetWidth;
+      long = row.offsetWidth;
       car = cars[1]!.car.offsetWidth;
       wide = scene.clientWidth;
       scale = car / 340;
       drawn = turned = NaN;
       for (const one of cars) one.left = one.car.offsetLeft;
     };
+    // Behind the right edge, with the speed to roll in and brake.
+    const arrive = () => Object.assign(now, { x: wide + 40, speed: wide * 1.2 });
     const draw = () => {
-      if (now.x <= 0) now.entering = false;
-      if (now.x <= -loop) now.x += loop;
-      else if (now.x > 0 && !now.entering) now.x -= loop;
+      if (calm) now.x = Math.max(Math.min(0, wide - long - 16), Math.min(0, now.x));
+      else if (now.x < -long - 40) {
+        arrive();
+        pause = 1;
+      } else now.x = Math.min(now.x, wide + 40);
       if (now.x === drawn) return;
       drawn = now.x;
       row.style.translate = `${now.x}px`;
@@ -105,8 +110,11 @@ export function Train({ categories }: { categories: Category[] }) {
       if (now.aim !== null) {
         now.speed = 0;
         move((now.aim - now.x) * (1 - Math.exp(-passed * 6)));
-      } else if (!now.held) {
-        const cruise = calm || now.near ? 0 : car * 0.18;
+      } else if (pause > 0) pause -= passed;
+      else if (!now.held) {
+        // It hurries while less than half of the bridge has a train on it, so nobody waits for an empty one.
+        const hurry = now.x > wide / 2 || now.x + long < wide / 2;
+        const cruise = calm || now.near ? 0 : car * (hurry ? 0.72 : 0.18);
         now.speed += (cruise - now.speed) * (1 - Math.exp(-passed / (now.near ? 0.15 : 0.7)));
         move(-now.speed * passed);
       }
@@ -114,9 +122,9 @@ export function Train({ categories }: { categories: Category[] }) {
       frame = requestAnimationFrame(step);
     };
     measure();
-    // For people who get here from above, the train comes in from the right and brakes.
+    // For people who get here from above, the train is still to come.
     if (!calm && scene.getBoundingClientRect().top > innerHeight) {
-      Object.assign(now, { x: innerWidth, entering: true, speed: innerWidth * 1.2 });
+      arrive();
       draw();
     }
     const watch = new IntersectionObserver(
@@ -147,7 +155,7 @@ export function Train({ categories }: { categories: Category[] }) {
     const now = ride.current;
     if (e.pointerType === "mouse") {
       const hue = (e.target as Element).closest<HTMLElement>("li")?.dataset.hue;
-      now.near = e.target !== train.current;
+      now.near = true;
       if (hue) colour(Number(hue));
     }
     if (!now.held) return;
@@ -175,7 +183,7 @@ export function Train({ categories }: { categories: Category[] }) {
   const focus = (e: FocusEvent) => {
     const wagon = e.target.closest("li");
     if (!wagon || !e.target.matches(":focus-visible")) return;
-    ride.current.aim = Math.min(0, (innerWidth - wagon.offsetWidth) / 2 - wagon.offsetLeft);
+    ride.current.aim = (innerWidth - wagon.offsetWidth) / 2 - wagon.offsetLeft;
     colour(Number(wagon.dataset.hue));
   };
   const blur = () => {
@@ -187,7 +195,7 @@ export function Train({ categories }: { categories: Category[] }) {
     <div className="relative">
       <Town className="absolute bottom-16 -left-140 w-[max(80rem,110%,min(130%,117rem))] sm:bottom-[min(6rem,calc(6rem-(100vw-125rem)*0.33))] sm:-left-40 lg:left-0" />
       <div className="absolute inset-x-0 bottom-0 h-16 border-t-[3px] border-char bg-[#86adc6] sm:h-24" />
-      <div
+      <ul
         ref={train}
         onPointerDown={press}
         onPointerMove={pull}
@@ -197,28 +205,24 @@ export function Train({ categories }: { categories: Category[] }) {
         onClickCapture={(e) => ride.current.pulled && e.preventDefault()}
         onFocus={focus}
         onBlur={blur}
-        className="relative z-10 flex w-max touch-pan-y pt-14 pl-4 will-change-transform select-none sm:pl-[7vw]"
+        className="relative z-10 flex w-max touch-pan-y items-end gap-3.5 pt-14 pl-4 will-change-transform select-none sm:gap-5 sm:pl-[7vw]"
       >
-        {[false, true].map((copy) => (
-          <ul key={String(copy)} aria-hidden={copy || undefined} className="flex shrink-0 items-end gap-3.5 pr-40 sm:gap-5 sm:pr-[max(14rem,8vw)]">
-            <li aria-hidden className="shrink-0">
-              <Engine className="w-54 sm:w-68.5" />
-            </li>
-            {wagons.map(({ slug, name, hue, object, productCount }, i) => (
-              <li key={slug} data-hue={hue} style={huedStyle(hue)} className={`hued shrink-0 ${WAGON}`}>
-                <Car href={`/explore?category=${slug}`} name={name} count={productCount} copy={copy}>
-                  <Wagon kind={object} tone={paintFor(hue)} shape={i} className="w-full" />
-                </Car>
-              </li>
-            ))}
-            <li data-hue={BRAND_HUE} className={`shrink-0 ${WAGON}`}>
-              <Car href="/explore" name="All products" count={categories.length ? categories.reduce((sum, { productCount }) => sum + productCount, 0) : undefined} copy={copy}>
-                <LastCar className="w-full" />
-              </Car>
-            </li>
-          </ul>
+        <li aria-hidden className="shrink-0">
+          <Engine className="w-54 sm:w-68.5" />
+        </li>
+        {wagons.map(({ slug, name, hue, object, productCount }, i) => (
+          <li key={slug} data-hue={hue} style={huedStyle(hue)} className={`hued shrink-0 ${WAGON}`}>
+            <Car href={`/explore?category=${slug}`} name={name} count={productCount}>
+              <Wagon kind={object} tone={paintFor(hue)} shape={i} className="w-full" />
+            </Car>
+          </li>
         ))}
-      </div>
+        <li data-hue={BRAND_HUE} className={`shrink-0 ${WAGON}`}>
+          <Car href="/explore" name="All products" count={categories.length ? categories.reduce((sum, { productCount }) => sum + productCount, 0) : undefined}>
+            <LastCar className="w-full" />
+          </Car>
+        </li>
+      </ul>
       <div aria-hidden style={{ backgroundImage: bridgeImage }} className="relative -mt-0.5 h-[159px] bg-[length:270px_159px] bg-repeat-x sm:h-[212px] sm:bg-[length:360px_212px]" />
     </div>
   );
