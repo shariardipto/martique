@@ -1,10 +1,9 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Bit, Fold, PencilRocket, Planet } from "@/components/art/people";
+import { Factory, SmallFactory } from "@/components/art/factory";
+import { Fold, PencilRocket, Planet } from "@/components/art/people";
 import { ProductArt } from "@/components/art/objects";
-import { INK, SAND } from "@/components/art/kit";
-import { Ribbon, type Corner } from "@/components/art/ribbon";
-import { Cloud, Machine, SideStars, SmallFactory, Stars } from "@/components/art/scenery";
+import { Cloud, SideStars, Stars } from "@/components/art/scenery";
 import { LayeredTitle } from "@/components/art/title";
 import { SearchForm } from "@/components/shared/search-form";
 import { Button } from "@/components/ui/button";
@@ -17,14 +16,11 @@ import { assetTypes, type ObjectKind } from "@/lib/catalog";
 const u = (value: number) => `${((value / 1440) * 100).toFixed(3)}vw`;
 const at = (x: number, y: number, width: number): CSSProperties => ({ left: u(x), top: u(y), width: u(width) });
 
-/** The big rainbow: under the title, round the bend and into the funnel. */
-const skyRibbon: Corner[] = [[-140, 60], [340, 584, 700], [1401, 584, 138], [601, 1124, 138], [1154, 1124]];
-
 /** Products that float past. Each one opens its shelf. */
 const floating: { kind: ObjectKind; x: number; y: number; width: number; turn: number; seconds: number }[] = [
   { kind: "tiles", x: 168, y: 226, width: 128, turn: -14, seconds: 6 },
   { kind: "poster", x: 74, y: 430, width: 122, turn: 10, seconds: 7 },
-  { kind: "brackets", x: 628, y: 926, width: 118, turn: 9, seconds: 6.5 },
+  { kind: "brackets", x: 1024, y: 1176, width: 112, turn: 9, seconds: 6.5 },
   { kind: "book", x: 1220, y: 500, width: 122, turn: 11, seconds: 7.5 },
   { kind: "browser", x: 1062, y: 176, width: 126, turn: 8, seconds: 5.5 },
 ];
@@ -51,7 +47,7 @@ function Floating() {
 
 export function Hero() {
   return (
-    <section className="night relative -mt-18 overflow-x-clip bg-stage lg:h-[95.2vw]">
+    <section className="night relative z-1 -mt-18 overflow-x-clip bg-stage lg:h-[95.2vw]">
       {/* The sky */}
       <div className="absolute inset-x-0 top-0 h-[46rem] lg:h-[62vw]">
         <Stars className="hidden lg:block" />
@@ -60,24 +56,13 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Computers: rainbow, clouds, factory */}
-      <svg viewBox="0 0 1440 1370" aria-hidden fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute inset-0 hidden size-full lg:block">
-        <path d="M-10 1088C150 1082 300 1086 430 1050c84-24 96-62 40-92-54-30-10-66 130-70 300-10 620 22 850 2V1380H-10z" fill={SAND} />
-        <Ribbon id="sky-b" flip width={23} wait={0.35} shade={[900, 0, 1440, 200]} track={[[800, -140], [1075, 345, 92], [1245, -85, 84], [1560, 240]]} />
-        <svg y={900} width={1440} height={470} viewBox="0 0 1440 470" overflow="visible">
-          <Machine>
-            <g transform="translate(0 -900)">
-              <Ribbon id="sky-a" width={38} shade={[60, 300, 1080, 900]} track={skyRibbon} />
-            </g>
-          </Machine>
-        </svg>
-      </svg>
+      {/* Computers: rainbow and factory, clouds and friends. The factory reaches into the next section. */}
+      <Factory className="absolute inset-x-0 top-0 hidden w-full lg:block" />
       <Cloud className="absolute hidden lg:block" style={at(-52, 70, 330)} />
       <Cloud tone="orange" className="absolute hidden lg:block" style={at(1196, 280, 300)} />
       <Planet className="absolute hidden motion-safe:animate-[bob_8s_ease-in-out_infinite] lg:block" style={at(352, 74, 138)} />
       <PencilRocket className="absolute hidden motion-safe:animate-[bob_6s_ease-in-out_infinite] lg:block" style={at(150, 600, 250)} />
-      <Fold className="absolute hidden lg:block" style={at(1152, 690, 186)} />
-      <Bit className="absolute hidden lg:block" style={at(172, 1116, 112)} />
+      <Fold className="absolute hidden lg:block" style={at(1196, 690, 186)} />
       <Floating />
 
       {/* The words */}
@@ -97,17 +82,10 @@ export function Hero() {
 
       {/* Phones and tablets */}
       <div className="relative mt-7 lg:hidden">
-        <SmallFactory className="w-full overflow-visible">
-          <Ribbon
-            id="sky-c"
-            width={36}
-            shade={[0, -200, 800, 600]}
-            track={[[-260, -420], [100, -112, 300], [796, -112, 136], [600, 300, 230], [600, 662]]}
-          />
-        </SmallFactory>
-        <p className="absolute top-[3%] left-0 w-[58%] pl-5 text-lg font-medium sm:pl-10 sm:text-xl">Templates, kits, code, books and art. Pay once, and it&apos;s yours to keep.</p>
-        <PencilRocket className="absolute top-[13%] left-[36%] hidden w-[24%] motion-safe:animate-[bob_6s_ease-in-out_infinite] sm:block" />
-        <Fold className="absolute top-[34%] left-[9%] w-[27%]" />
+        <SmallFactory className="w-full" />
+        <p className="absolute top-[2.2%] left-0 w-[58%] pl-5 text-lg font-medium sm:pl-10 sm:text-xl">Templates, kits, code, books and art. Pay once, and it&apos;s yours to keep.</p>
+        <PencilRocket className="absolute top-[9.6%] left-[36%] hidden w-[24%] motion-safe:animate-[bob_6s_ease-in-out_infinite] sm:block" />
+        <Fold className="absolute top-[25.3%] left-[9%] w-[27%]" />
       </div>
     </section>
   );

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { INK, SAND } from "@/components/art/kit";
 import { Ribbon } from "@/components/art/ribbon";
 import { FoldSearching, Glow, Tube } from "@/components/art/people";
-import { BubbleRing, Bubbles, Chest, Delivery, Edge, Fish, PayMachine, Shells, SideStars, Stars, Submarine, Tools, Weed } from "@/components/art/scenery";
+import { BubbleRing, Bubbles, Chest, Delivery, Edge, Fish, PayMachine, Shells, SideStars, Stars, Submarine, Weed } from "@/components/art/scenery";
 import { LayeredTitle } from "@/components/art/title";
 import { UserAvatar } from "@/components/layout/user-menu";
 import { formatMoney, Price } from "@/components/shared/price";
@@ -43,12 +43,16 @@ export const MoreLink = ({ href, children }: { href: string; children: ReactNode
 /* ---------- The factory ---------- */
 
 export function Featured({ products }: { products: Product[] }) {
-  if (!products.length) return null;
   return (
-    <section className="day relative overflow-x-clip bg-paper pt-14 pb-16 lg:pt-6">
-      <Tools className="absolute top-0 left-1/2 hidden w-[90rem] -translate-x-1/2 md:block" />
+    <section className="day relative overflow-x-clip bg-paper pt-8 pb-16 lg:pt-0">
       <Reveal className={cn(container, "relative")}>
-        <SectionHeading title="Featured products" text="The highest rated work, fresh off the belt." action={<MoreLink href="/explore">See all products</MoreLink>} />
+        {/* The factory of the hero runs down on both sides of this title, so it grows with the window too. */}
+        <SectionHeading
+          title="Featured products"
+          text={products.length ? "The highest rated work, fresh off the belt." : "The first products are on their way. Come back soon!"}
+          action={<MoreLink href="/explore">See all products</MoreLink>}
+          className="lg:mb-0 lg:min-h-[28.5vw] lg:max-w-none lg:justify-center lg:[&_h2]:text-[5.4vw]"
+        />
         <ProductGrid products={products} belts />
       </Reveal>
     </section>

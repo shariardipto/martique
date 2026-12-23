@@ -34,6 +34,10 @@ export const Paints = () => (
           <stop offset="1" stopColor={to} />
         </linearGradient>
       ))}
+      <linearGradient id="funnel">
+        <stop stopColor="#ffb233" />
+        <stop offset="1" stopColor="#ffdf9d" />
+      </linearGradient>
     </defs>
   </svg>
 );
@@ -130,15 +134,16 @@ export const Shoe = ({ x, y, flip, color = "url(#orange)" }: { x: number; y: num
   <path transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`} d="M-9-9H9V7h-30q-3-13 12-16z" fill={color} />
 );
 
-/** A water or steam pipe. */
-export const Pipe = ({ d, width = 24, color = CREAM }: { d: string; width?: number; color?: string }) => (
+/** Width of a pipe without its outline. */
+export const PIPE = 20;
+
+/** A slim pipe. */
+export const Pipe = ({ d, width = PIPE, color = CREAM }: { d: string; width?: number; color?: string }) => (
   <g strokeLinecap="butt">
     <path d={d} strokeWidth={width + 6} />
     <path d={d} stroke={color} strokeWidth={width} />
   </g>
 );
-
-export const Joint = ({ x, y, w = 14, h = 38 }: { x: number; y: number; w?: number; h?: number }) => <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={3} fill="url(#steel)" />;
 
 /** Steam: a string of balls that grow and fade. */
 export const Steam = ({ x, y, size = 1, color = "#fff" }: { x: number; y: number; size?: number; color?: string }) => (

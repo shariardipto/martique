@@ -379,3 +379,58 @@ main:has(> .night:last-child) ~ footer .edge {
     transform: rotateY(38deg) scaleX(0.55);
   }
 }
+@keyframes needle {
+  50% {
+    transform: rotate(-70deg);
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.16);
+  }
+}
+@keyframes lamp {
+  50% {
+    filter: brightness(1.18);
+  }
+}
+@keyframes slide {
+  50% {
+    transform: translateY(12px);
+  }
+}
+@keyframes pull {
+  50% {
+    transform: rotate(-10deg);
+  }
+}
+@keyframes run {
+  50% {
+    transform: scaleY(0.72);
+  }
+}
+@keyframes drop {
+  0%,
+  30% {
+    transform: none;
+    opacity: 0;
+  }
+  38% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    transform: translateY(28px);
+    opacity: 0;
+  }
+}
+@keyframes peek {
+  50% {
+    transform: translateY(8px);
+  }
+}
+@keyframes crank {
+  50% {
+    transform: rotate(16deg);
+  }
+}

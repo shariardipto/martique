@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /** One brush stroke. The same shape is in `src/app/icon.svg`. */
-const STROKE =
+export const STROKE =
   "M27 89C15 93 5 88 6 73C7.5 49 27 11 44 10C55 9.4 57 20 56 33C55 45 52.5 57 55 62C62 58 69 28 81 27C90 26.4 90.5 36 89.5 46C88.5 56 87 67 91 68.5C95 69.5 100 65.5 105 60C100 70.5 93 78 86.5 78C77.5 78 77.5 66 78.5 56C79.5 47 81 40 78.5 39C72 42 64.5 85 50.5 85C39.5 85 39.5 70 40.5 57C41.5 45 43 34 39.5 33C31 36 17.5 67 20 80C21 85 23 88 27 89z";
 
 /** The M of Martique, written with a brush. Takes the text colour. */

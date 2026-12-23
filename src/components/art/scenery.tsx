@@ -1,8 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Art, Face, Hose, INK, Joint, own, Pipe, SAND, Star, Steam, type ArtProps } from "./kit";
+import { Art, Face, Hose, INK, own, SAND, Star, Steam, type ArtProps } from "./kit";
 
 /** Three clouds in one, with a flat floor. */
 export const Cloud = ({ tone = "pink", ...props }: ArtProps & { tone?: "pink" | "orange" }) => (
@@ -25,109 +24,6 @@ export function Edge({ under, shape = "hill", flip, className }: { under: string
     </svg>
   );
 }
-
-/** The box with the dials: it stands with its feet at y 330. */
-const Dials = () => (
-  <>
-    <path d="M296 330v-22h30v22M418 330v-22h30v22" fill="url(#steel)" />
-    <rect x={276} y={190} width={192} height={120} rx={14} fill="url(#steel)" />
-    <path d="M296 212h96v68h-96z" fill={INK} />
-    <g strokeLinecap="butt" strokeWidth={13}>
-      {["#8f8bc8", "#f191b3", "#ff8455", "#ffc65c"].map((color, i) => (
-        <path key={color} d={`M${312 + i * 21} 280v-46`} stroke={color} style={own(`bar 1.${6 + i}s ${-i * 0.45}s ease-in-out infinite`, "50% 100%")} />
-      ))}
-    </g>
-    <circle cx={430} cy={226} r={14} fill="url(#yellow)" />
-    <path d="M430 226l5-7" />
-    <circle cx={430} cy={264} r={14} fill="url(#pink)" />
-    <path d="M430 264l-6-6M300 296h144" />
-    <path d="M326 190v-16h28v16M392 190v-30h24v30" fill="url(#cream)" />
-    <circle cx={340} cy={162} r={11} fill="url(#orange)" style={own("twinkle 1.6s ease-in-out infinite")} />
-    <Steam x={404} y={146} size={1.5} />
-  </>
-);
-
-/** The machine that catches the rainbow: funnel, pipes, dials and steam. Its box is 1440 wide, like the hero above it. `children` fall into the funnel. */
-export const Machine = ({ box = "0 0 1440 470", children, ...props }: ArtProps & { box?: string; children?: ReactNode }) => (
-  <Art box={box} {...props}>
-    {/* left: the pipe that feeds the machine */}
-    <Pipe d="M-20 250H60q40 0 40-40V120" width={30} />
-    <Joint x={100} y={124} w={46} h={18} />
-    <Pipe d="M150 446V390q0-44 44-44H540q40 0 40-40V236q0-40 40-40h20q40 0 40 40v70q0 40 40 40H1290q40 0 40-40V264q0-40-40-40h-44" width={30} />
-    <Joint x={150} y={446} w={46} h={18} />
-    <path d="M150 474c-9 13-13 19-13 26a13 13 0 0 0 26 0c0-7-4-13-13-26z" fill="url(#pink)" />
-    <Joint x={250} y={346} h={46} />
-    <Joint x={512} y={346} h={46} />
-    <circle cx={580} cy={268} r={25} fill="url(#steel)" />
-    <circle cx={580} cy={268} r={16} fill="url(#orange)" />
-    <path d="M580 268l7-8" />
-
-    <Dials />
-
-    {/* right: the funnel */}
-    <path d="M742 324q34-12 70 0v44q-36 12-70 0z" fill="url(#cream)" />
-    <Joint x={1040} y={346} h={46} />
-    <Pipe d="M1460 70h-60q-40 0-40-40v-56" width={30} />
-    <Joint x={1360} y={-26} w={46} h={18} />
-    <Joint x={1240} y={224} w={18} h={50} />
-    {children}
-    <path d="M1160 148l72 54v44l-72 54z" fill="url(#yellow)" />
-    <path d="M1146 134h16v180h-16z" fill="url(#orange)" />
-    <path d="M1173 184v80" stroke="#fff" strokeWidth={5} />
-  </Art>
-);
-
-/** The same factory for phones and tablets: the rainbow falls from the sky into an upright funnel. */
-export const SmallFactory = ({ className, children }: ArtProps & { children: ReactNode }) => (
-  <Art box="0 0 800 880" className={className}>
-    <path d="M-20 590C120 520 260 520 400 560S680 600 820 540V890H-20z" fill={SAND} stroke={INK} />
-    <path d="M-20 868H820V900H-20z" fill={SAND} stroke="none" />
-    <Pipe d="M600 740v32q0 44-44 44H-40" width={30} />
-    <Joint x={420} y={816} h={46} />
-    <Joint x={96} y={816} h={46} />
-    <g transform="translate(-116 471)">
-      <Dials />
-    </g>
-    {children}
-    <path d="M528 668h144l-46 62h-52z" fill="url(#yellow)" />
-    <path d="M510 652h180v17H510z" fill="url(#orange)" />
-    <Joint x={600} y={738} w={50} h={18} />
-    <path d="M556 680l14 20" stroke="#fff" strokeWidth={5} />
-  </Art>
-);
-
-/** Faint tools in the background of a cream section. */
-export const Tools = (props: ArtProps) => (
-  <Art box="0 0 1440 900" {...props}>
-    <g stroke="#cfc3ae" strokeWidth={3}>
-      <g transform="translate(120 120)">
-        <circle r={34} />
-        <circle r={13} />
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((turn) => (
-          <path key={turn} transform={`rotate(${turn})`} d="M-9-34v-13h18v13" />
-        ))}
-      </g>
-      <g transform="translate(182 176) scale(.62)">
-        <circle r={34} />
-        <circle r={13} />
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((turn) => (
-          <path key={turn} transform={`rotate(${turn})`} d="M-9-34v-13h18v13" />
-        ))}
-      </g>
-      <g transform="translate(1262 66) rotate(14)">
-        <path d="M0 60l24-60 24 60-24 34zM24 0v52M0-14h48v12H0z" />
-        <circle cx={24} cy={58} r={6} />
-        <path d="M-60-8H0M48-8h60M-66-14h12v12h-12zM102-14h12v12h-12z" />
-      </g>
-      <path d="M1180 250l10 14 16-4-4 16 14 10-16 5 1 16-13-9-13 9 1-16-16-5 14-10-4-16z" transform="rotate(8 1180 260)" />
-      <path d="M70 420l-20 20 20 20M116 420l20 20-20 20M100 412l-14 56" />
-      <path d="M1322 420h70v52h-70zM1322 436h70M1332 428h.1M1342 428h.1" />
-      <path d="M250 232q14-14 26 0t26 0M1120 190q10 18 24 8t24 4" />
-      <path d="M40 700h64v78H40zM58 700v22h28v-22M54 744h36v34H54z" />
-      <path d="M1340 730a30 30 0 1 1 28 40q-12 0-8-12 3-9-7-10-13-1-13-18z" />
-    </g>
-  </Art>
-);
 
 /** A bubble with something inside. Three shapes, so a row of them never looks copied. */
 export function BubbleRing({ look, className }: { look: number; className?: string }) {

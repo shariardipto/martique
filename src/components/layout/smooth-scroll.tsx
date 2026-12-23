@@ -15,7 +15,7 @@ export function SmoothScroll() {
   useEffect(() => {
     const main = document.getElementById("content");
     if (!main) return;
-    const near = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => target.toggleAttribute("data-away", !isIntersecting)), { rootMargin: "10% 0px" });
+    const near = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => target.toggleAttribute("data-away", !isIntersecting)), { rootMargin: "50% 0px" });
     const watch = () => {
       near.disconnect();
       for (const part of [...main.children, document.querySelector("footer")]) if (part) near.observe(part);
