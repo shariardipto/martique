@@ -2,13 +2,12 @@
 
 import { invalidate, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { CanvasTexture, Color, Fog, MathUtils, type Group, type MeshBasicMaterial, type PerspectiveCamera } from "three";
+import { BackSide, Color, MathUtils, type Group, type Mesh, type MeshBasicMaterial, type PerspectiveCamera } from "three";
 import type { AssetType } from "@/lib/catalog";
-import { tone } from "@/theme/color";
+import { paints } from "./art";
 import { AssetObject } from "./objects";
 import { Scene } from "./scene";
-
-const RADIUS = 4.3;
+import { LINE } from "./shapes";
 
 interface TurntableProps {
   items: AssetType[];
@@ -89,57 +88,91 @@ function Framing() {
   return null;
 }
 
-const settled = (a: Color, b: Color) => Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) < 0.004;
-
 type Drag = React.RefObject<{ active: boolean; startX: number; offset: number; moved: boolean }>;
 
+/** The stage is a round floor with a dark line, a little wider than it is deep. */
+const RADIUS = 7.2;
+const DEEP = 0.8;
+
+/** Where a thing stands when it is `away` places from the front. Three are on the stage, the others wait behind it. */
+function place(away: number, wide: number) {
+  const side = Math.sign(away);
+  const far = Math.abs(away);
+  const angle = far < 1 ? far * 0.72 : 0.72 + (far - 1) * 0.97;
+  return {
+    x: side * Math.sin(angle) * wide,
+    z: Math.cos(angle) * 3.3 - 0.2,
+    size: far < 1 ? MathUtils.lerp(1.42, 0.92, far) : Math.max(0, 0.92 * (1 - (far - 1) / 0.75)),
+    turn: side * Math.min(far, 2) * 0.16,
+  };
+}
+
 function Wheel({ items, index, onIndex, onOpen, still, drag, calm }: Omit<TurntableProps, "className" | "onReady"> & { drag: Drag; calm: boolean }) {
-  const step = (Math.PI * 2) / items.length;
-  const wheel = useRef<Group>(null);
-  const objects = useRef<(Group | null)[]>([]);
-  const disc = useRef<MeshBasicMaterial>(null);
+  const count = items.length;
+  const spots = useRef<(Group | null)[]>([]);
+  const things = useRef<(Group | null)[]>([]);
+  const shadows = useRef<(Mesh | null)[]>([]);
+  /** The floor of the stage and its side. */
+  const floor = useRef<(MeshBasicMaterial | null)[]>([]);
   const turn = useRef(index);
   const target = useRef(index);
-  const shadow = useMemo(() => softShadow(), []);
-  const fog = useMemo(() => new Fog("#ffffff", 12.5, 24), []);
-  useEffect(() => () => shadow.dispose(), [shadow]);
+
+  // The three on the stage come first. The others are made a moment later, so the page never stops for long.
+  const [first] = useState(index);
+  const [all, setAll] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setAll(true), 900);
+    return () => clearTimeout(timer);
+  }, []);
+  const early = (i: number) => [0, 1, count - 1].includes((i - first + count) % count);
 
   useEffect(() => {
     // Turn the short way round.
-    const count = items.length;
     const gap = (((index - target.current) % count) + count * 1.5) % count;
     target.current += gap - count / 2;
     invalidate();
-  }, [index, items.length]);
+  }, [index, count]);
 
   const colors = useMemo(
-    () =>
-      items.map(({ hue }) => ({ stage: new Color(tone(0.275, 0.026, hue)), disc: new Color(tone(0.74, 0.14, hue)) })),
+    () => items.map(({ hue }) => [new Color(paints(hue).main), new Color(paints(hue).dark)]),
     [items],
   );
 
-  useFrame(({ clock, pointer }, delta) => {
-    const float = calm ? 0 : 1;
+  useFrame(({ clock, pointer, size: screen }, delta) => {
+    const wide = screen.width < 700 ? 5.2 : 7.4;
     const dt = Math.min(delta, 0.05);
+    const time = clock.elapsedTime;
     const aim = target.current + drag.current.offset;
-    turn.current = still ? aim : MathUtils.damp(turn.current, aim, drag.current.active ? 14 : 4.2, dt);
-    if (wheel.current) {
-      wheel.current.rotation.y = -turn.current * step;
-    }
-    fog.color.lerp(colors[index]!.stage, 1 - Math.exp(-5 * dt));
-    disc.current?.color.lerp(colors[index]!.disc, 1 - Math.exp(-5 * dt));
+    turn.current = still ? aim : MathUtils.damp(turn.current, aim, drag.current.active ? 14 : 4.6, dt);
+    // Everything hops a little on its way to the next place.
+    const hop = still ? 0 : Math.abs(Math.sin(turn.current * Math.PI)) * 0.3;
 
-    objects.current.forEach((object, i) => {
-      if (!object) return;
-      const front = Math.max(0, Math.cos((i - turn.current) * step)) ** 3;
-      object.scale.setScalar(0.82 + front * 0.3);
-      if (still) return;
-      object.position.y = 0.06 + front * (0.12 + Math.sin(clock.elapsedTime * 1.3 + i) * 0.045 * float);
-      object.rotation.y = front * float * (pointer.x * 0.4 + Math.sin(clock.elapsedTime * 0.5) * 0.08);
-      object.rotation.x = front * float * -pointer.y * 0.12;
+    spots.current.forEach((spot, i) => {
+      const thing = things.current[i];
+      if (!spot || !thing) return;
+      const away = ((((i - turn.current) % count) + count * 1.5) % count) - count / 2;
+      const { x, z, size, turn: yaw } = place(away, wide);
+      const front = Math.max(0, 1 - Math.abs(away));
+      const alive = calm || still ? 0 : front;
+      spot.visible = size > 0.02;
+      spot.position.set(x, 0, z);
+      spot.scale.setScalar(Math.max(0.001, size));
+      thing.position.y = 0.05 + hop + alive * (0.06 + Math.sin(time * 1.5) * 0.05);
+      thing.rotation.set(alive * -pointer.y * 0.1, yaw + alive * (pointer.x * 0.32 + Math.sin(time * 0.6) * 0.07), 0);
+      shadows.current[i]?.scale.set(1.42 - thing.position.y * 0.5, 0.52 - thing.position.y * 0.18, 1);
+    });
+
+    const ease = still ? 1 : 1 - Math.exp(-5 * dt);
+    let moving = Math.abs(turn.current - aim) > 0.001;
+    floor.current.forEach((material, i) => {
+      if (!material) return;
+      const { color } = material;
+      const next = colors[index]![i]!;
+      color.lerp(next, ease);
+      moving ||= Math.abs(color.r - next.r) + Math.abs(color.g - next.g) + Math.abs(color.b - next.b) > 0.004;
     });
     // Keep drawing until the shelf and its colours have settled.
-    if (calm && (Math.abs(turn.current - aim) > 0.001 || !settled(fog.color, colors[index]!.stage))) invalidate();
+    if (calm && moving) invalidate();
   });
 
   const pick = (event: ThreeEvent<MouseEvent>, i: number) => {
@@ -151,55 +184,57 @@ function Wheel({ items, index, onIndex, onOpen, still, drag, calm }: Omit<Turnta
 
   return (
     <>
-      <primitive object={fog} attach="fog" />
-      <group ref={wheel}>
-        <mesh position={[0, -0.14, 0]}>
-          <cylinderGeometry args={[5.9, 6.05, 0.26, 96]} />
-          <meshBasicMaterial ref={disc} color={tone(0.74, 0.14, items[0]!.hue)} />
+      <group scale={[1, 1, DEEP]}>
+        <mesh position={[0, -0.4, 0]}>
+          <cylinderGeometry args={[RADIUS + 0.09, RADIUS + 0.09, 0.96, 180]} />
+          <meshBasicMaterial color={LINE} side={BackSide} />
         </mesh>
-        {items.map((item, i) => {
-          const angle = i * step;
-          return (
-            <group
-              key={item.slug}
-              position={[Math.sin(angle) * RADIUS, 0, Math.cos(angle) * RADIUS]}
-              rotation={[0, angle, 0]}
-            >
-              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0.1]}>
-                <planeGeometry args={[3.7, 2.1]} />
-                <meshBasicMaterial map={shadow} transparent depthWrite={false} opacity={0.42} />
-              </mesh>
-              <group
-                ref={(node) => {
-                  objects.current[i] = node;
-                }}
-                onClick={(event) => pick(event, i)}
-                onPointerOver={() => {
-                  document.body.style.cursor = "pointer";
-                }}
-                onPointerOut={() => {
-                  document.body.style.cursor = "";
-                }}
-              >
-                <AssetObject kind={item.object} hue={item.hue} />
-              </group>
-            </group>
-          );
-        })}
+        <mesh position={[0, -0.41, 0]}>
+          <cylinderGeometry args={[RADIUS, RADIUS, 0.8, 180, 1, true]} />
+          <meshBasicMaterial ref={(node) => void (floor.current[1] = node)} color={colors[index]![1]} />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.008, 0]}>
+          <circleGeometry args={[RADIUS, 180]} />
+          <meshBasicMaterial color={LINE} />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[RADIUS - 0.07, 180]} />
+          <meshBasicMaterial ref={(node) => void (floor.current[0] = node)} color={colors[index]![0]} />
+        </mesh>
       </group>
+      {items.map((item, i) => (
+        <group
+          key={item.slug}
+          ref={(node) => {
+            spots.current[i] = node;
+          }}
+        >
+          <mesh
+            ref={(node) => {
+              shadows.current[i] = node;
+            }}
+            rotation={[-Math.PI / 2, 0, 0]}
+            position={[0, 0.012, 0.12]}
+          >
+            <circleGeometry args={[1, 48]} />
+            <meshBasicMaterial color={LINE} transparent opacity={0.24} depthWrite={false} />
+          </mesh>
+          <group
+            ref={(node) => {
+              things.current[i] = node;
+            }}
+            onClick={(event) => pick(event, i)}
+            onPointerOver={() => {
+              document.body.style.cursor = "pointer";
+            }}
+            onPointerOut={() => {
+              document.body.style.cursor = "";
+            }}
+          >
+            {(all || early(i)) && <AssetObject kind={item.object} hue={item.hue} />}
+          </group>
+        </group>
+      ))}
     </>
   );
-}
-
-function softShadow() {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 128;
-  const context = canvas.getContext("2d")!;
-  const gradient = context.createRadialGradient(64, 64, 4, 64, 64, 62);
-  gradient.addColorStop(0, "rgba(10,20,30,0.9)");
-  gradient.addColorStop(0.5, "rgba(10,20,30,0.38)");
-  gradient.addColorStop(1, "rgba(10,20,30,0)");
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, 128, 128);
-  return new CanvasTexture(canvas);
 }

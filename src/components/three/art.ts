@@ -1,97 +1,169 @@
 import { CanvasTexture, SRGBColorSpace } from "three";
-import type { ObjectKind } from "@/lib/catalog";
 import { tone } from "@/theme/color";
+import { LINE } from "./shapes";
 
-const W = 640;
-const H = 440;
-
-/** Draws what is printed on each object, so no image files have to load. */
-export function drawArt(kind: ObjectKind, hue: number): CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = W;
-  canvas.height = H;
-  const c = canvas.getContext("2d")!;
-  const pale = tone(0.96, 0.03, hue);
-  const mid = tone(0.8, 0.13, hue);
-  const deep = tone(0.47, 0.15, hue);
-  const ink = tone(0.24, 0.05, hue);
-  const warm = tone(0.82, 0.14, hue + 150);
-
-  const box = (x: number, y: number, w: number, h: number, fill: string, r = 10) => {
-    c.fillStyle = fill;
-    c.beginPath();
-    c.roundRect(x, y, w, h, r);
-    c.fill();
+/** Every object uses only cream, one main colour with a light and a dark neighbour, and one accent. */
+export function paints(hue: number) {
+  return {
+    main: tone(0.8, 0.145, hue),
+    light: tone(0.92, 0.06, hue),
+    dark: tone(0.52, 0.13, hue),
+    night: tone(0.31, 0.05, hue),
+    paper: "#fffaf0",
+    // Yellow, except on things that are yellow themselves.
+    accent: hue > 65 && hue < 125 ? "#ff7a50" : "#ffd45e",
   };
-  const dot = (x: number, y: number, r: number, fill: string) => {
-    c.fillStyle = fill;
-    c.beginPath();
-    c.arc(x, y, r, 0, Math.PI * 2);
-    c.fill();
-  };
+}
+export type Paints = ReturnType<typeof paints>;
 
-  box(0, 0, W, H, pale, 0);
-
-  if (kind === "browser") {
-    box(0, 0, W, 46, ink, 0);
-    [warm, mid, pale].forEach((fill, i) => dot(28 + i * 26, 23, 8, fill));
-    box(130, 13, 300, 20, tone(0.4, 0.05, hue));
-    box(0, 46, W, 214, mid, 0);
-    box(40, 92, 260, 30, ink, 6);
-    box(40, 132, 190, 30, ink, 6);
-    box(40, 186, 118, 38, deep, 8);
-    dot(500, 156, 82, deep);
-    dot(536, 128, 44, warm);
-    [40, 236, 432].forEach((x, i) => {
-      box(x, 286, 168, 118, [warm, deep, mid][i]!, 12);
-    });
-  } else if (kind === "slides") {
-    box(44, 44, 300, 34, ink, 6);
-    box(44, 92, 200, 16, mid, 6);
-    [90, 150, 120, 200, 250].forEach((h, i) => box(52 + i * 72, 390 - h, 50, h, i === 4 ? warm : deep, 8));
-    c.strokeStyle = mid;
-    c.lineWidth = 34;
-    c.beginPath();
-    c.arc(520, 270, 66, 0, Math.PI * 1.35);
-    c.stroke();
-    c.strokeStyle = deep;
-    c.beginPath();
-    c.arc(520, 270, 66, Math.PI * 1.42, Math.PI * 1.93);
-    c.stroke();
-  } else if (kind === "frame") {
-    box(0, 0, W, H, tone(0.88, 0.09, hue + 40), 0);
-    dot(450, 150, 78, warm);
-    const hills: [number, string][] = [[250, mid], [310, deep], [370, ink]];
-    for (const [y, fill] of hills) {
+/** A pen that fills a shape and draws the dark line around it. One unit is a hundredth of a scene unit. */
+function pen(c: CanvasRenderingContext2D) {
+  const finish = (fill: string | null, line: number) => {
+    if (fill) {
       c.fillStyle = fill;
-      c.beginPath();
-      c.moveTo(0, y);
-      c.bezierCurveTo(W * 0.25, y - 120, W * 0.45, y + 60, W * 0.62, y - 30);
-      c.bezierCurveTo(W * 0.78, y - 110, W * 0.9, y + 20, W, y - 50);
-      c.lineTo(W, H);
-      c.lineTo(0, H);
       c.fill();
     }
-  } else if (kind === "poster") {
-    box(0, 0, W, H, deep, 0);
-    dot(W * 0.36, H * 0.5, 160, warm);
-    box(W * 0.5, 0, W * 0.25, H, mid, 0);
-    dot(W * 0.75, H * 0.32, 92, pale);
-    box(W * 0.62, H * 0.66, W * 0.3, 62, ink, 31);
-  } else if (kind === "book") {
-    box(0, 0, W, H, deep, 0);
-    box(60, 60, W - 120, 74, pale, 8);
-    box(60, 150, 260, 26, mid, 8);
-    dot(W - 190, H - 130, 88, warm);
-    dot(W - 250, H - 130, 88, mid);
-  } else {
-    box(40, 40, W - 80, H - 80, mid, 24);
-    box(80, 90, 300, 40, ink, 8);
-    box(80, 160, 420, 22, deep, 8);
-    box(80, 200, 360, 22, deep, 8);
-    box(80, 290, 150, 60, ink, 14);
-  }
+    if (line) {
+      c.lineWidth = line;
+      c.stroke();
+    }
+  };
+  c.strokeStyle = LINE;
+  c.lineJoin = c.lineCap = "round";
+  const styles = getComputedStyle(document.body);
+  const fonts = {
+    groovy: styles.getPropertyValue("--font-caprasimo") || "Georgia, serif",
+    plain: styles.getPropertyValue("--font-poppins") || "sans-serif",
+  };
+  return {
+    c,
+    box(x: number, y: number, w: number, h: number, r: number, fill: string, line = 3.2) {
+      c.beginPath();
+      c.roundRect(x, y, w, h, r);
+      finish(fill, line);
+    },
+    dot(x: number, y: number, r: number, fill: string, line = 3.2) {
+      c.beginPath();
+      c.arc(x, y, r, 0, Math.PI * 2);
+      finish(fill, line);
+    },
+    path(d: string, fill: string | null, line = 3.2, color = LINE) {
+      const path = new Path2D(d);
+      if (fill) {
+        c.fillStyle = fill;
+        c.fill(path);
+      }
+      if (line) {
+        c.lineWidth = line;
+        c.strokeStyle = color;
+        c.stroke(path);
+        c.strokeStyle = LINE;
+      }
+    },
+    text(words: string, x: number, y: number, size: number, fill = LINE, font: keyof typeof fonts = "groovy", align: CanvasTextAlign = "left") {
+      c.font = `${font === "plain" ? "700 " : ""}${size}px ${fonts[font]}`;
+      c.textAlign = align;
+      c.fillStyle = fill;
+      c.fillText(words, x, y);
+    },
+  };
+}
+type Pen = ReturnType<typeof pen>;
 
+/** The bar at the top of a window, with its three dots. */
+function bar(p: Pen, k: Paints, w: number) {
+  p.box(-5, -5, w + 10, 36, 0, k.paper);
+  [k.main, k.accent, k.dark].forEach((fill, i) => p.dot(19 + i * 18, 15.5, 5.6, fill, 2.6));
+}
+
+const pictures = {
+  website(p: Pen, k: Paints, w: number, h: number) {
+    p.box(0, 0, w, h, 0, k.light, 0);
+    p.dot(184, 112, 42, k.accent);
+    p.path(`M-5 134Q70 104 140 130T${w + 5} 118V${h + 5}H-5z`, k.main);
+    p.path(`M-5 164Q80 142 160 162T${w + 5} 152V${h + 5}H-5z`, k.dark);
+    p.text("Hello!", 20, 88, 42);
+    bar(p, k, w);
+  },
+  letters(p: Pen, k: Paints, w: number, h: number) {
+    p.box(0, 0, w, h, 0, k.light, 0);
+    p.text("Aa", w / 2, h * 0.67, 56, LINE, "groovy", "center");
+  },
+  slider(p: Pen, k: Paints, w: number, h: number) {
+    p.box(0, 0, w, h, 0, k.light, 0);
+    p.box(20, h / 2 - 6, w - 40, 12, 6, k.paper, 2.8);
+    p.box(20, h / 2 - 6, w * 0.55, 12, 6, k.main, 2.8);
+  },
+  button(p: Pen, k: Paints, w: number, h: number) {
+    p.box(0, 0, w, h, 0, k.accent, 0);
+    p.text("Click me", w / 2, h * 0.66, 17, LINE, "plain", "center");
+  },
+  cover(p: Pen, k: Paints, w: number, h: number) {
+    p.box(0, 0, w, h, 0, k.main, 0);
+    p.text("Good", w / 2, 40, 34, LINE, "groovy", "center");
+    p.text("ideas", w / 2, 68, 34, LINE, "groovy", "center");
+    p.dot(w / 2, 118, 27, k.accent);
+    p.path(`M-5 130Q34 108 70 128T${w + 5} 122V${h + 5}H-5z`, k.paper);
+    p.path(`M-5 150Q44 132 80 148T${w + 5} 144V${h + 5}H-5z`, k.dark);
+  },
+  pages(p: Pen, k: Paints, w: number, h: number) {
+    p.box(0, 0, w, h, 0, k.paper, 0);
+    for (let x = 7; x < w; x += 9) p.path(`M${x} 0V${h}`, null, 1.4, "#c4b7a2");
+  },
+  poster(p: Pen, k: Paints, w: number, h: number) {
+    p.box(0, 0, w, h, 0, k.main, 0);
+    p.text("Pop!", w / 2, 62, 58, LINE, "groovy", "center");
+    p.dot(w / 2, 134, 52, k.light);
+    p.dot(w / 2, 134, 33, k.accent);
+    p.path(`M-5 150Q44 128 92 148T${w + 5} 142V${h + 5}H-5z`, k.dark);
+  },
+  landscape(p: Pen, k: Paints, w: number, h: number) {
+    p.box(0, 0, w, h, 0, k.light, 0);
+    p.dot(176, 48, 25, k.accent);
+    p.path(`M-5 128L82 34l84 94z`, k.paper);
+    p.path(`M-5 112Q66 78 130 106T${w + 5} 94V${h + 5}H-5z`, k.main);
+    p.path(`M-5 136Q80 114 150 132T${w + 5} 124V${h + 5}H-5z`, k.dark);
+  },
+  code(p: Pen, k: Paints, w: number, h: number) {
+    p.box(0, 0, w, h, 0, k.night, 0);
+    const lines: [number, [number, string][]][] = [
+      [20, [[64, k.main], [44, k.paper]]],
+      [44, [[92, k.accent], [34, k.paper]]],
+      [44, [[50, k.paper], [40, k.main]]],
+      [20, [[56, k.main]]],
+    ];
+    lines.forEach(([from, parts], row) => {
+      let x = from;
+      for (const [length, fill] of parts) {
+        p.box(x, 48 + row * 26, length, 12, 6, fill, 0);
+        x += length + 10;
+      }
+    });
+    bar(p, k, w);
+  },
+  tag(p: Pen, k: Paints, w: number, h: number) {
+    p.box(0, 0, w, h, 0, k.accent, 0);
+    p.text("</>", w / 2, h * 0.67, 43, LINE, "plain", "center");
+  },
+  slide(p: Pen, k: Paints, w: number, h: number) {
+    p.box(0, 0, w, h, 0, k.paper, 0);
+    p.text("Big news", 20, 42, 32);
+    [26, 44, 58, 80].forEach((tall, i) => p.box(24 + i * 50, 128 - tall, 36, tall, 5, [k.light, k.main, k.dark, k.accent][i]!));
+    p.path(`M16 128H${w - 16}`, null, 3.6);
+  },
+} satisfies Record<string, (p: Pen, k: Paints, w: number, h: number) => void>;
+
+export type Picture = keyof typeof pictures;
+
+/** Draws what is printed on an object, so no image files have to load. The size is in scene units. */
+export function drawArt(name: Picture, hue: number, [w, h]: [number, number]) {
+  const sharp = w > 1 ? 4.2 : 3;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(w * 100 * sharp);
+  canvas.height = Math.round(h * 100 * sharp);
+  const context = canvas.getContext("2d")!;
+  context.scale(sharp, sharp);
+  pictures[name](pen(context), paints(hue), w * 100, h * 100);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;

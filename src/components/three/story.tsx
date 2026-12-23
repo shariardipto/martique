@@ -2,33 +2,39 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useRef, type RefObject } from "react";
-import { MathUtils, type Group } from "three";
+import { BackSide, MathUtils, type Group } from "three";
 import { tone } from "@/theme/color";
-import { AssetObject, Slab } from "./objects";
+import { AssetObject } from "./objects";
 import { Scene } from "./scene";
+import { LINE, Paint, Slab, Tube } from "./shapes";
 
 /** How far along the stretch from `start` to `end` we are, from 0 to 1, with soft ends. */
 const part = (progress: number, start: number, end: number) => MathUtils.smoothstep(progress, start, end);
 const mix = MathUtils.lerp;
 
-const ink = tone(0.25, 0.05, 220);
-const paper = tone(0.97, 0.012, 200);
+const ink = LINE;
+const paper = "#fffaf0";
+const yellow = "#ffd45e";
 const cardboard = tone(0.83, 0.1, 62);
 const cardboardDark = tone(0.72, 0.11, 58);
-const green = tone(0.6, 0.15, 150);
+const green = tone(0.76, 0.15, 150);
 
 function Lens() {
   return (
     <>
       <mesh>
-        <torusGeometry args={[0.62, 0.09, 20, 56]} />
-        <meshToonMaterial color={ink} />
+        <torusGeometry args={[0.62, 0.1, 20, 64]} />
+        <Paint color={yellow} />
+      </mesh>
+      <mesh>
+        <torusGeometry args={[0.62, 0.14, 20, 64]} />
+        <meshBasicMaterial color={LINE} side={BackSide} />
       </mesh>
       <mesh>
         <circleGeometry args={[0.57, 48]} />
-        <meshToonMaterial color="#ffffff" transparent opacity={0.28} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.3} />
       </mesh>
-      <Slab size={[0.2, 0.95, 0.2]} at={[0.76, -0.86, 0]} turn={[0, 0, 0.72]} color={ink} round={0.09} />
+      <Tube size={[0.12, 0.14, 0.9]} at={[0.8, -0.8, 0]} turn={[0, 0, 0.785]} color={paper} />
     </>
   );
 }
@@ -36,11 +42,11 @@ function Lens() {
 function PaymentCard() {
   return (
     <>
-      <Slab size={[2.1, 1.32, 0.07]} color={tone(0.5, 0.17, 285)} round={0.03} />
-      <Slab size={[2.1, 0.24, 0.02]} at={[0, 0.38, 0.034]} color={ink} round={0.005} />
-      <Slab size={[0.36, 0.28, 0.03]} at={[-0.7, -0.06, 0.04]} color={tone(0.86, 0.13, 85)} />
-      <Slab size={[1.1, 0.09, 0.02]} at={[-0.33, -0.42, 0.036]} color={paper} round={0.01} />
-      <Slab size={[0.36, 0.09, 0.02]} at={[0.72, -0.42, 0.036]} color={paper} round={0.01} />
+      <Slab size={[2.1, 1.32, 0.07]} color={tone(0.72, 0.13, 290)} round={0.14} />
+      <Slab size={[2.1, 0.24, 0.02]} at={[0, 0.34, 0.034]} color={ink} round={0.005} line={0} />
+      <Slab size={[0.36, 0.28, 0.03]} at={[-0.7, -0.06, 0.04]} color={yellow} />
+      <Slab size={[1.1, 0.09, 0.02]} at={[-0.33, -0.42, 0.036]} color={paper} round={0.045} line={0} />
+      <Slab size={[0.36, 0.09, 0.02]} at={[0.72, -0.42, 0.036]} color={paper} round={0.045} line={0} />
     </>
   );
 }
@@ -48,12 +54,9 @@ function PaymentCard() {
 function Confirmed() {
   return (
     <>
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.52, 0.52, 0.14, 48]} />
-        <meshToonMaterial color={green} />
-      </mesh>
-      <Slab size={[0.13, 0.32, 0.08]} at={[-0.17, -0.07, 0.1]} turn={[0, 0, 0.78]} color={paper} />
-      <Slab size={[0.13, 0.58, 0.08]} at={[0.1, 0.02, 0.1]} turn={[0, 0, -0.72]} color={paper} />
+      <Tube size={[0.54, 0.54, 0.16]} turn={[Math.PI / 2, 0, 0]} color={green} />
+      <Slab size={[0.14, 0.34, 0.06]} at={[-0.17, -0.08, 0.13]} turn={[0, 0, 0.78]} color={ink} line={0} />
+      <Slab size={[0.14, 0.6, 0.06]} at={[0.1, 0.02, 0.13]} turn={[0, 0, -0.72]} color={ink} line={0} />
     </>
   );
 }
@@ -78,10 +81,10 @@ function Box({ left, right }: { left: RefObject<Group | null>; right: RefObject<
       </group>
       {/* The download sign on the front */}
       <group position={[0, 0.04, DEPTH / 2 + 0.05]}>
-        <Slab size={[0.13, 0.5, 0.04]} at={[0, 0.12, 0]} color={ink} />
-        <Slab size={[0.13, 0.36, 0.04]} at={[-0.115, -0.07, 0]} turn={[0, 0, 0.78]} color={ink} />
-        <Slab size={[0.13, 0.36, 0.04]} at={[0.115, -0.07, 0]} turn={[0, 0, -0.78]} color={ink} />
-        <Slab size={[0.74, 0.12, 0.04]} at={[0, -0.36, 0]} color={ink} />
+        <Slab size={[0.13, 0.5, 0.04]} at={[0, 0.12, 0]} color={ink} line={0} />
+        <Slab size={[0.13, 0.36, 0.04]} at={[-0.115, -0.07, 0]} turn={[0, 0, 0.78]} color={ink} line={0} />
+        <Slab size={[0.13, 0.36, 0.04]} at={[0.115, -0.07, 0]} turn={[0, 0, -0.78]} color={ink} line={0} />
+        <Slab size={[0.74, 0.12, 0.04]} at={[0, -0.36, 0]} color={ink} line={0} />
       </group>
     </group>
   );

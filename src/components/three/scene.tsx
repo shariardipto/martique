@@ -1,6 +1,5 @@
 "use client";
 
-import { Environment, Lightformer } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -46,14 +45,8 @@ export function Scene({ camera, lookAt = [0, 1, 0], className, fallback = null, 
           onCreated={({ camera: view }) => view.lookAt(...lookAt)}
           fallback={fallback}
         >
-          <ambientLight intensity={1.75} />
-          <directionalLight position={[4, 8, 6]} intensity={1.5} />
-          {/* Studio lights drawn in code, so there is no environment photo to download. */}
-          <Environment resolution={128} frames={1}>
-            <Lightformer form="rect" intensity={2.4} position={[0, 6, 4]} scale={[10, 3, 1]} />
-            <Lightformer form="rect" intensity={1.3} position={[-7, 2, 3]} rotation-y={Math.PI / 2.6} scale={[6, 5, 1]} />
-            <Lightformer form="rect" intensity={1} position={[7, 1, 2]} rotation-y={-Math.PI / 2.6} scale={[5, 5, 1]} />
-          </Environment>
+          <ambientLight intensity={2.05} />
+          <directionalLight position={[2.5, 6, 9]} intensity={1.15} />
           {children}
         </Canvas>
       </Fallback>
