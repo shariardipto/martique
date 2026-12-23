@@ -18,6 +18,7 @@ import { useUser } from "@/lib/auth/use-user";
 import { assetTypes } from "@/lib/catalog";
 import { formatDate } from "@/lib/format";
 import { messageOf, showErrors } from "@/lib/forms";
+import { keptShopName } from "@/lib/shop-name";
 import type { Profile } from "@/lib/types";
 
 const schema = z.object({
@@ -40,7 +41,7 @@ function ApplicationForm({ before, onSent }: { before: Profile["application"]; o
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
     defaultValues: {
-      storeName: before?.storeName ?? "",
+      storeName: before?.storeName ?? keptShopName(),
       focus: before?.focus && assetTypes.some(({ name }) => name === before.focus) ? before.focus : "",
       portfolioUrl: before?.portfolioUrl ?? "",
       storeDescription: before?.storeDescription ?? "",
@@ -81,10 +82,16 @@ export function SellerApplication() {
 
   if (loading || (user && profile.isPending)) return <Skeleton className="h-96" />;
   if (!user) {
+    const name = keptShopName();
     return (
       <div className="grid gap-4">
         <h2 className="text-2xl font-extrabold">Log in to apply</h2>
         <p className="text-dim">You need an account first. It takes less than a minute, and you can buy with it too.</p>
+        {name && (
+          <p>
+            We&apos;ll keep the name <strong className="break-words">{name}</strong> ready for you.
+          </p>
+        )}
         <div className="mt-2 flex flex-wrap gap-3">
           <Button asChild size="lg">
             <Link href="/register?next=/become-a-seller">Create an account</Link>

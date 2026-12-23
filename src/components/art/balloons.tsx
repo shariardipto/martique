@@ -84,7 +84,7 @@ export function Balloon({ look, face, id, className }: ArtProps & { look: number
   );
 }
 
-const DUSK = "#5b5658";
+export const DUSK = "#5b5658";
 
 /** The moon is asleep already. */
 export const SleepyMoon = (props: ArtProps) => (

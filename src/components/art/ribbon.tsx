@@ -117,7 +117,7 @@ export function Ribbon({ id, track = [], flow, width, shade, wait = 0, flip, fad
             <stop offset="1" stopColor="#fff" stopOpacity="0" />
           </linearGradient>
         )}
-        <mask id={`${id}m`} maskUnits="userSpaceOnUse" x="-400" y="-400" width="2400" height="2600">
+        <mask id={`${id}m`} maskUnits="userSpaceOnUse" x="-1000" y="-400" width="3600" height="2600">
           <path d={line(0)} fill="none" stroke={fade ? `url(#${id}f)` : "#fff"} strokeLinecap="butt" strokeWidth={Math.max(...widths) * bands.length + 30} pathLength={1} strokeDasharray="1 2" style={{ animation: `draw 1.7s ${wait}s cubic-bezier(.5,0,.25,1) both` }} />
         </mask>
       </defs>

@@ -6,7 +6,6 @@ import { NightCloud, SleepyMoon } from "@/components/art/balloons";
 import { Crab } from "@/components/art/beach";
 import { INK, SAND } from "@/components/art/kit";
 import { Ribbon } from "@/components/art/ribbon";
-import { Glow } from "@/components/art/people";
 import { Rays, Reef } from "@/components/art/octopus";
 import { buntingImage } from "@/components/art/patterns";
 import { BubblePipe, BubbleRing, CreatorFace, PeekPipe } from "@/components/art/creators";
@@ -27,6 +26,7 @@ import { cn } from "@/lib/utils";
 import { Balloons } from "./balloons";
 import { BestSellers } from "./best-sellers";
 import { Bottles } from "./bottles";
+import { OpenShop } from "./open-shop";
 import { Train } from "./train";
 import { Turns } from "./turns";
 
@@ -368,22 +368,23 @@ export function CustomerReviews({ reviews }: { reviews: Review[] }) {
   );
 }
 
+/** The last stop of the trip: a little shop that opens, for the name you give it. */
 export function SellBand() {
   return (
-    <section className="night relative -mt-px overflow-hidden bg-stage pt-6 pb-24 sm:pb-32">
-      <Stars className="-scale-x-100" />
-      <svg viewBox="0 0 1440 760" aria-hidden fill="none" stroke={INK} strokeWidth={3} preserveAspectRatio="xMidYMax meet" className="pointer-events-none absolute bottom-0 left-1/2 hidden w-full min-w-[80rem] -translate-x-1/2 md:block">
-        <Ribbon id="end-a" width={24} shade={[0, 200, 500, 560]} fade={[330, 0, 520, 0]} track={[[-200, 226], [268, 226, 118], [-92, 622, 100], [250, 622, 190], [400, 560, 190], [560, 606]]} />
-        <Ribbon id="end-b" flip width={24} shade={[1440, 200, 940, 560]} fade={[1110, 0, 920, 0]} track={[[1640, 226], [1172, 226, 118], [1532, 622, 100], [1190, 622, 190], [1040, 560, 190], [880, 606]]} />
+    <section className="night relative -my-px overflow-hidden bg-stage pt-8 pb-16 sm:pb-20 lg:pb-24">
+      <SideStars />
+      {/* Only the upper ones, so no star sits on the words. */}
+      <Stars className="bottom-auto hidden h-[7.3vw] overflow-hidden lg:block" />
+      <svg viewBox="0 0 1440 760" aria-hidden fill="none" stroke={INK} strokeWidth={3} className="pointer-events-none absolute bottom-0 left-1/2 hidden w-full max-w-[90rem] min-w-[80rem] -translate-x-1/2 overflow-visible lg:block">
+        <Ribbon id="end-a" width={24} shade={[0, 500, 1300, 640]} track={[[-900, 500], [0, 500, 120], [110, 706, 140], [900, 706, 150], [1130, 560, 150], [1340, 560, 130], [1340, 120, 130], [2400, 120]]} />
       </svg>
-      <Glow className="absolute top-14 left-[13%] hidden w-40 xl:block" />
-      <div className="relative mx-auto flex max-w-3xl flex-col items-center px-5 text-center">
-        <LayeredTitle as="h2" top="Open Up" bottom="your own little shop" size={[230, 84]} className="w-full max-w-[44rem]" />
-        <p className="mt-10 max-w-md text-lg font-medium">That template you reuse, the patterns in your drafts, the script everybody asks for. Set a price, and keep 90% of every sale.</p>
-        <Button asChild variant="outline" className="mt-9 h-18 px-11 text-2xl">
-          <Link href="/become-a-seller">Become a seller</Link>
-        </Button>
-      </div>
+      <svg viewBox="0 0 600 420" aria-hidden fill="none" stroke={INK} strokeWidth={3} className="pointer-events-none absolute bottom-4 left-1/2 w-full min-w-[36rem] -translate-x-1/2 lg:hidden">
+        <Ribbon id="end-b" width={24} shade={[0, 200, 600, 300]} track={[[-200, 60], [70, 60, 110], [130, 300, 110], [470, 300, 110], [540, 100, 110], [800, 100]]} />
+      </svg>
+      <OpenShop>
+        <LayeredTitle as="h2" top="Open Up" bottom="your own little shop" size={[230, 84]} className="w-full max-w-[39rem]" />
+        <p className="mt-8 max-w-md text-lg font-medium">That template you reuse, the patterns in your drafts, the script everybody asks for. Set a price, and keep 90% of every sale.</p>
+      </OpenShop>
     </section>
   );
 }
