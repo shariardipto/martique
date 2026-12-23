@@ -14,6 +14,7 @@ import { api } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { messageOf } from "@/lib/forms";
 import type { Order } from "@/lib/types";
+import { Steps } from "./steps";
 
 /** What the page address says is only a hint. The order from the API decides what's shown. */
 export function PaymentResult({ transactionId, expected }: { transactionId?: string; expected: "success" | "failed" | "cancelled" }) {
@@ -48,7 +49,7 @@ export function PaymentResult({ transactionId, expected }: { transactionId?: str
   }
   if (paid) {
     return (
-      <NoticePage art={<Delivery rope="#f6ebd8" />} title="It's yours" text={`Payment confirmed. ${order.items.length === 1 ? "Your file is" : "Your files are"} ready to download.`}>
+      <NoticePage above={<Steps at="Download" className="mb-9 flex justify-center" />} art={<Delivery rope="#f6ebd8" />} title="It's yours" text={`Payment confirmed. ${order.items.length === 1 ? "Your file is" : "Your files are"} ready to download.`}>
         <div className="w-full rounded-xl bg-surface p-5 text-left sticker sm:p-6">
           <ul>
             {order.items.map((item) => (
