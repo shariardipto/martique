@@ -1,8 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import type { ReactNode } from "react";
 import { formatMoney } from "@/components/shared/price";
+import { ReceiptLine as Line } from "@/components/shared/till-frame";
 import { api } from "@/lib/api";
 import { messageOf } from "@/lib/forms";
 import { useRegion } from "@/lib/region";
@@ -34,14 +34,6 @@ export function useQuote({ productId, coupon, enabled = true }: { productId?: st
       }).then(({ data }) => data),
   });
 }
-
-const Line = ({ name, children }: { name: string; children: ReactNode }) => (
-  <div className="flex items-baseline gap-2">
-    <dt className="min-w-0 truncate">{name}</dt>
-    <span aria-hidden className="min-w-4 flex-1 border-b-[2.5px] border-dotted border-char/35" />
-    <dd className="font-semibold tabular-nums">{children}</dd>
-  </div>
-);
 
 /** What the till prints: everything that leads to the total. The total itself is on the screen of the till. `list`: with the first products by name. */
 export function Receipt({ quote, error, list }: { quote?: Quote; error?: Error | null; list?: boolean }) {

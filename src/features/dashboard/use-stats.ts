@@ -24,7 +24,8 @@ export interface SellerStats {
   rating: { average: number; count: number };
   hue: number | null;
   monthly: { month: string; sales: number; earnings: Amount }[];
-  bestSellers: { id: string; name: string; thumbnail: string; sales: number; net: Amount }[];
+  bestSellers: { id: string; name: string; slug?: string | null; thumbnail: string; hue?: number | null; onSale?: boolean; sales: number; net: Amount }[];
+  takaPerDollar?: number;
 }
 export interface AdminStats {
   users: number;
@@ -33,12 +34,13 @@ export interface AdminStats {
   products: number;
   pendingProducts: number;
   pendingSellers: number;
+  pendingBadges?: number;
   orders: number;
   revenue: Amount;
   commission: Amount;
   monthly: { month: string; sales: number; revenue: Amount }[];
   registrations: { month: string; users: number }[];
-  categories: { name: string; count: number }[];
+  categories: { name: string; object?: string; count: number }[];
 }
 interface StatsByRole {
   buyer: BuyerStats;

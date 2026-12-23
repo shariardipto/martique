@@ -134,6 +134,7 @@ export interface Download {
   slug: string;
   thumbnail: string;
   sellerName: string;
+  hue?: number | null;
   downloadCount: number;
   lastDownloadedAt: string | null;
   available: boolean;

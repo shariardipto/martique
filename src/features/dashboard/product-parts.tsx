@@ -1,16 +1,18 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
 import { Price } from "@/components/shared/price";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { formatDate, formatSize } from "@/lib/format";
 import type { StaffProduct } from "@/lib/types";
-import { Panel } from "./parts";
+import { Facts, Panel } from "./parts";
 
 export const productStatuses = {
   name: "status",
   label: "Status",
-  all: "Any status",
+  all: "All",
   options: [
     { value: "pending", label: "Pending" },
     { value: "approved", label: "Approved" },
@@ -19,42 +21,66 @@ export const productStatuses = {
   ],
 };
 
-export function ProductCell({ product, note }: { product: Pick<StaffProduct, "name" | "thumbnail">; note?: string }) {
+/** In a table the old price is below the new one. */
+export const stacked = "*:@4xl:flex-col *:@4xl:gap-0";
+
+export function ProductCell({ product, note, href }: { product: Pick<StaffProduct, "name" | "thumbnail">; note?: string; href?: string }) {
   return (
-    <div className="flex min-w-0 items-center gap-3 md:min-w-56">
-      <Image src={product.thumbnail} alt="" width={96} height={72} className="aspect-[4/3] w-16 shrink-0 rounded-sm object-cover" />
+    <div className="flex min-w-0 items-center gap-3.5 @4xl:min-w-48">
+      <Image src={product.thumbnail} alt="" width={96} height={72} className="aspect-[4/3] w-18 shrink-0 rounded-md border-[2.5px] border-outline object-cover" />
       <div className="min-w-0">
-        <p className="line-clamp-2 font-semibold">{product.name}</p>
+        <p className="line-clamp-2 leading-snug font-semibold">
+          {href ? (
+            <Link href={href} className="underline-offset-4 hover:underline">
+              {product.name}
+            </Link>
+          ) : (
+            product.name
+          )}
+        </p>
         {note && <p className="text-sm text-dim">{note}</p>}
       </div>
     </div>
   );
 }
 
+/** One big picture, and all of them small below it. */
+function Pictures({ all }: { all: string[] }) {
+  const [shown, setShown] = useState(all[0]!);
+  const now = all.includes(shown) ? shown : all[0]!;
+  return (
+    <div>
+      <div className="relative aspect-[4/3] overflow-hidden rounded-lg border-[3px] border-outline bg-soft">
+        <Image src={now} alt="" fill priority sizes="(min-width: 1280px) 640px, 92vw" className="object-cover" />
+      </div>
+      {all.length > 1 && (
+        <ul className="mt-3 grid grid-cols-4 gap-3 sm:grid-cols-6">
+          {all.map((src, index) => (
+            <li key={src}>
+              <button
+                type="button"
+                aria-label={`Picture ${index + 1}`}
+                aria-pressed={src === now}
+                onClick={() => setShown(src)}
+                className="relative block aspect-[4/3] w-full overflow-hidden rounded-md border-[2.5px] border-outline/30 transition-colors hover:border-outline aria-pressed:border-outline aria-pressed:shadow-[0_0_0_3px_var(--pop)]"
+              >
+                <Image src={src} alt="" fill sizes="140px" className="object-cover" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /** Everything about a product, for its seller and for admins. */
 export function ProductSummary({ product }: { product: StaffProduct }) {
-  const facts = [
-    ["Seller", product.seller.name],
-    ["Category", product.category.name],
-    ["File", `${product.fileName} (${product.file.type}, ${formatSize(product.file.size)})`],
-    ["Works with", product.software.join(", ") || "Not given"],
-    ["Tags", product.tags.join(", ")],
-    ["Sales", String(product.totalSales)],
-    ["Rating", product.rating.count ? `${product.rating.average} from ${product.rating.count}` : "No reviews yet"],
-    ["Added", formatDate(product.createdAt)],
-    ["Last changed", formatDate(product.updatedAt)],
-  ];
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[1.6fr_1fr]">
+    <div className="grid items-start gap-6 xl:grid-cols-[1.5fr_1fr]">
       <Panel>
-        <div className="grid grid-cols-3 gap-3">
-          {[product.thumbnail, ...product.previews].map((src, index) => (
-            <div key={src} className={index ? "relative aspect-[4/3]" : "relative col-span-3 aspect-[4/3]"}>
-              <Image src={src} alt="" fill sizes="(min-width: 1280px) 700px, 95vw" className="rounded-md object-cover" />
-            </div>
-          ))}
-        </div>
-        <p className="mt-6 text-lg font-semibold">{product.shortDescription}</p>
+        <Pictures key={product.id} all={[...new Set([product.thumbnail, ...product.previews])]} />
+        <p className="mt-6 text-lg leading-snug font-semibold">{product.shortDescription}</p>
         <p className="mt-3 whitespace-pre-line">{product.description}</p>
         {product.demoUrl && (
           <a href={product.demoUrl} target="_blank" rel="noreferrer nofollow" className="mt-4 inline-block font-semibold underline underline-offset-4">
@@ -62,9 +88,9 @@ export function ProductSummary({ product }: { product: StaffProduct }) {
           </a>
         )}
       </Panel>
-      <Panel>
+      <Panel className="xl:sticky xl:top-22 max-xl:-order-1">
         <div className="mb-4 flex items-center justify-between gap-4">
-          <Price price={product.price} className="text-2xl" />
+          <Price price={product.price} className="text-3xl" />
           <StatusBadge status={product.status} />
         </div>
         {product.rejectionReason && (
@@ -72,14 +98,19 @@ export function ProductSummary({ product }: { product: StaffProduct }) {
             <strong>Why it was rejected:</strong> {product.rejectionReason}
           </p>
         )}
-        <dl>
-          {facts.map(([name, value]) => (
-            <div key={name} className="flex justify-between gap-6 border-t border-line py-2.5">
-              <dt className="shrink-0 text-dim">{name}</dt>
-              <dd className="min-w-0 text-right font-medium break-words">{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <Facts
+          list={[
+            ["Seller", product.seller.name],
+            ["Category", product.category.name],
+            ["File", `${product.fileName} (${product.file.type}, ${formatSize(product.file.size)})`],
+            ["Works with", product.software.join(", ") || "Not given"],
+            ["Tags", product.tags.join(", ")],
+            ["Sales", product.totalSales],
+            ["Rating", product.rating.count ? `${product.rating.average} from ${product.rating.count}` : "No reviews yet"],
+            ["Added", formatDate(product.createdAt)],
+            ["Last changed", formatDate(product.updatedAt)],
+          ]}
+        />
       </Panel>
     </div>
   );

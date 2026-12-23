@@ -21,7 +21,9 @@ import { menus } from "./menu";
 export function CommandMenu({ role, open, onOpenChange }: { role: Role; open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();
   const [text, setText] = useState("");
-  const query = useDeferredValue(text.trim());
+  const words = text.trim().toLowerCase();
+  const query = useDeferredValue(words);
+  const [picked, setPicked] = useState({ among: "", value: "" });
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -42,7 +44,13 @@ export function CommandMenu({ role, open, onOpenChange }: { role: Role; open: bo
   });
   const pages = menus[role]
     .flatMap(({ items }) => items)
-    .filter(({ label }) => label.toLowerCase().includes(query.toLowerCase()));
+    .map((item) => ({ ...item, at: item.label.toLowerCase().indexOf(words) }))
+    .filter(({ at }) => at >= 0)
+    .sort((a, b) => a.at - b.at);
+  const found = words.length > 1 ? products : [];
+  // The first answer is always chosen, so Enter works straight after typing.
+  const first = pages[0]?.href ?? found[0]?.id ?? "";
+  const among = `${words} ${first}`;
   const go = (href: string) => {
     onOpenChange(false);
     setText("");
@@ -51,7 +59,7 @@ export function CommandMenu({ role, open, onOpenChange }: { role: Role; open: bo
 
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange} title="Go to" description="Search dashboard pages and products">
-      <Command shouldFilter={false}>
+      <Command shouldFilter={false} value={picked.among === among ? picked.value : first} onValueChange={(value) => setPicked({ among, value })}>
         <CommandInput value={text} onValueChange={setText} placeholder="Search pages and products" />
         <CommandList>
           <CommandEmpty>Nothing found.</CommandEmpty>
@@ -64,9 +72,9 @@ export function CommandMenu({ role, open, onOpenChange }: { role: Role; open: bo
               ))}
             </CommandGroup>
           )}
-          {query.length > 1 && products.length > 0 && (
+          {found.length > 0 && (
             <CommandGroup heading="Products">
-              {products.map(({ id, slug, name, category }) => (
+              {found.map(({ id, slug, name, category }) => (
                 <CommandItem key={id} value={id} onSelect={() => go(`/products/${slug}`)}>
                   {name} <span className="ml-auto text-sm text-dim">{category.name}</span>
                 </CommandItem>

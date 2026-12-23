@@ -15,6 +15,15 @@ interface TillFrameProps {
   className?: string;
 }
 
+/** One line of a receipt: a name, dots, and an amount. It belongs in a `dl`. */
+export const ReceiptLine = ({ name, children }: { name: ReactNode; children: ReactNode }) => (
+  <div className="flex items-baseline gap-2">
+    <dt className="min-w-0 truncate">{name}</dt>
+    <span aria-hidden className="min-w-4 flex-1 border-b-[2.5px] border-dotted border-char/35" />
+    <dd className="font-semibold tabular-nums">{children}</dd>
+  </div>
+);
+
 /** The till of the shop. It stands on the counter of the product page, the cart and the checkout. */
 export function TillFrame({ receipt, print, display, children, className }: TillFrameProps) {
   return (

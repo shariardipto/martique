@@ -17,7 +17,8 @@ import { authClient } from "@/lib/auth/client";
 import { profileSchema, registerSchema } from "@/lib/auth/validation";
 import { formatDate } from "@/lib/format";
 import type { Profile } from "@/lib/types";
-import { Async, Panel } from "./parts";
+import { IdCard } from "./id-card";
+import { Async, Facts, Panel } from "./parts";
 
 const schema = z.object({
   name: registerSchema.shape.name,
@@ -46,7 +47,7 @@ function Form({ profile }: { profile: Profile }) {
   return (
     <form onSubmit={submit} noValidate className="grid gap-5">
       <div className="flex flex-wrap items-center gap-5">
-        <UserAvatar name={name || profile.name} image={image} className="size-20 text-2xl" />
+        <UserAvatar name={name || profile.name} image={image} className="size-20 border-[3px] border-outline text-2xl" />
         <div className="flex flex-wrap gap-2">
           <ImageButton label="Change photo" onUploaded={(url) => form.setValue("image", url, { shouldDirty: true })} />
           {image && (
@@ -74,42 +75,35 @@ export function ProfilePanels() {
   return (
     <Async query={profile}>
       {(data) => (
-        <div className="grid items-start gap-6 xl:grid-cols-[1.6fr_1fr]">
+        <div className="grid items-start gap-6 xl:grid-cols-[1.5fr_1fr]">
           <Panel title="Your details">
             <Form key={data.id} profile={data} />
           </Panel>
-          <Panel title="Account">
-            <dl>
-              {[
-                ["Email", <span key="email" className="break-all">{data.email}</span>],
-                ["Role", <span key="role" className="capitalize">{data.role}</span>],
-                ["Status", <StatusBadge key="status" status={data.status} />],
-                ["Member since", formatDate(data.createdAt)],
-              ].map(([name, value]) => (
-                <div key={String(name)} className="flex items-center justify-between gap-6 border-t border-line py-3 first:border-0 first:pt-0">
-                  <dt className="text-dim">{name}</dt>
-                  <dd className="text-right font-semibold">{value}</dd>
-                </div>
-              ))}
-            </dl>
+          <div className="grid gap-6 max-xl:-order-1">
+            <IdCard name={data.name} image={data.image} email={data.email} role={data.role}>
+              <Facts
+                list={[
+                  ["Status", <StatusBadge key="status" status={data.status} />],
+                  ["Member since", formatDate(data.createdAt)],
+                ]}
+              />
+            </IdCard>
             {data.role === "buyer" && (
-              <div className="mt-4 rounded-lg bg-soft p-4">
+              <Panel title={data.application ? "Your seller application" : "Do you make things too?"}>
                 {data.application ? (
                   <p className="flex flex-wrap items-center justify-between gap-3">
-                    <span>
-                      Seller application: <strong>{data.application.storeName}</strong>
-                    </span>
+                    <strong>{data.application.storeName}</strong>
                     <StatusBadge status={data.application.status} />
                   </p>
                 ) : (
-                  <p>Do you make digital products yourself?</p>
+                  <p>Sell your own digital products here and keep 90% of every sale.</p>
                 )}
-                <Link href="/become-a-seller" className="mt-2 inline-block font-semibold underline underline-offset-4">
-                  {data.application ? "See your application" : "Become a seller"}
-                </Link>
-              </div>
+                <Button asChild variant="outline" className="mt-4">
+                  <Link href="/become-a-seller">{data.application ? "See your application" : "Become a seller"}</Link>
+                </Button>
+              </Panel>
             )}
-          </Panel>
+          </div>
         </div>
       )}
     </Async>

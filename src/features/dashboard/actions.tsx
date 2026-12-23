@@ -58,7 +58,7 @@ export function Ask({ trigger, title, text, confirm, done, danger, reason: reaso
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-extrabold">{title}</DialogTitle>
+          <DialogTitle className="font-groovy text-2xl tracking-normal">{title}</DialogTitle>
           <DialogDescription className="text-base">{text}</DialogDescription>
         </DialogHeader>
         <form
