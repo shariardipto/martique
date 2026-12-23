@@ -16,7 +16,8 @@ import { cn } from "@/lib/utils";
 import { UserMenu } from "./user-menu";
 
 export function Navbar() {
-  const path = usePathname();
+  // Vercel calls the home page "/index" when it refreshes the saved copy.
+  const path = usePathname().replace(/^\/index$/, "/");
   const { user, loading } = useUser();
   const logout = useLogout();
   const { cart, canShop } = useShop();
