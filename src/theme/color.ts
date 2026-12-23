@@ -1,4 +1,4 @@
-/** OKLCH maths for places CSS can't reach: 3D materials, canvas drawings and thumbnails. */
+/** OKLCH maths for places CSS can't reach: canvas drawings and thumbnails. */
 
 type Rgb = [number, number, number];
 
