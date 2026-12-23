@@ -1,3 +1,4 @@
+import { Ticker } from "@/components/brand/doodles";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { SmoothScroll } from "@/components/layout/smooth-scroll";
@@ -10,6 +11,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
         Skip to content
       </a>
       <SmoothScroll />
+      <Ticker />
       <Navbar />
       <main id="content" className="min-h-[70svh]">
         {children}

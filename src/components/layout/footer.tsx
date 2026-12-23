@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Ribbon, Wave } from "@/components/brand/doodles";
 import { Logo } from "@/components/brand/logo";
 import { SocialIcon } from "@/components/brand/social-icons";
 import { container } from "@/components/shared/section";
@@ -38,8 +39,12 @@ const social = [
 
 export function Footer() {
   return (
-    <footer className="bg-stage">
-      <div className={cn(container, "grid gap-12 pt-16 pb-10 md:grid-cols-[1.6fr_repeat(3,1fr)]")}>
+    <footer className="night sky relative overflow-hidden bg-stage">
+      <Wave flip className="-mt-px" />
+      <svg viewBox="0 0 700 420" aria-hidden className="pointer-events-none absolute right-0 -bottom-6 hidden h-80 opacity-95 xl:block">
+        <Ribbon width={16} points={[[760, 40], [640, 120], [600, 230], [500, 330], [380, 460]]} />
+      </svg>
+      <div className={cn(container, "relative grid gap-12 pt-8 pb-10 md:grid-cols-[1.6fr_repeat(3,1fr)]")}>
         <div className="max-w-sm">
           <Logo />
           <p className="mt-4">
@@ -60,7 +65,7 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={`Martique on ${name}`}
-                  className="grid size-10 place-items-center rounded-md border border-ink/25 transition-colors hover:bg-ink hover:text-surface"
+                  className="grid size-10 place-items-center rounded-full border-2 border-ink/60 transition-colors hover:bg-ink hover:text-surface"
                 >
                   <SocialIcon name={name} />
                 </a>
@@ -70,7 +75,7 @@ export function Footer() {
         </div>
         {groups.map(({ title, links }) => (
           <nav key={title} aria-label={title}>
-            <h2 className="text-lg font-extrabold">{title}</h2>
+            <h2 className="text-lg font-bold">{title}</h2>
             <ul className="mt-4 grid gap-2.5">
               {links.map(({ href, label }) => (
                 <li key={href}>
@@ -83,7 +88,7 @@ export function Footer() {
           </nav>
         ))}
       </div>
-      <div className={cn(container, "flex flex-wrap justify-between gap-x-8 gap-y-2 border-t border-ink/15 py-6 text-sm")}>
+      <div className={cn(container, "relative flex flex-wrap justify-between gap-x-8 gap-y-2 border-t border-ink/15 py-6 text-sm")}>
         <p>© {new Date().getFullYear()} Martique. All rights reserved.</p>
         {TEST_MODE && <p>Preview version: payments run in test mode, and some products and reviews are samples.</p>}
       </div>

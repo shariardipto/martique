@@ -41,8 +41,8 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 transition-[background-color,box-shadow] duration-300",
-        scrolled ? "bg-surface/92 shadow-[0_1px_0_var(--line)] backdrop-blur-md" : "bg-stage",
+        "night sticky top-0 z-40 bg-stage transition-shadow duration-300",
+        scrolled && "shadow-[0_3px_0_var(--outline)]",
       )}
     >
       <div className={cn(container, "flex h-18 items-center gap-2 sm:gap-6")}>
@@ -94,7 +94,7 @@ export function Navbar() {
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent className="w-[19rem] bg-stage">
+            <SheetContent className="w-[19rem] night bg-stage">
               <SheetHeader>
                 <SheetTitle className="font-display">Menu</SheetTitle>
               </SheetHeader>
