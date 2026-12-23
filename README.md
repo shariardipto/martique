@@ -13,7 +13,7 @@ This repository is the website: every public page, the checkout, and the dashboa
 ## Key features
 
 **For everyone**
-- A 3D shelf of product types on the home page, and a 3D object for every category
+- A home page drawn as one long story: a rainbow that runs into a machine, products on conveyor belts, a train of product types, and a sea of best sellers
 - The colours of the whole site follow the category or product you're looking at
 - Search, filters, sorting and page numbers that work together and live in the page address
 - Prices in taka for visitors in Bangladesh and in dollars everywhere else, picked automatically from their location
@@ -41,7 +41,7 @@ This repository is the website: every public page, the checkout, and the dashboa
 | --- | --- |
 | Framework | `next` (App Router), `react`, `typescript` |
 | Design | `tailwindcss`, shadcn/ui on `radix-ui`, `lucide-react`, `class-variance-authority`, `cmdk` |
-| Motion and 3D | `motion`, `three`, `@react-three/fiber`, `@react-three/drei`, `gsap`, `lenis` |
+| Motion | `motion`, `lenis`, CSS animations |
 | Login | `better-auth`, `@better-auth/mongo-adapter`, `mongodb` |
 | Data and forms | `@tanstack/react-query`, `react-hook-form`, `@hookform/resolvers`, `zod` |
 | Charts and messages | `recharts`, `sonner` |
@@ -85,7 +85,7 @@ Only names that start with `NEXT_PUBLIC_` reach the browser. Everything else sta
 ```
 src/app         Pages and layouts, one folder per address
 src/features    One folder per part of the shop: products, checkout, dashboard, finder …
-src/components  Shared pieces: layout, forms, 3D objects, buttons
+src/components  Shared pieces: layout, forms, buttons, and every drawing (in `art`)
 src/lib         API calls, login, money and date formats
 src/proxy.ts    Sends signed-out visitors to the login page and remembers their region
 ```
