@@ -53,23 +53,24 @@ export function Navbar() {
         scrolled && "shadow-[0_3px_0_var(--outline)]",
       )}
     >
-      <div className={cn(container, "flex h-18 items-center gap-2 sm:gap-6 lg:grid lg:grid-cols-[1fr_auto_1fr]")}>
-        <Logo className="lg:justify-self-start" />
-        <nav aria-label="Main" className="hidden items-center gap-1 rounded-full border-2 border-ink/15 p-1 lg:flex">
+      <div className={cn(container, "flex h-18 items-center gap-2 sm:gap-6 lg:grid lg:h-22 lg:grid-cols-[1fr_auto_1fr]")}>
+        <nav aria-label="Main" className="hidden items-center gap-1 justify-self-start rounded-full border-2 border-ink/15 p-1 lg:flex">
           {links.filter(({ menuOnly }) => !menuOnly).map(({ href, label }) => (
             <Link
               key={href}
               href={href}
               aria-current={isActive(href) ? "page" : undefined}
-              className="rounded-full px-4 py-1.5 font-medium transition-colors hover:bg-ink/10 aria-[current=page]:bg-ink aria-[current=page]:text-stage"
+              className="rounded-full px-3 py-1.5 font-medium whitespace-nowrap transition-colors xl:px-4 hover:bg-ink/10 aria-[current=page]:bg-ink aria-[current=page]:text-stage"
             >
               {label}
             </Link>
           ))}
         </nav>
 
+        <Logo stacked />
+
         <div className="-mr-2 ml-auto flex items-center sm:mr-0 sm:gap-1.5 lg:justify-self-end">
-          {quickSearch && <SearchForm compact className="mr-1.5 hidden w-50 lg:flex xl:w-60" />}
+          {quickSearch && <SearchForm compact className="mr-1.5 hidden w-40 lg:flex xl:w-56" />}
           {user && canShop && (
             <Button asChild variant="ghost" size="icon" className="relative">
               <Link href="/cart" aria-label={cart.length ? `Cart, ${cart.length} products` : "Cart"}>

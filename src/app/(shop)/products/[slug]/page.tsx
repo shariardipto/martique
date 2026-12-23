@@ -65,7 +65,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           </nav>
           <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.65fr)_minmax(21rem,1fr)]">
             <Gallery product={product} />
-            <div className="day sticker rounded-xl bg-surface p-6 sm:p-8 lg:sticky lg:top-24">
+            <div className="day sticker rounded-xl bg-surface p-6 sm:p-8 lg:sticky lg:top-28">
               <h1 className="text-3xl leading-[1.08] font-extrabold sm:text-4xl">{product.name}</h1>
               <p className="mt-3 text-lg">{product.shortDescription}</p>
               <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">

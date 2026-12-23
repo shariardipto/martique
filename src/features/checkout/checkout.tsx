@@ -104,7 +104,7 @@ export function Checkout({ productId }: { productId?: string }) {
         </section>
       </div>
 
-      <aside className="rounded-xl bg-soft p-6 lg:sticky lg:top-24">
+      <aside className="rounded-xl bg-soft p-6 lg:sticky lg:top-28">
         <h2 className="mb-5 text-2xl font-extrabold">Summary</h2>
         <Totals quote={quote} />
         <form
