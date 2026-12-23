@@ -9,6 +9,8 @@ import { container, Section } from "@/components/shared/section";
 import { Button } from "@/components/ui/button";
 import { BuyButtons } from "@/features/products/buy-buttons";
 import { Gallery } from "@/features/products/gallery";
+import { SAND } from "@/components/art/kit";
+import { Edge, SideStars } from "@/components/art/scenery";
 import { ProductGrid } from "@/features/products/product-card";
 import { ProductReviews } from "@/features/products/reviews";
 import { Viewed } from "@/features/products/viewed";
@@ -52,8 +54,9 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
     <>
       <PageHue hue={product.hue} />
       <Viewed id={product.id} />
-      <section className="night sky bg-stage pt-6 pb-14">
-        <div className={container}>
+      <section className="night relative overflow-x-clip bg-stage pt-6">
+        <SideStars />
+        <div className={cn(container, "relative")}>
           <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap gap-x-2">
             <Link href="/explore" className="underline-offset-4 hover:underline">
               Explore
@@ -89,9 +92,10 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
             </div>
           </div>
         </div>
+        <Edge under={SAND} className="mt-4 -mb-px lg:h-[8vw]" />
       </section>
 
-      <section className={cn(container, "grid gap-12 py-16 lg:grid-cols-[minmax(0,1.65fr)_minmax(21rem,1fr)]")}>
+      <section className={cn(container, "grid gap-12 pt-8 pb-16 lg:grid-cols-[minmax(0,1.65fr)_minmax(21rem,1fr)]")}>
         <div>
           <h2 className="text-3xl leading-[1.1] font-extrabold sm:text-[2.6rem]">About this product</h2>
           <p className="mt-5 max-w-[42rem] text-lg whitespace-pre-line">{product.description}</p>
@@ -134,8 +138,8 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
         <ProductReviews product={product} />
       </section>
       {related.length > 0 && (
-        <Section tinted title={`More ${product.category.name.toLowerCase()}`}>
-          <ProductGrid products={related.slice(0, 3)} />
+        <Section title={`More ${product.category.name.toLowerCase()}`}>
+          <ProductGrid products={related.slice(0, 3)} belts />
         </Section>
       )}
     </>

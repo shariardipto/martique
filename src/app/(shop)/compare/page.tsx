@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Price } from "@/components/shared/price";
 import { Rating } from "@/components/shared/rating";
+import { FoldSearching } from "@/components/art/people";
+import { PageSky } from "@/components/shared/page-sky";
 import { container } from "@/components/shared/section";
 import { Button } from "@/components/ui/button";
 import { CompareButton } from "@/features/products/card-actions";
@@ -44,13 +46,10 @@ export default async function ComparePage({ searchParams }: PageProps<"/compare"
 
   return (
     <>
-      <section className="night sky bg-stage py-10 sm:py-14">
-        <div className={container}>
-          <h1 className="text-4xl leading-[1.05] font-extrabold sm:text-6xl">Side by side</h1>
-          <p className="mt-4 max-w-xl text-lg">Compare up to three products before you decide.</p>
-        </div>
-      </section>
-      <section className={cn(container, "py-12")}>
+      <PageSky title="Side by side" art={<FoldSearching className="w-full" />}>
+        <p className="mt-5 max-w-xl text-lg font-medium">Compare up to three products before you decide.</p>
+      </PageSky>
+      <section className={cn(container, "pt-6 pb-16")}>
         {products.length ? (
           <div className="overflow-x-auto pb-3">
             <table className="w-full min-w-[42rem] table-fixed text-left">

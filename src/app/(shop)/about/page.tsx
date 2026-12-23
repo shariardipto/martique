@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SingleObject } from "@/components/three/single-object";
-import { container, Section } from "@/components/shared/section";
+import { ProductArt } from "@/components/art/objects";
+import { PencilRocket } from "@/components/art/people";
+import { PageSky } from "@/components/shared/page-sky";
+import { Section } from "@/components/shared/section";
 import { Button } from "@/components/ui/button";
 import { huedStyle } from "@/features/products/product-card";
 import { publicList } from "@/lib/api";
 import type { Category } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "About",
@@ -23,23 +24,17 @@ export default async function AboutPage() {
   const categories = await publicList<Category>("/categories");
   return (
     <>
-      <section className="night sky bg-stage">
-        <div className={cn(container, "grid items-center gap-6 py-10 lg:grid-cols-2")}>
-          <div>
-            <h1 className="text-4xl leading-[1.03] font-extrabold sm:text-6xl">Digital work deserves a proper shop window</h1>
-            <p className="mt-5 max-w-xl text-lg">
-              A template or a pattern takes weeks to make, then gets sold as a tiny picture in an endless grid. Martique puts each one on a stage
-              of its own, in its own colour, with the facts next to it.
-            </p>
-          </div>
-          <SingleObject kind="browser" hue={195} className="h-72 w-full sm:h-96" />
-        </div>
-      </section>
+      <PageSky title="Digital work deserves a proper shop window" art={<PencilRocket className="mb-20 w-full motion-safe:animate-[bob_6s_ease-in-out_infinite]" />}>
+        <p className="mt-5 max-w-xl text-lg font-medium">
+          A template or a pattern takes weeks to make, then gets sold as a tiny picture in an endless grid. Martique gives each one its own box, in
+          its own colour, with the facts on the label.
+        </p>
+      </PageSky>
       <Section title="What we believe">
         <ul className="grid gap-8 md:grid-cols-3">
           {beliefs.map(({ title, text }) => (
-            <li key={title} className="border-t-4 border-ink pt-5">
-              <h3 className="text-2xl font-extrabold">{title}</h3>
+            <li key={title} className="sticker rounded-2xl bg-surface p-7">
+              <h3 className="text-2xl font-bold">{title}</h3>
               <p className="mt-2 text-dim">{text}</p>
             </li>
           ))}
@@ -47,10 +42,11 @@ export default async function AboutPage() {
       </Section>
       {categories.length > 0 && (
         <Section tinted title="What's on the shelves" text="Every shelf has its own colour. You'll see the whole site change when you open one.">
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="flex flex-wrap justify-center gap-5 *:w-full sm:*:w-[calc(50%-0.7rem)] lg:*:w-[calc(25%-1rem)]">
             {categories.map((category) => (
-              <li key={category.slug} style={huedStyle(category.hue)} className="hued relative flex min-h-40 flex-col rounded-xl border-2 border-outline bg-stage p-5 transition-transform hover:-translate-y-1">
-                <h3 className="text-xl font-extrabold">
+              <li key={category.slug} style={huedStyle(category.hue)} className="hued sticker group relative flex min-h-40 flex-col rounded-2xl bg-linear-to-br from-[oklch(0.9_0.085_var(--h))] to-[oklch(0.8_0.14_var(--h))] p-5 transition-transform hover:-translate-y-1">
+                <ProductArt kind={category.object} className="mx-auto mb-4 w-32 transition-transform group-hover:-rotate-3" />
+                <h3 className="text-xl font-bold">
                   <Link href={`/explore?category=${category.slug}`} className="after:absolute after:inset-0">
                     {category.name}
                   </Link>
@@ -62,7 +58,7 @@ export default async function AboutPage() {
         </Section>
       )}
       <Section title="Built in Dhaka, open to everyone" text="Buyers in Bangladesh pay in taka with the methods they already use. Everyone else pays in dollars. The shelves are the same.">
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap justify-center gap-4">
           <Button asChild size="lg">
             <Link href="/explore">Explore products</Link>
           </Button>

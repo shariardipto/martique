@@ -48,7 +48,7 @@ export function SearchBar({ filters }: { filters: Filters }) {
 }
 
 export function CategoryTabs({ filters, categories }: { filters: Filters; categories: Category[] }) {
-  const tab = "rounded-md px-3.5 py-2 font-medium whitespace-nowrap transition-colors";
+  const tab = "rounded-full border-2 border-outline px-3.5 py-1.5 font-semibold whitespace-nowrap transition-colors xl:px-3 xl:text-[0.95rem]";
   return (
     <nav aria-label="Categories" className="-mx-5 flex gap-1.5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
       <Link href={exploreHref(filters, { category: undefined })} aria-current={!filters.category ? "page" : undefined} className={cn(tab, "hover:bg-ink/8 aria-[current=page]:bg-ink aria-[current=page]:text-surface")}>
@@ -60,9 +60,8 @@ export function CategoryTabs({ filters, categories }: { filters: Filters; catego
           href={exploreHref(filters, { category: category.slug })}
           aria-current={filters.category === category.slug ? "page" : undefined}
           style={huedStyle(category.hue)}
-          className={cn(tab, "hued flex items-center gap-2 rounded-full border-2 border-outline bg-pop text-char hover:bg-cream aria-[current=page]:bg-cream aria-[current=page]:text-char")}
+          className={cn(tab, "hued flex items-center gap-1.5 bg-pop text-char hover:bg-cream aria-[current=page]:bg-cream aria-[current=page]:text-char")}
         >
-          <span className="size-3 rounded-[3px] bg-brand ring-1 ring-surface/50" aria-hidden />
           {category.name}
           <span className="text-sm opacity-70">{category.productCount}</span>
         </Link>

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Bit } from "@/components/art/people";
+import { PageSky } from "@/components/shared/page-sky";
 import { container } from "@/components/shared/section";
 import { ContactForm } from "@/features/contact-form";
 import { CONTACT_EMAIL } from "@/lib/site";
@@ -16,19 +18,16 @@ const answers = [
 export default function ContactPage() {
   return (
     <>
-      <section className="night sky bg-stage py-12 sm:py-16">
-        <div className={container}>
-          <h1 className="text-4xl leading-[1.05] font-extrabold sm:text-6xl">Talk to a person</h1>
-          <p className="mt-4 max-w-xl text-lg">
-            Write to{" "}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold underline underline-offset-4">
-              {CONTACT_EMAIL}
-            </a>{" "}
-            or use the form. We answer within one working day.
-          </p>
-        </div>
-      </section>
-      <section className={cn(container, "grid gap-14 py-14 lg:grid-cols-[1.2fr_1fr]")}>
+      <PageSky title="Talk to a person" art={<Bit className="mx-auto w-64" />}>
+        <p className="mt-5 max-w-xl text-lg font-medium">
+          Write to{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold underline underline-offset-4">
+            {CONTACT_EMAIL}
+          </a>{" "}
+          or use the form. We answer within one working day.
+        </p>
+      </PageSky>
+      <section className={cn(container, "grid gap-14 pt-8 pb-16 lg:grid-cols-[1.2fr_1fr]")}>
         <ContactForm />
         <div>
           <h2 className="text-2xl font-extrabold">Quick answers</h2>

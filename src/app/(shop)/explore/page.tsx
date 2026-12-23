@@ -7,6 +7,9 @@ import { container } from "@/components/shared/section";
 import { Button } from "@/components/ui/button";
 import { exploreHref, readFilters, toQuery } from "@/features/explore/explore-url";
 import { CategoryTabs, FilterBar, SearchBar } from "@/features/explore/filter-bar";
+import { FoldSearching } from "@/components/art/people";
+import { ProductArt } from "@/components/art/objects";
+import { PageSky } from "@/components/shared/page-sky";
 import { ProductGrid } from "@/features/products/product-card";
 import { publicApi, publicList } from "@/lib/api";
 import { plural } from "@/lib/format";
@@ -31,25 +34,22 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
   return (
     <>
       <PageHue hue={category?.hue ?? BRAND_HUE} />
-      <section className="night sky bg-stage pt-10 pb-6 sm:pt-14">
-        <div className={container}>
-          <h1 className="text-4xl leading-[1.05] font-extrabold sm:text-6xl">{category?.name ?? "Explore products"}</h1>
-          <p className="mt-4 mb-8 max-w-xl text-lg">
-            {category?.description ?? "Everything on the shelves, from creators we've checked by hand."}
-          </p>
-          <SearchBar filters={filters} />
-          <p className="mt-4">
-            Can&apos;t find the right word?{" "}
-            <Link href="/finder" className="font-semibold underline underline-offset-4">
-              Describe it to the assistant
-            </Link>
-          </p>
-          <div className="mt-8">
-            <CategoryTabs filters={filters} categories={categories} />
-          </div>
+      <PageSky title={category?.name ?? "Explore products"} art={category ? <ProductArt kind={category.object} className="mb-6 w-full" /> : <FoldSearching className="w-full" />}>
+        <p className="mt-5 mb-8 max-w-xl text-lg font-medium">
+          {category?.description ?? "Everything on the shelves, from creators we've checked by hand."}
+        </p>
+        <SearchBar filters={filters} />
+        <p className="mt-5">
+          Can&apos;t find the right word?{" "}
+          <Link href="/finder" className="font-semibold underline underline-offset-4">
+            Describe it to the assistant
+          </Link>
+        </p>
+      </PageSky>
+      <section className={cn(container, "pt-6 pb-16")}>
+        <div className="mb-8">
+          <CategoryTabs filters={filters} categories={categories} />
         </div>
-      </section>
-      <section className={cn(container, "py-10")}>
         <FilterBar filters={filters} />
         <h2 className="font-sans tracking-normal mt-8 mb-5 text-dim" aria-live="polite">
           {plural(meta.total, "product")}
@@ -62,7 +62,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
         </h2>
         {products.length ? (
           <>
-            <ProductGrid products={products} />
+            <ProductGrid products={products} belts />
             <div className="mt-14">
               <Pagination page={meta.page} totalPages={meta.totalPages} href={(page) => exploreHref(filters, { page: page > 1 ? String(page) : undefined })} />
             </div>
