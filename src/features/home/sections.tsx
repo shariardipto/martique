@@ -23,6 +23,7 @@ export function Featured({ products }: { products: Product[] }) {
   if (!products.length) return null;
   return (
     <Section
+      className="pt-0 sm:pt-0"
       title="Featured products"
       text="The highest rated work on Martique right now."
       action={<MoreLink href="/explore">See all products</MoreLink>}
@@ -82,9 +83,9 @@ export function Trending({ products }: { products: Product[] }) {
 
 export function AskMartique() {
   return (
-    <section className="bg-stage py-16 sm:py-24">
+    <section className="night sky bg-stage py-16 sm:py-24">
       <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
-        <h2 className="max-w-2xl text-3xl leading-[1.1] font-extrabold sm:text-[2.6rem]">Not sure what it&apos;s called? Describe it.</h2>
+        <h2 className="max-w-2xl text-3xl leading-[1.1] font-bold sm:text-[2.9rem]">Not sure what it&apos;s called? Describe it.</h2>
         <p className="mt-3 mb-8 max-w-xl text-lg">
           Our AI assistant reads your request and picks from products that are really in the shop, with a reason for each one.
         </p>
@@ -101,7 +102,7 @@ export function Recent({ products }: { products: Product[] }) {
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {products.map((product) => (
           <li key={product.id} style={huedStyle(product.hue)} className="hued group relative">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-stage">
+            <div className="sticker relative aspect-[4/3] overflow-hidden rounded-lg bg-stage">
               <Image src={product.thumbnail} alt="" fill sizes="(min-width: 1024px) 300px, (min-width: 640px) 46vw, 92vw" className="object-cover transition-transform duration-300 group-hover:scale-105" />
             </div>
             <p className="mt-3 text-sm text-dim">{product.category.name}</p>
@@ -133,7 +134,7 @@ export function Creators({ stores }: { stores: Store[] }) {
   );
 }
 
-const panel = "flex h-full flex-col rounded-xl bg-surface p-6 shadow-[0_0_0_1px_var(--line)]";
+const panel = "flex h-full flex-col rounded-xl bg-surface p-6 sticker";
 
 /** Each promise is shown with a small piece of the real thing instead of an icon. */
 export function WhyMartique({ sample }: { sample?: Product }) {
@@ -269,15 +270,15 @@ export function CustomerReviews({ reviews }: { reviews: Review[] }) {
 export function SellBand({ stores }: { stores: Store[] }) {
   const products = stores.reduce((sum, store) => sum + store.productCount, 0);
   return (
-    <section className="bg-ink py-16 text-surface sm:py-24">
+    <section className="ends-bright border-t-2 border-ink bg-pop py-16 text-char sm:py-24">
       <div className="mx-auto grid w-full max-w-[84rem] items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1.2fr_1fr]">
         <div>
-          <h2 className="text-3xl leading-[1.1] font-extrabold sm:text-[2.6rem]">Sell what you&apos;ve already made</h2>
+          <h2 className="text-3xl leading-[1.1] font-bold sm:text-[2.9rem]">Sell what you&apos;ve already made</h2>
           <p className="mt-4 max-w-xl text-lg opacity-85">
             That template you reuse, the patterns in your drafts, the script everybody asks for. Set a price, and keep 90% of every sale.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-5">
-            <Button asChild size="lg">
+            <Button asChild size="lg" variant="outline">
               <Link href="/become-a-seller">Become a seller</Link>
             </Button>
             {products > 0 && (
@@ -287,8 +288,8 @@ export function SellBand({ stores }: { stores: Store[] }) {
             )}
           </div>
         </div>
-        <div aria-hidden className="flex h-28 overflow-hidden rounded-xl font-display text-4xl font-extrabold sm:h-40 sm:text-6xl">
-          <span className="flex flex-[9] items-end bg-stage p-4 text-ink sm:p-6">90%</span>
+        <div aria-hidden className="sticker flex h-28 overflow-hidden rounded-xl font-groovy text-4xl sm:h-40 sm:text-6xl">
+          <span className="flex flex-[9] items-end bg-cream p-4 text-char sm:p-6">90%</span>
           <span className="flex flex-1 items-end bg-brand p-2 text-base text-white sm:text-xl">10%</span>
         </div>
       </div>

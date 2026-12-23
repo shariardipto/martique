@@ -1,3 +1,4 @@
+import { Machine } from "@/components/brand/doodles";
 import { Hero } from "@/features/home/hero";
 import {
   AskMartique,
@@ -26,6 +27,7 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
+      <Machine className="mb-4 hidden w-full md:block" />
       <Featured products={featured} />
       <Trending products={trending} />
       <Recent products={recent} />

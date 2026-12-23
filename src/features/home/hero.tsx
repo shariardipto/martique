@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { LogoMark } from "@/components/brand/logo";
+import { Bag, Cloud, Cursor, Fold, Pencil, Ribbon, Wave } from "@/components/brand/doodles";
 import { SearchForm } from "@/components/shared/search-form";
 import { container } from "@/components/shared/section";
 import { Button } from "@/components/ui/button";
@@ -16,10 +16,13 @@ import { BRAND_HUE, setHue } from "@/theme/hue";
 
 const Turntable = dynamic(() => import("@/components/three/turntable"), { ssr: false });
 
+/** Starts with a warm colour, the shop's own. */
+const FIRST = Math.max(0, assetTypes.findIndex(({ hue }) => Math.abs(hue - BRAND_HUE) < 30));
+
 export function Hero() {
   const router = useRouter();
   const still = useReducedMotion() ?? false;
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(FIRST);
   const [touched, setTouched] = useState(false);
   const root = useRef<HTMLElement>(null);
   const current = assetTypes[index]!;
@@ -65,31 +68,34 @@ export function Hero() {
   };
 
   return (
-    <section ref={root} className="relative flex flex-col overflow-hidden bg-stage lg:min-h-[calc(100svh-4.5rem)]">
-      <div className={cn(container, "pointer-events-none relative z-10 flex flex-1 flex-col justify-center pt-10 lg:py-12")}>
-        <div className="pointer-events-auto max-w-[43rem] lg:w-1/2">
-          <h1 className="text-[clamp(2.6rem,5.3vw,5.2rem)] leading-[0.98] font-extrabold tracking-[-0.02em]">
-            Digital goods you can almost pick up
-          </h1>
-          <p className="mt-6 max-w-[23rem] text-lg">
-            Templates, UI kits, code, art and books by independent creators. Pay once and download straight away.
-          </p>
-          <SearchForm className="mt-8 max-w-xl lg:max-w-[29rem]" />
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Button asChild size="lg">
+    <section ref={root} className="night sky-big relative flex flex-col overflow-hidden bg-stage">
+      <svg viewBox="0 0 1440 1040" preserveAspectRatio="xMidYMin slice" aria-hidden className="pointer-events-none absolute inset-0 size-full">
+        <Ribbon points={[[-140, 150], [40, 335], [300, 480], [620, 505], [930, 452], [1170, 458], [1325, 585], [1320, 750], [1230, 880], [1290, 1010], [1560, 1070]]} />
+        <Ribbon width={17} points={[[1010, -90], [1080, 60], [1180, 190], [1290, 170], [1330, 40], [1400, -90]]} />
+      </svg>
+      <Cloud className="absolute top-14 -left-16 hidden w-60 lg:block" />
+      <Cloud hue={45} className="absolute top-[21rem] -right-14 hidden w-56 lg:block" />
+      <Bag className="absolute top-16 left-[15%] hidden w-24 motion-safe:animate-[bob_6s_ease-in-out_infinite] xl:block" />
+      <Pencil className="absolute top-[23rem] left-[11%] hidden w-24 motion-safe:animate-[bob_5s_.8s_ease-in-out_infinite] lg:block" />
+      <Cursor className="absolute top-32 right-[21%] hidden w-16 motion-safe:animate-[bob_7s_.4s_ease-in-out_infinite] xl:block" />
+
+      <div className={cn(container, "pointer-events-none relative z-10 flex flex-col items-center pt-10 text-center sm:pt-14")}>
+        <p className="font-semibold sm:text-lg">Made by independent creators</p>
+        <h1 className="mt-3 max-w-[15ch] text-[clamp(3.1rem,7.4vw,6.7rem)] leading-[0.94]">Digital goods you can almost pick up</h1>
+        <div className="pointer-events-auto mt-8 flex w-full flex-col items-center gap-6">
+          <SearchForm className="w-full max-w-xl" />
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Button asChild size="lg" variant="outline">
               <Link href="/explore">Explore products</Link>
             </Button>
-            <Link href="/become-a-seller" className="font-semibold underline underline-offset-4">
-              Sell your own work
-            </Link>
+            <Button asChild size="lg">
+              <Link href="/become-a-seller">Sell your own work</Link>
+            </Button>
           </div>
         </div>
       </div>
 
-      <div className="relative h-[21rem] sm:h-[28rem] lg:absolute lg:inset-0 lg:h-auto">
-        <div className="absolute inset-0 grid place-items-center opacity-20 lg:left-1/2" aria-hidden>
-          <LogoMark className="h-32" />
-        </div>
+      <div className="relative z-[1] -mt-2 h-[20rem] sm:h-[25rem] lg:-mt-6 lg:h-[29rem]">
         {wanted && (
           <Turntable
             items={assetTypes}
@@ -98,7 +104,7 @@ export function Hero() {
             onOpen={({ slug }) => router.push(`/explore?category=${slug}`)}
             still={still}
             onReady={() => setDrawn(true)}
-            className="absolute inset-0 bg-stage"
+            className="absolute inset-0"
           />
         )}
         <picture className={cn("pointer-events-none absolute inset-0 transition-opacity duration-300 lg:hidden", drawn && "opacity-0")}>
@@ -108,15 +114,17 @@ export function Hero() {
         </picture>
       </div>
 
-      <div className={cn(container, "relative z-10 pb-8")}>
-        <div className="flex items-center gap-3 border-t-2 border-ink pt-4">
+      <Wave className="relative z-[2] -mt-14 -mb-px sm:-mt-24" />
+      <div className="day relative z-10 bg-paper pt-2 pb-4">
+        <Fold className="absolute bottom-full left-[6%] z-10 -mb-8 hidden w-32 motion-safe:animate-[bob_5s_ease-in-out_infinite] lg:block" />
+        <div className={cn(container, "flex items-center gap-3")}>
           <Button variant="ghost" size="icon-sm" aria-label="Previous type" onClick={() => show(index - 1)}>
             <ArrowLeft />
           </Button>
           <div
             role="tablist"
             aria-label="Product types"
-            className="flex flex-1 gap-1 overflow-x-auto [scrollbar-width:none]"
+            className="flex flex-1 gap-1 overflow-x-auto [scrollbar-width:none] lg:justify-center"
             onKeyDown={(event) => {
               const move = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
               if (!move) return;
@@ -134,7 +142,7 @@ export function Hero() {
                 aria-selected={i === index}
                 tabIndex={i === index ? 0 : -1}
                 onClick={() => show(i)}
-                className="rounded-md px-3.5 py-2 font-medium whitespace-nowrap transition-colors hover:bg-ink/8 aria-selected:bg-ink aria-selected:text-surface"
+                className="rounded-full border-2 border-transparent px-4 py-2 font-medium whitespace-nowrap transition-colors hover:bg-ink/8 aria-selected:border-ink aria-selected:bg-pop"
               >
                 {name}
               </button>

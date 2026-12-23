@@ -38,7 +38,7 @@ export function Story({ steps }: { steps: { title: string; text: string }[] }) {
   }, []);
 
   return (
-    <section ref={section} style={huedStyle(hues[active]!)} className="hued relative hidden h-[380vh] bg-stage lg:block motion-reduce:lg:hidden">
+    <section ref={section} style={huedStyle(hues[active]!)} className="hued relative hidden h-[380vh] night sky bg-stage lg:block motion-reduce:lg:hidden">
       <div className="sticky top-0 h-dvh overflow-hidden">
         {near && <StoryScene progress={progress} className="absolute inset-y-0 right-0 w-[68%]" />}
         <div className={cn(container, "relative flex h-full flex-col justify-center")}>
