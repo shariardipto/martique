@@ -29,6 +29,8 @@ function createClient() {
   const client = new MongoClient(required("MONGODB_URI"), {
     appName: "martique-web",
     maxPoolSize: 5,
+    // Without this, a connection nobody uses stays open for good, and the free cluster has room for 500.
+    maxIdleTimeMS: process.env.VERCEL ? 5_000 : 60_000,
     serverSelectionTimeoutMS: 8_000,
   });
   if (process.env.VERCEL) attachDatabasePool(client);
@@ -139,7 +141,8 @@ function createAuth(client: MongoClient) {
   });
 }
 
-let client: MongoClient | undefined;
+/** Kept outside the module: in development every change loads the module again, and each load would open new connections. */
+const shared = globalThis as { martiqueClient?: MongoClient };
 let auth: ReturnType<typeof createAuth> | undefined;
 
 /**
@@ -148,7 +151,7 @@ let auth: ReturnType<typeof createAuth> | undefined;
  * Once connected it returns straight away.
  */
 export async function getAuth() {
-  const database = (client ??= createClient());
+  const database = (shared.martiqueClient ??= createClient());
   await database.connect().catch(() => database.connect());
   return (auth ??= createAuth(database));
 }
