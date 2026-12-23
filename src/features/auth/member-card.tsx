@@ -1,4 +1,3 @@
-import { Camera } from "lucide-react";
 import { GlowBehind, GlowLegs, Holding } from "@/components/art/door";
 import { Art, Face } from "@/components/art/kit";
 import { LogoMark } from "@/components/brand/logo";
@@ -10,14 +9,11 @@ const words = ["Password", "A good start", "Almost there", "Strong password"];
 interface MemberCardProps {
   name: string;
   email: string;
-  image: string | null;
   password: string;
-  /** The id of the file input, so a tap on the picture opens it. */
-  picker: string;
 }
 
 /** Glow holds the card of the new member. It fills itself in while you type. Only for the eyes: the form says the same. */
-export function MemberCard({ name, email, image, password, picker }: MemberCardProps) {
+export function MemberCard({ name, email, password }: MemberCardProps) {
   const stars = passwordRules.filter(({ test }) => test(password)).length;
   return (
     <div aria-hidden className="relative -mb-9 px-3 lg:absolute lg:right-full lg:bottom-0 lg:mr-11 lg:mb-0 lg:w-[23.5rem] xl:mr-20 xl:w-[27rem] lg:px-0 lg:pb-[4.6rem]">
@@ -29,19 +25,9 @@ export function MemberCard({ name, email, image, password, picker }: MemberCardP
           <span className="font-groovy text-lg lg:text-2xl">Member card</span>
         </div>
         <div className="flex items-center gap-4 px-4 pt-3 pb-12 lg:gap-5 lg:p-5">
-          <label htmlFor={picker} className="group relative block size-16 shrink-0 cursor-pointer overflow-hidden rounded-2xl border-[3px] border-outline bg-[linear-gradient(160deg,#aaa6d6,#7a76bd)] lg:size-28">
-            {image ? (
-              // eslint-disable-next-line @next/next/no-img-element -- any address on the web, only to look at
-              <img key={image} src={image} alt="" className="size-full object-cover" onError={(event) => (event.currentTarget.style.visibility = "hidden")} />
-            ) : (
-              <Art box="-46 -38 92 84" className="size-full">
-                <Face x={0} y={0} size={1.1} />
-              </Art>
-            )}
-            <span className="absolute inset-0 grid place-items-center bg-char/55 text-cream opacity-0 transition-opacity group-hover:opacity-100">
-              <Camera className="size-6 lg:size-8" />
-            </span>
-          </label>
+          <Art box="-46 -38 92 84" className="size-16 shrink-0 rounded-2xl border-[3px] border-outline bg-[linear-gradient(160deg,#aaa6d6,#7a76bd)] lg:size-28">
+            <Face x={0} y={0} size={1.1} />
+          </Art>
           <div className="min-w-0 flex-1">
             <p className={cn("line-clamp-2 font-groovy leading-tight break-words", name.length > 18 ? "text-xl lg:text-2xl" : "text-2xl lg:text-3xl", !name.trim() && "text-ink/35")}>{name.trim() || "Your name"}</p>
             <p className={cn("mt-1 truncate text-sm font-medium lg:text-base", !email && "text-ink/45")}>{email || "you@example.com"}</p>
