@@ -1,8 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
+import { CalendarDays, Package, Receipt, Wallet } from "lucide-react";
 import Link from "next/link";
+import { Crowd } from "@/components/art/office";
 import { UserAvatar } from "@/components/layout/user-menu";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,8 @@ import { formatDate } from "@/lib/format";
 import type { Amount, Profile } from "@/lib/types";
 import { Ask, useAction } from "../actions";
 import { DataTable } from "../data-table";
-import { Async, Money, PageHeader, Panel, StatStrip } from "../parts";
+import { IdCard } from "../id-card";
+import { Async, Facts, Money, PageHeader, Panel, Tags } from "../parts";
 
 type Person = Pick<Profile, "id" | "name" | "email" | "image" | "role" | "status" | "createdAt">;
 
@@ -50,14 +52,15 @@ function RoleSelect({ person }: { person: Person }) {
   );
 }
 
-function BlockButton({ person }: { person: Person }) {
+/** `solid`: for a dark place, where a red word alone can't be read. */
+function BlockButton({ person, solid }: { person: Person; solid?: boolean }) {
   const { user } = useUser();
   if (user?.id === person.id) return null;
   const blocked = person.status === "blocked";
   return (
     <Ask
       trigger={
-        <Button size="sm" variant="ghost" className={blocked ? "text-success" : "text-danger"}>
+        <Button size={solid ? "default" : "sm"} variant={solid ? (blocked ? "default" : "destructive") : "ghost"} className={solid ? undefined : blocked ? "text-success" : "text-danger"}>
           {blocked ? "Unblock" : "Block"}
         </Button>
       }
@@ -78,25 +81,26 @@ function BlockButton({ person }: { person: Person }) {
 export function Users() {
   return (
     <>
-      <PageHeader title="Users" text="A blocked user loses access straight away, on every device." />
+      <PageHeader art={<Crowd />} title="Users" text="A blocked user loses access straight away, on every device." />
       <DataTable<Person>
         path="/admin/users"
         rowKey={(person) => person.id}
-        search="Search by name or email"
+        rowHref={(person) => `/dashboard/admin/users/${person.id}`}
+        search="Name or email"
         filters={[
           { name: "role", label: "Role", all: "All roles", options: [{ value: "buyer", label: "Buyers" }, { value: "seller", label: "Sellers" }, { value: "admin", label: "Admins" }] },
-          { name: "status", label: "Account status", all: "Any status", options: [{ value: "active", label: "Active" }, { value: "blocked", label: "Blocked" }] },
+          { name: "status", label: "Account status", all: "All", options: [{ value: "active", label: "Active" }, { value: "blocked", label: "Blocked" }] },
         ]}
         empty={{ title: "No users yet", text: "People who register will be listed here." }}
         columns={[
-          { head: "Name", cell: (person) => <span className="font-semibold">{person.name}</span> },
-          { head: "Email", cell: (person) => <span className="break-all">{person.email}</span> },
+          { head: "Name", wide: true, cell: (person) => <span className="flex items-center gap-3 font-semibold"><UserAvatar name={person.name} image={person.image} className="size-9 border-2 border-outline" /> {person.name}</span> },
+          { head: "Email", wide: true, cell: (person) => <span className="break-all">{person.email}</span> },
           { head: "Role", cell: (person) => <RoleSelect person={person} /> },
           { head: "Status", cell: (person) => <StatusBadge status={person.status} /> },
           { head: "Registered", cell: (person) => <span className="whitespace-nowrap">{formatDate(person.createdAt)}</span> },
           {
             head: "Actions",
-            wide: true,
+            wide: "plain",
             cell: (person) => (
               <span className="flex gap-2">
                 <Button asChild size="sm" variant="outline">
@@ -124,59 +128,56 @@ export function UserPage({ id }: { id: string }) {
     queryFn: ({ signal }) => api<{ data: UserDetails }>(`/admin/users/${id}`, { signal }).then(({ data }) => data),
   });
   return (
-    <>
-      <Link href="/dashboard/admin/users" className="mb-5 inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline">
-        <ArrowLeft className="size-4" aria-hidden /> Users
-      </Link>
-      <Async query={query}>
-        {(person) => (
-          <div className="grid gap-6">
-            <Panel>
-              <div className="flex flex-wrap items-center gap-5">
-                <UserAvatar name={person.name} image={person.image} className="size-20 text-2xl" />
-                <div className="min-w-0 flex-1">
-                  <h1 className="text-3xl font-extrabold">{person.name}</h1>
-                  <p className="break-all text-dim">{person.email}</p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <StatusBadge status={person.status} />
-                  <RoleSelect person={person} />
-                  <BlockButton person={person} />
-                </div>
-              </div>
-              {(person.bio || person.phone) && (
-                <p className="mt-5 border-t border-line pt-4">
-                  {person.bio} {person.phone && <span className="block text-dim">Phone: {person.phone}</span>}
-                </p>
-              )}
-            </Panel>
-            <StatStrip
-              stats={[
-                { label: "Paid orders", value: person.orders },
-                { label: "Total spent", value: <Money amount={person.spent} /> },
-                { label: "Products", value: person.products },
-                { label: "Registered", value: formatDate(person.createdAt) },
-              ]}
-            />
+    <Async whole query={query}>
+      {(person) => (
+        <>
+          <PageHeader
+            back={{ href: "/dashboard/admin/users", label: "Users" }}
+            title={person.name}
+            action={
+              <>
+                <RoleSelect person={person} />
+                <BlockButton person={person} solid />
+              </>
+            }
+          />
+          <Tags
+            className="mb-8"
+            tags={[
+              { label: "Paid orders", value: person.orders, icon: Receipt, tone: "orange" },
+              { label: "Total spent", value: <Money amount={person.spent} />, icon: Wallet, tone: "green" },
+              { label: "Products", value: person.products, icon: Package, tone: "violet" },
+              { label: "Registered", value: formatDate(person.createdAt), icon: CalendarDays, tone: "blue" },
+            ]}
+          />
+          <div className="grid items-start gap-6 xl:grid-cols-2">
+            <IdCard name={person.name} image={person.image} email={person.email} role={person.role}>
+              <Facts
+                list={[
+                  ["Status", <StatusBadge key="status" status={person.status} />],
+                  ["Phone", person.phone || "Not given"],
+                  ["Bio", person.bio || "Not given"],
+                ]}
+              />
+            </IdCard>
             {(person.store || person.application) && (
-              <Panel title="Store">
-                <p className="font-semibold">{person.store?.name ?? person.application?.storeName}</p>
-                <p className="mt-1 max-w-2xl text-dim">{person.store?.description ?? person.application?.storeDescription}</p>
+              <Panel title={person.store?.name ?? person.application!.storeName}>
+                <p>{person.store?.description ?? person.application?.storeDescription}</p>
                 {person.application && (
-                  <p className="mt-4 flex items-center gap-3">
-                    Application <StatusBadge status={person.application.status} />
+                  <p className="mt-4 flex items-center gap-3 font-medium">
+                    Seller application <StatusBadge status={person.application.status} />
                   </p>
                 )}
                 {person.store && person.role === "seller" && person.status === "active" && (
-                  <Button asChild variant="outline" size="sm" className="mt-4">
+                  <Button asChild variant="outline" className="mt-5">
                     <Link href={`/sellers/${person.store.slug}`}>See the store</Link>
                   </Button>
                 )}
               </Panel>
             )}
           </div>
-        )}
-      </Async>
-    </>
+        </>
+      )}
+    </Async>
   );
 }

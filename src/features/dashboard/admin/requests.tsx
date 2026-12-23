@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Postbox, Rosette } from "@/components/art/office";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
@@ -13,7 +14,7 @@ import { PersonCell } from "./users";
 const statuses = {
   name: "status",
   label: "Status",
-  all: "Any status",
+  all: "All",
   options: [
     { value: "pending", label: "Pending" },
     { value: "approved", label: "Approved" },
@@ -75,15 +76,15 @@ interface Request {
 export function Applications() {
   return (
     <>
-      <PageHeader title="Seller applications" text="Approving one opens the store and changes the role from buyer to seller." />
+      <PageHeader art={<Postbox />} title="Seller applications" text="Approving one opens the store and changes the role from buyer to seller." />
       <DataTable<Request & { storeDescription: string; portfolioUrl?: string; focus?: string }>
         path="/admin/applications"
         rowKey={(row) => row.id}
-        search="Search by name, email or store"
+        search="Name, email or store"
         filters={[statuses]}
         empty={{ title: "No applications", text: "When someone applies to sell, you'll decide here." }}
         columns={[
-          { head: "Applicant", wide: true, cell: (row) => <PersonCell person={row} /> },
+          { head: "Applicant", wide: "plain", cell: (row) => <PersonCell person={row} /> },
           {
             head: "Store",
             wide: true,
@@ -110,7 +111,7 @@ export function Applications() {
           },
           {
             head: "Actions",
-            wide: true,
+            wide: "plain",
             cell: (row) =>
               row.status === "pending" && (
                 <Decide path={`/admin/applications/${row.id}`} name={row.storeName} approved="Seller approved" rejected="Application rejected" effect="They can read your reason and apply again." />
@@ -125,15 +126,15 @@ export function Applications() {
 export function Verifications() {
   return (
     <>
-      <PageHeader title="Verification" text="Approved sellers get a verified badge on their public page." />
+      <PageHeader art={<Rosette />} title="Verification" text="Approved sellers get a verified badge on their public page." />
       <DataTable<Request & { legalName: string; country: string; proofUrl: string; note?: string }>
         path="/admin/verifications"
         rowKey={(row) => row.id}
-        search="Search by store or email"
+        search="Store or email"
         filters={[statuses]}
         empty={{ title: "No requests", text: "Sellers can ask for the badge from their profile." }}
         columns={[
-          { head: "Seller", wide: true, cell: (row) => <PersonCell person={{ ...row, name: row.storeName }} /> },
+          { head: "Seller", wide: "plain", cell: (row) => <PersonCell person={{ ...row, name: row.storeName }} /> },
           {
             head: "Information",
             wide: true,
@@ -151,7 +152,7 @@ export function Verifications() {
           { head: "Status", cell: (row) => <StatusBadge status={row.status} /> },
           {
             head: "Actions",
-            wide: true,
+            wide: "plain",
             cell: (row) =>
               row.status === "pending" && (
                 <Decide path={`/admin/verifications/${row.id}`} name={row.storeName} approved="Badge given" rejected="Request rejected" effect="They can read your reason and ask again." />

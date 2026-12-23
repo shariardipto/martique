@@ -2,23 +2,27 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { Copy, Loader2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
+import { ProductArt } from "@/components/art/objects";
+import { FullShelf, TicketWaves } from "@/components/art/office";
 import { SelectField, TextField } from "@/components/form/fields";
 import { EmptyState } from "@/components/shared/empty-state";
-import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { huedStyle } from "@/features/products/product-card";
 import { api } from "@/lib/api";
 import { formatDate, plural } from "@/lib/format";
 import { showErrors } from "@/lib/forms";
 import type { Category } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import { useAction } from "../actions";
-import { Async, PageHeader, Panel } from "../parts";
+import { Async, PageHeader } from "../parts";
 
 const objects = [
   { value: "browser", label: "Browser window" },
@@ -56,7 +60,7 @@ function CategoryDialog({ category, children }: { category?: Category; children:
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-extrabold">{category ? "Edit category" : "Add category"}</DialogTitle>
+          <DialogTitle className="font-groovy text-2xl tracking-normal">{category ? "Edit category" : "Add category"}</DialogTitle>
           <DialogDescription>The colour is used across the whole site when someone opens this category.</DialogDescription>
         </DialogHeader>
         <form
@@ -98,12 +102,14 @@ function CategoryDialog({ category, children }: { category?: Category; children:
   );
 }
 
-function ActiveButton({ path, active, name }: { path: string; active: boolean; name: string }) {
+/** Turns a category or a coupon on and off. */
+function ActiveSwitch({ path, active, name }: { path: string; active: boolean; name: string }) {
   const change = useAction(active ? `${name} is off` : `${name} is on`);
   return (
-    <Button size="sm" variant="ghost" disabled={change.isPending} onClick={() => change.mutate({ path, body: { active: !active } })}>
-      {active ? "Turn off" : "Turn on"}
-    </Button>
+    <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold">
+      <Switch checked={change.isPending ? !active : active} disabled={change.isPending} aria-label={name} onCheckedChange={() => change.mutate({ path, body: { active: !active } })} />
+      <span aria-hidden>{active ? "On" : "Off"}</span>
+    </label>
   );
 }
 
@@ -111,7 +117,7 @@ export function Categories() {
   const query = useAdminCategories();
   return (
     <>
-      <PageHeader
+      <PageHeader art={<FullShelf />}
         title="Categories"
         text="Sellers can only choose categories that are on. Turning one off doesn't remove products already in it."
         action={
@@ -122,23 +128,23 @@ export function Categories() {
       />
       <Async query={query}>
         {(categories) => (
-          <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-x-6 gap-y-7 sm:grid-cols-2 xl:grid-cols-3">
             {categories.map((category) => (
-              <li key={category.id} style={huedStyle(category.hue)} className="hued flex flex-col overflow-hidden rounded-xl bg-surface sticker">
-                <div className="flex h-16 items-start justify-end bg-stage p-3">
-                  <StatusBadge status={category.active ? "active" : "inactive"} />
+              <li key={category.id} style={huedStyle(category.hue)} className={cn("hued group flex flex-col overflow-hidden rounded-xl bg-surface sticker", !category.active && "*:first:grayscale")}>
+                <div className="flex items-end justify-between border-b-[3px] border-outline bg-linear-to-br from-[oklch(0.9_0.085_var(--h))] to-[oklch(0.78_0.14_var(--h))] pt-5 pr-5 pl-7">
+                  <ProductArt kind={category.object} className="-mb-0.5 h-26 w-auto origin-bottom transition-transform duration-300 ease-[cubic-bezier(0.3,1.6,0.5,1)] group-hover:scale-108 group-hover:-rotate-3" />
+                  <p className="mb-4 rounded-full border-[2.5px] border-outline bg-[#fffaf0] px-3 py-0.5 text-sm font-semibold">{plural(category.productCount, "product")}</p>
                 </div>
                 <div className="flex flex-1 flex-col p-5">
-                  <h2 className="text-xl font-bold">{category.name}</h2>
-                  <p className="mt-1 text-dim">{category.description}</p>
-                  <div className="mt-auto flex items-center gap-2 pt-5">
-                    <span className="mr-auto">{plural(category.productCount, "product")}</span>
+                  <h2 className="font-groovy text-2xl leading-tight tracking-normal">{category.name}</h2>
+                  <p className="mt-1.5 text-dim">{category.description}</p>
+                  <div className="mt-auto flex items-center justify-between gap-2 pt-5">
+                    <ActiveSwitch path={`/admin/categories/${category.id}`} active={category.active} name={category.name} />
                     <CategoryDialog category={category}>
                       <Button size="sm" variant="outline">
                         Edit
                       </Button>
                     </CategoryDialog>
-                    <ActiveButton path={`/admin/categories/${category.id}`} active={category.active} name={category.name} />
                   </div>
                 </div>
               </li>
@@ -186,7 +192,7 @@ function CouponDialog() {
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-extrabold">Add coupon</DialogTitle>
+          <DialogTitle className="font-groovy text-2xl tracking-normal">Add coupon</DialogTitle>
           <DialogDescription>It works on one category, and each buyer can use it once.</DialogDescription>
         </DialogHeader>
         <form
@@ -214,6 +220,60 @@ function CouponDialog() {
   );
 }
 
+/** A round bite out of the ticket, on the line where it's torn off. */
+const Bite = ({ className }: { className: string }) => <span aria-hidden className={cn("absolute left-[7.5rem] size-6 -translate-x-1/2 rounded-full border-[3px] border-outline bg-paper", className)} />;
+
+/** A coupon looks like the ticket a buyer puts into the till. */
+function Ticket({ coupon }: { coupon: Coupon }) {
+  const over = new Date(coupon.expiresAt) < new Date();
+  const left = Math.max(0, coupon.usageLimit - coupon.usedCount);
+  return (
+    <article className={cn("relative flex h-full min-h-44 overflow-hidden rounded-xl bg-[#fffaf0] text-char sticker", (!coupon.active || over) && "*:first:grayscale")}>
+      <div className="grid w-[7.5rem] shrink-0 place-items-center border-r-[3px] border-dashed border-outline bg-linear-to-br from-[#ffe6ac] to-[#ffc04f]">
+        <p className="-rotate-90 text-center leading-none whitespace-nowrap">
+          <span className="block font-groovy text-5xl">{coupon.percent}%</span>
+          <span className="mt-1 block font-semibold">off</span>
+        </p>
+      </div>
+      <Bite className="-top-3.5" />
+      <Bite className="-bottom-3.5" />
+      <div className="flex min-w-0 flex-1 flex-col p-4 pl-6 sm:p-5 sm:pl-7">
+        <div className="flex items-start justify-between gap-2">
+          <h2 className="font-groovy text-2xl leading-tight tracking-normal break-all">{coupon.code}</h2>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={`Copy ${coupon.code}`}
+            title="Copy the code"
+            className="-mt-1 -mr-1"
+            onClick={() =>
+              navigator.clipboard.writeText(coupon.code).then(
+                () => toast.success(`${coupon.code} copied`),
+                () => toast.error("The code couldn't be copied."),
+              )
+            }
+          >
+            <Copy />
+          </Button>
+        </div>
+        <p className="font-medium">{coupon.category}</p>
+        <div aria-hidden className="mt-4 h-3.5 overflow-hidden rounded-full border-[2.5px] border-outline bg-soft">
+          <div className="h-full bg-pop" style={{ width: `${Math.min(100, (coupon.usedCount / coupon.usageLimit) * 100)}%` }} />
+        </div>
+        <p className="mt-1.5 text-sm text-dim">
+          {coupon.usedCount} used, {left} left
+        </p>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-4">
+          <span className={cn("text-sm font-medium", over && "text-danger")}>
+            {over ? "Ended" : "Until"} {formatDate(coupon.expiresAt)}
+          </span>
+          <ActiveSwitch path={`/admin/coupons/${coupon.code}`} active={coupon.active} name={coupon.code} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export function Coupons() {
   const query = useQuery({
     queryKey: ["list", "coupons"],
@@ -221,31 +281,14 @@ export function Coupons() {
   });
   return (
     <>
-      <PageHeader title="Coupons" text="Checked by the server at checkout: category, date, total uses and once per buyer." action={<CouponDialog />} />
+      <PageHeader art={<TicketWaves />} title="Coupons" text="Checked by the server at checkout: category, date, total uses and once per buyer." action={<CouponDialog />} />
       <Async query={query}>
         {(coupons) =>
           coupons.length ? (
-            <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid gap-x-7 gap-y-7 md:grid-cols-2 2xl:grid-cols-3">
               {coupons.map((coupon) => (
                 <li key={coupon.code}>
-                  <Panel>
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="font-display text-2xl font-extrabold break-all">{coupon.code}</p>
-                      <StatusBadge status={coupon.active ? "active" : "inactive"} />
-                    </div>
-                    <p className="mt-1 text-lg">
-                      {coupon.percent}% off {coupon.category}
-                    </p>
-                    <div className="mt-4 h-2.5 rounded-full bg-soft">
-                      <div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, (coupon.usedCount / coupon.usageLimit) * 100)}%` }} />
-                    </div>
-                    <div className="mt-2 flex items-center justify-between gap-3 text-sm text-dim">
-                      <span>
-                        {coupon.usedCount} of {coupon.usageLimit} used, ends {formatDate(coupon.expiresAt)}
-                      </span>
-                      <ActiveButton path={`/admin/coupons/${coupon.code}`} active={coupon.active} name={coupon.code} />
-                    </div>
-                  </Panel>
+                  <Ticket coupon={coupon} />
                 </li>
               ))}
             </ul>

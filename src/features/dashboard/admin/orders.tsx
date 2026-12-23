@@ -1,6 +1,9 @@
 "use client";
 
+import { RefreshCw } from "lucide-react";
 import Link from "next/link";
+import { ClipboardTicks, StarTalks } from "@/components/art/office";
+import { PayMachine } from "@/components/art/scenery";
 import { formatMoney } from "@/components/shared/price";
 import { Stars } from "@/components/shared/rating";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -18,7 +21,7 @@ import { ratingFilter } from "../seller/reviews";
 const Buyer = ({ buyer }: { buyer: { name: string; email: string } }) => (
   <div className="min-w-0">
     <p className="font-semibold">{buyer.name}</p>
-    <p className="max-w-44 truncate text-sm text-dim" title={buyer.email}>
+    <p className="text-sm break-all text-dim @4xl:max-w-42 @4xl:truncate @7xl:max-w-none" title={buyer.email}>
       {buyer.email}
     </p>
   </div>
@@ -27,11 +30,12 @@ const Buyer = ({ buyer }: { buyer: { name: string; email: string } }) => (
 export function AdminOrders() {
   return (
     <>
-      <PageHeader title="Orders" text="Only the payment company's confirmation can mark an order as paid. Nobody can do it by hand." />
+      <PageHeader art={<ClipboardTicks />} title="Orders" text="Only the payment company's confirmation can mark an order as paid. Nobody can do it by hand." />
       <DataTable<Order>
         path="/admin/orders"
         rowKey={(order) => order.id}
-        search="Search by order ID or buyer email"
+        rowHref={(order) => `/dashboard/admin/orders/${order.id}`}
+        search="Order ID or email"
         filters={[orderStatuses]}
         empty={{ title: "No orders yet", text: "Orders appear here as soon as someone checks out." }}
         tools={
@@ -52,15 +56,22 @@ export function AdminOrders() {
           />
         }
         columns={[
-          { head: "Order ID", cell: (order) => <span className="font-semibold whitespace-nowrap">{order.orderNo}</span> },
-          { head: "Buyer", cell: (order) => <Buyer buyer={order.buyer} /> },
-          { head: "Products", cell: productNames },
+          {
+            head: "Order ID",
+            cell: (order) => (
+              <div className="whitespace-nowrap">
+                <p className="font-semibold">{order.orderNo}</p>
+                <p className="text-sm text-dim">{formatDate(order.createdAt)}</p>
+              </div>
+            ),
+          },
+          { head: "Buyer", wide: true, cell: (order) => <Buyer buyer={order.buyer} /> },
+          { head: "Products", wide: true, cell: productNames },
           { head: "Total", cell: (order) => <span className="font-semibold tabular-nums">{formatMoney(order.total, order.currency)}</span> },
           { head: "Status", cell: (order) => <StatusBadge status={order.orderStatus} /> },
-          { head: "Date", cell: (order) => <span className="whitespace-nowrap">{formatDate(order.createdAt)}</span> },
           {
             head: "Details",
-            wide: true,
+            wide: "plain",
             cell: (order) => (
               <Button asChild size="sm" variant="outline">
                 <Link href={`/dashboard/admin/orders/${order.id}`}>View details</Link>
@@ -77,8 +88,8 @@ function CheckAgain({ payment }: { payment: Payment }) {
   const check = useAction("Asked the payment company again");
   if (payment.status === "paid") return null;
   return (
-    <Button size="sm" variant="outline" disabled={check.isPending} onClick={() => check.mutate({ path: `/admin/payments/${payment.transactionId}/check`, method: "POST" })}>
-      Check again
+    <Button size="sm" variant="outline" disabled={check.isPending} title="Ask the payment company again" onClick={() => check.mutate({ path: `/admin/payments/${payment.transactionId}/check`, method: "POST" })}>
+      <RefreshCw className={check.isPending ? "animate-spin" : undefined} /> Check
     </Button>
   );
 }
@@ -86,16 +97,16 @@ function CheckAgain({ payment }: { payment: Payment }) {
 export function AdminPayments() {
   return (
     <>
-      <PageHeader title="Payments" text="Results as the payment company reported them. Card details are never stored." />
+      <PageHeader art={<PayMachine />} title="Payments" text="Results as the payment company reported them. Card details are never stored." />
       <DataTable<Payment>
         path="/admin/payments"
         rowKey={(payment) => payment.transactionId}
-        search="Search by transaction ID"
+        search="Transaction ID"
         filters={[
           {
             name: "status",
             label: "Payment status",
-            all: "Any status",
+            all: "All",
             options: [
               { value: "paid", label: "Paid" },
               { value: "initiated", label: "Waiting" },
@@ -106,27 +117,42 @@ export function AdminPayments() {
         ]}
         empty={{ title: "No payments yet", text: "Every payment attempt will be listed here." }}
         columns={[
-          { head: "Transaction ID", cell: (payment) => <span className="font-semibold break-all">{payment.transactionId}</span> },
-          { head: "Order ID", cell: (payment) => <span className="whitespace-nowrap">{payment.orderNo}</span> },
-          { head: "Buyer", cell: (payment) => <Buyer buyer={payment.buyer} /> },
-          { head: "Gateway", cell: (payment) => gatewayNames[payment.gateway] },
-          { head: "Amount", cell: (payment) => <span className="font-semibold tabular-nums">{formatMoney(payment.amount, payment.currency)}</span> },
+          {
+            head: "Transaction ID",
+            wide: true,
+            cell: (payment) => (
+              <div className="@4xl:w-34">
+                <p className="font-semibold break-all">{payment.transactionId}</p>
+                <p className="mt-0.5 text-sm whitespace-nowrap text-dim">Order {payment.orderNo}</p>
+              </div>
+            ),
+          },
+          { head: "Buyer", wide: true, cell: (payment) => <Buyer buyer={payment.buyer} /> },
+          {
+            head: "Amount",
+            cell: (payment) => (
+              <>
+                <p className="font-semibold tabular-nums">{formatMoney(payment.amount, payment.currency)}</p>
+                <p className="text-sm text-dim">{gatewayNames[payment.gateway]}</p>
+              </>
+            ),
+          },
           { head: "Status", cell: (payment) => <StatusBadge status={payment.status} /> },
           {
-            head: "Validation",
+            head: "Validated",
             cell: ({ validation, validatedAt }) => (
-              <div className="text-sm max-md:text-right">
+              <div className="text-sm">
                 <p className="whitespace-nowrap">{formatDateTime(validatedAt)}</p>
                 {validation && (
                   <p className="text-dim">
                     {[validation.result, validation.method, validation.risk && `risk ${validation.risk}`].filter(Boolean).join(", ")}
-                    {validation.reference && <span className="block max-w-44 truncate" title={validation.reference}>{validation.reference}</span>}
+                    {validation.reference && <span className="block break-all @4xl:max-w-40 @4xl:truncate @7xl:max-w-none" title={validation.reference}>{validation.reference}</span>}
                   </p>
                 )}
               </div>
             ),
           },
-          { head: "Actions", wide: true, cell: (payment) => <CheckAgain payment={payment} /> },
+          { head: "Actions", wide: "plain", cell: (payment) => <CheckAgain payment={payment} /> },
         ]}
       />
     </>
@@ -136,11 +162,11 @@ export function AdminPayments() {
 export function AdminReviews() {
   return (
     <>
-      <PageHeader title="Reviews" text="Remove a review only when it breaks the rules. The buyer will see your reason." />
+      <PageHeader art={<StarTalks />} title="Reviews" text="Remove a review only when it breaks the rules. The buyer will see your reason." />
       <DataTable<Review>
         path="/admin/reviews"
         rowKey={(review) => review.id}
-        search="Search by product, buyer or text"
+        search="Product, buyer or text"
         filters={[ratingFilter]}
         empty={{ title: "No reviews yet", text: "Reviews from verified buyers will be listed here." }}
         columns={[
@@ -167,12 +193,12 @@ export function AdminReviews() {
           { head: "Date", cell: (review) => <span className="whitespace-nowrap">{formatDate(review.createdAt)}</span> },
           {
             head: "Actions",
-            wide: true,
+            wide: "plain",
             cell: (review) =>
               !review.removed && (
                 <Ask
                   trigger={
-                    <Button size="sm" variant="ghost" className="text-danger">
+                    <Button size="sm" variant="ghost" className="text-danger @max-4xl:-ml-3.5">
                       Remove
                     </Button>
                   }
