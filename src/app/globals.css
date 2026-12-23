@@ -809,3 +809,33 @@ svg .dangle {
   opacity: 1;
   transform: none;
 }
+
+/* Behind the counter: the dashboards. */
+@keyframes coin {
+  0% {
+    transform: translateY(-34px);
+    opacity: 0;
+  }
+  18%,
+  48% {
+    transform: none;
+    opacity: 1;
+  }
+  72%,
+  100% {
+    transform: translateY(46px);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes unroll {
+  from {
+    clip-path: inset(-20px 100% -20px -20px);
+  }
+  to {
+    clip-path: inset(-20px);
+  }
+}

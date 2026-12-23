@@ -163,7 +163,7 @@ const kinds: Record<ObjectKind, () => React.JSX.Element> = { browser: Website, t
 export const ProductShape = ({ kind }: { kind: ObjectKind }) => kinds[kind]();
 
 /** One product type as a drawing. */
-export const ProductArt = ({ kind, ...props }: ArtProps & { kind: ObjectKind }) => (
+export const ProductArt = ({ kind, ...props }: ArtProps & { kind: ObjectKind; line?: number }) => (
   <Art box="0 0 220 190" {...props}>
     <ProductShape kind={kind} />
   </Art>
