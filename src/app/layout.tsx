@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Anybody, Hind_Siliguri, Onest } from "next/font/google";
+import { Caprasimo, Hind_Siliguri, Poppins } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
-const anybody = Anybody({ subsets: ["latin"], axes: ["wdth"], variable: "--font-anybody" });
-const onest = Onest({ subsets: ["latin"], variable: "--font-onest" });
+const caprasimo = Caprasimo({ subsets: ["latin"], weight: "400", variable: "--font-caprasimo" });
+const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins" });
 // Only for the taka sign. The browser downloads it when a ৳ is on the page.
 const taka = Hind_Siliguri({ subsets: ["bengali"], weight: ["500", "700"], variable: "--font-taka", preload: false });
 
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Martique", type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#7fdfe4" };
+export const viewport: Viewport = { themeColor: "#2e2a2c" };
 
 // Runs before the first paint, so the right currency shows straight away.
 const showRegion = `document.documentElement.dataset.region=/(?:^|; )region=INTL/.test(document.cookie)?"INTL":"BD"`;
@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${anybody.variable} ${onest.variable} ${taka.variable}`}
+      className={`${caprasimo.variable} ${poppins.variable} ${taka.variable}`}
       suppressHydrationWarning
     >
       <body>

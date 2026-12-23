@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-export const BRAND_HUE = 195;
+export const BRAND_HUE = 45;
 
 let current = BRAND_HUE;
 
