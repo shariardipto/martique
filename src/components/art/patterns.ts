@@ -32,3 +32,8 @@ const flags = ["#ffc85c", "#cbdc5d", "#eca3bd", "#a19ed8", "#ffa679", "#ffc85c"]
 export const buntingImage = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 328 84' fill='none' stroke='#2e2c2f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'>${flags.join("")}<path d='M0 4Q164 92 328 4'/></svg>`,
 )}")`;
+
+/** The torn upper edge of a receipt. Use it with `repeat: round`, so it always ends with a whole tooth. The first and last row are only a margin: a resized tile takes some colour from the other side there. */
+export const receiptImage = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='22' height='16' fill='none' stroke='#2e2c2f' stroke-width='3' stroke-linejoin='round'><path d='M-11 3L0 14 11 3 22 14 33 3V22H-11z' fill='#fffaf0'/></svg>`,
+)}")`;

@@ -76,7 +76,7 @@ export function Navbar() {
         <div className="-mr-2 ml-auto flex items-center sm:mr-0 sm:gap-1.5 lg:justify-self-end">
           {quickSearch && <SearchForm compact className="mr-1.5 hidden w-40 lg:flex xl:w-56" />}
           {user && canShop && (
-            <Button asChild variant="ghost" size="icon" className="relative">
+            <Button asChild variant="ghost" size="icon" className="relative" data-cart>
               <Link href="/cart" aria-label={cart.length ? `Cart, ${cart.length} products` : "Cart"}>
                 <ShoppingBag className="size-5" />
                 {cart.length > 0 && (

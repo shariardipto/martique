@@ -4,6 +4,8 @@
 /* The site has one look, so the components' dark styles stay off. */
 @custom-variant dark (&:is(.dark *));
 @custom-variant on (&:is([data-turn="on"] *));
+/* Inside the till, while the pointer or the focus is on its "Buy now" key. */
+@custom-variant buy (&:is(.till:has([data-buy]:is(:hover, :focus-visible, :active)) *));
 
 /*
  * Retro cartoon look: cream paper, charcoal night, thick outlines, one bright colour.
@@ -283,6 +285,21 @@ main:has(> .night:last-child) ~ footer .edge {
   }
   .riding > li:nth-child(3n) > article {
     animation-delay: 180ms;
+  }
+}
+
+/* The product page: the picture comes up out of its box, and the till prints the name. */
+@keyframes unbox {
+  0% {
+    transform: translateY(17%) rotate(-2.5deg);
+  }
+  62% {
+    transform: translateY(-2%) rotate(0.8deg);
+  }
+}
+@keyframes print {
+  from {
+    transform: translateY(72%);
   }
 }
 

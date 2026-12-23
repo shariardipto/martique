@@ -11,12 +11,12 @@ import { CompareButton, WishlistButton } from "./card-actions";
 
 export const huedStyle = (hue: number) => ({ "--h": hue }) as CSSProperties;
 
-/** The side of the box: the file type, and stickers that differ from box to box. */
-function BoxSide({ product }: { product: Product }) {
+/** The side of the box: the file type, and stickers that differ from box to box. A `low` box has no room for the type. */
+export function BoxSide({ product, low, className }: { product: Pick<Product, "slug" | "fileType">; low?: boolean; className?: string }) {
   const look = product.slug.length % 3;
   return (
-    <div aria-hidden className="relative hidden w-11 shrink-0 overflow-hidden @3xs:block rounded-br-lg border-l-[3px] border-outline bg-[#e3d9c6] sm:w-13">
-      <span className="absolute top-3 left-1/2 -translate-x-1/2 text-xs font-bold tracking-wide [writing-mode:vertical-rl]">{product.fileType}</span>
+    <div aria-hidden className={cn("relative w-11 shrink-0 overflow-hidden rounded-br-lg border-l-[3px] border-outline bg-[#e3d9c6] sm:w-13", className)}>
+      {!low && <span className="absolute top-3 left-1/2 -translate-x-1/2 text-xs font-bold tracking-wide [writing-mode:vertical-rl]">{product.fileType}</span>}
       <svg viewBox="0 0 44 90" fill="none" stroke="var(--char)" strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round" className="absolute bottom-0 left-1/2 w-11 -translate-x-1/2">
         {look === 0 && <path d="M8 44L22 20l14 24zM22 28v8M22 40v.1" fill="url(#orange)" />}
         {look === 1 && <path d="M12 18h20v26H12zM17 26h10M17 32h10M17 38h6" fill="#fff8ec" />}
@@ -69,14 +69,14 @@ export function ProductCard({ product, note, eager, dense }: { product: Product;
             </Button>
           </div>
         </div>
-        <BoxSide product={product} />
+        <BoxSide product={product} className="hidden @3xs:block" />
       </div>
     </article>
   );
 }
 
-/** Boxes in rows. With `belts`, every row rides on a conveyor belt across the whole window. `dense`: two in a row on phones. */
-export function ProductGrid({ products, className, belts, dense }: { products: Product[]; className?: string; belts?: boolean; dense?: boolean }) {
+/** Boxes in rows. With `belts`, every row rides on a conveyor belt across the whole window. `dense`: two in a row on phones. `children` are more places at the end. */
+export function ProductGrid({ products, className, belts, dense, children }: { products: Product[]; className?: string; belts?: boolean; dense?: boolean; children?: ReactNode }) {
   return (
     <ul className={cn("grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3", belts && "belts", dense && "dense max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:gap-y-7", className)} style={belts ? ({ "--belt": beltImage } as CSSProperties) : undefined}>
       {products.map((product, index) => (
@@ -84,6 +84,7 @@ export function ProductGrid({ products, className, belts, dense }: { products: P
           <ProductCard product={product} eager={index < 3} dense={dense} />
         </li>
       ))}
+      {children}
     </ul>
   );
 }
