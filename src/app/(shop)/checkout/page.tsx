@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { PayMachine } from "@/components/art/scenery";
+import { PageSky } from "@/components/shared/page-sky";
 import { container } from "@/components/shared/section";
 import { Checkout } from "@/features/checkout/checkout";
 import { requireShopper } from "@/lib/auth/guards";
@@ -11,9 +13,11 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
   const productId = typeof product === "string" && /^[a-f\d]{24}$/i.test(product) ? product : undefined;
   await requireShopper(productId ? `/checkout?product=${productId}` : "/checkout");
   return (
-    <section className={cn(container, "py-12 sm:py-16")}>
-      <h1 className="mb-10 text-4xl leading-[1.05] font-extrabold sm:text-6xl">Checkout</h1>
-      <Checkout productId={productId} />
-    </section>
+    <>
+      <PageSky title="Checkout" art={<PayMachine className="mb-14 w-full" />} className="lg:min-h-64" />
+      <section className={cn(container, "pt-6 pb-16")}>
+        <Checkout productId={productId} />
+      </section>
+    </>
   );
 }

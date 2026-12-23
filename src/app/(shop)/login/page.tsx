@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Fold } from "@/components/art/people";
 import { AuthLayout } from "@/features/auth/auth-layout";
 import { LoginForm } from "@/features/auth/login-form";
 import { getUser } from "@/lib/auth/server";
@@ -19,7 +20,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       ? "Log in to continue. We'll take you straight back."
       : undefined;
   return (
-    <AuthLayout object="tiles" title="Pick up where you left off" text="Your purchases, downloads and saved products are waiting.">
+    <AuthLayout art={<Fold />} title="Pick up where you left off" text="Your purchases, downloads and saved products are waiting.">
       <LoginForm next={next} notice={notice} />
     </AuthLayout>
   );

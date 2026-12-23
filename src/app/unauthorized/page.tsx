@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Bit } from "@/components/art/people";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { container } from "@/components/shared/section";
@@ -14,8 +15,7 @@ export default function Unauthorized() {
         <Logo />
       </div>
       <NoticePage
-        object="book"
-        hue={195}
+        art={<Bit />}
         title="This shelf isn't yours"
         text="Your account doesn't have access to that page. Try your own dashboard, or log in with another account."
       >

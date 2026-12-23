@@ -1,3 +1,4 @@
+import { FoldSearching } from "@/components/art/people";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
@@ -14,8 +15,7 @@ export default function NotFound() {
         <Logo />
       </div>
       <NoticePage
-        object="frame"
-        hue={195}
+        art={<FoldSearching />}
         title="This frame is empty"
         text="The page you're looking for was moved, or never existed."
       >

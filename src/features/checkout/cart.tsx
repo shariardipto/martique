@@ -75,7 +75,7 @@ export function Cart() {
           </li>
         ))}
       </ul>
-      <aside className="rounded-xl bg-soft p-6 lg:sticky lg:top-24">
+      <aside className="sticker rounded-2xl bg-soft p-6 lg:sticky lg:top-24">
         <h2 className="mb-5 text-2xl font-extrabold">Summary</h2>
         {quote.data ? <Totals quote={quote.data} /> : quote.isError ? <p className="text-danger">{messageOf(quote.error)}</p> : <Skeleton className="h-28 bg-ink/10" />}
         <Button asChild size="lg" className="mt-6 w-full">

@@ -97,14 +97,14 @@ export function Checkout({ productId }: { productId?: string }) {
               <p className="text-lg font-semibold">{method.name}</p>
               <p className="text-dim">{method.text}</p>
               <p className="mt-2 text-sm text-dim">
-                You&apos;ll pay on {method.name}&apos;s own page and come straight back. To pay the other way, change the currency at the top.
+                You&apos;ll pay on {method.name}&apos;s own page and come straight back.
               </p>
             </div>
           </div>
         </section>
       </div>
 
-      <aside className="rounded-xl bg-soft p-6 lg:sticky lg:top-24">
+      <aside className="sticker rounded-2xl bg-soft p-6 lg:sticky lg:top-24">
         <h2 className="mb-5 text-2xl font-extrabold">Summary</h2>
         <Totals quote={quote} />
         <form

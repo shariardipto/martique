@@ -4,6 +4,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
+import { Fold, FoldSearching } from "@/components/art/people";
+import { Delivery, PayMachine } from "@/components/art/scenery";
 import { NoticePage } from "@/components/shared/notice-page";
 import { formatMoney } from "@/components/shared/price";
 import { Button } from "@/components/ui/button";
@@ -30,14 +32,14 @@ export function PaymentResult({ transactionId, expected }: { transactionId?: str
 
   if (transactionId && isPending) {
     return (
-      <NoticePage object="tiles" hue={195} title="Checking your payment" text="This only takes a moment. Please keep this page open.">
+      <NoticePage art={<PayMachine />} title="Checking your payment" text="This only takes a moment. Please keep this page open.">
         <Loader2 className="size-8 animate-spin" aria-label="Loading" />
       </NoticePage>
     );
   }
   if (!order) {
     return (
-      <NoticePage object="frame" hue={195} title="We can't find that payment" text={error ? messageOf(error) : "Open your purchases to see all of your orders."}>
+      <NoticePage art={<FoldSearching />} title="We can't find that payment" text={error ? messageOf(error) : "Open your purchases to see all of your orders."}>
         <Button asChild>
           <Link href="/dashboard/buyer/purchases">Go to your purchases</Link>
         </Button>
@@ -46,7 +48,7 @@ export function PaymentResult({ transactionId, expected }: { transactionId?: str
   }
   if (paid) {
     return (
-      <NoticePage object="book" hue={150} title="It's yours" text={`Payment confirmed. ${order.items.length === 1 ? "Your file is" : "Your files are"} ready to download.`}>
+      <NoticePage art={<Delivery rope="#f6ebd8" />} title="It's yours" text={`Payment confirmed. ${order.items.length === 1 ? "Your file is" : "Your files are"} ready to download.`}>
         <div className="w-full rounded-xl bg-surface p-5 text-left sticker sm:p-6">
           <ul>
             {order.items.map((item) => (
@@ -84,7 +86,7 @@ export function PaymentResult({ transactionId, expected }: { transactionId?: str
   }
   if (order.paymentStatus === "unpaid") {
     return (
-      <NoticePage object="tiles" hue={195} title="Waiting for the payment company" text="We haven't received the confirmation yet. This page checks every few seconds. You won't be charged twice.">
+      <NoticePage art={<PayMachine />} title="Waiting for the payment company" text="We haven't received the confirmation yet. This page checks every few seconds. You won't be charged twice.">
         <Button asChild variant="outline">
           <Link href="/dashboard/buyer/purchases">Go to your purchases</Link>
         </Button>
@@ -95,8 +97,7 @@ export function PaymentResult({ transactionId, expected }: { transactionId?: str
   const again = order.items.length === 1 ? `/checkout?product=${order.items[0]!.productId}` : "/cart";
   return (
     <NoticePage
-      object={cancelled ? "poster" : "frame"}
-      hue={cancelled ? 50 : 15}
+      art={<Fold mouth={cancelled ? "oh" : "sad"} />}
       title={cancelled ? "Payment cancelled" : "The payment didn't go through"}
       text={cancelled ? "You stopped before paying, so nothing was charged. Your products are still here." : "Nothing was charged. Check your details or try another method."}
     >

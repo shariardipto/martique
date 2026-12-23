@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Bit } from "@/components/art/people";
+import { PageSky } from "@/components/shared/page-sky";
 import { container } from "@/components/shared/section";
 import { Cart } from "@/features/checkout/cart";
 import { requireShopper } from "@/lib/auth/guards";
@@ -9,9 +11,11 @@ export const metadata: Metadata = { title: "Cart" };
 export default async function CartPage() {
   await requireShopper("/cart");
   return (
-    <section className={cn(container, "py-12 sm:py-16")}>
-      <h1 className="mb-10 text-4xl leading-[1.05] font-extrabold sm:text-6xl">Your cart</h1>
-      <Cart />
-    </section>
+    <>
+      <PageSky title="Your cart" art={<Bit className="mx-auto w-56" />} className="lg:min-h-64" />
+      <section className={cn(container, "pt-6 pb-16")}>
+        <Cart />
+      </section>
+    </>
   );
 }
