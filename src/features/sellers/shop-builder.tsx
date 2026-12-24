@@ -18,6 +18,7 @@ import { useUser } from "@/lib/auth/use-user";
 import { assetTypes } from "@/lib/catalog";
 import { messageOf, showErrors } from "@/lib/forms";
 import { dropPlan, emptyPlan, keepPlan, keptPlan, type ShopPlan } from "@/lib/shop-plan";
+import { useHashJump } from "@/lib/use-hash-jump";
 import { cn } from "@/lib/utils";
 import { Clipboard, donePieces, PlanForm, PlanLoading, planSchema, SentPlan, ShopIsOpen, useProfile, type Pieces } from "./seller-application";
 
@@ -45,17 +46,13 @@ export function ShopBuilder({ children }: { children: ReactNode }) {
   const typed = useWatch({ control: form.control }) as ShopPlan;
   const { isDirty } = form.formState;
   const [late, setLate] = useState(false);
+  useHashJump();
 
   // Only the browser knows what was typed before, so it comes in after the first paint.
   useEffect(() => form.reset(keptPlan()), [form]);
   useEffect(() => {
     if (isDirty) keepPlan(typed);
   }, [isDirty, typed]);
-
-  // Whoever comes back from the register page wants the plan. The browser looks for it before it is there, and then stays at the top.
-  useEffect(() => {
-    if (window.location.hash === "#plan" && window.scrollY < 10) document.getElementById("plan")!.scrollIntoView({ behavior: "instant" });
-  }, []);
 
   // When it takes long to find out who is there, the empty plan is better than nothing.
   useEffect(() => {
