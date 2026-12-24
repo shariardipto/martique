@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
+import type { ObjectKind } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { DUSK } from "./balloons";
 import { Art, CREAM, drips, Glove, INK, Limb, type ArtProps } from "./kit";
 import { ProductShape } from "./objects";
 import { GlowBulb } from "./people";
 
-/* A little shop on an island in the sky. It opens with `on:`, see features/home/open-shop.tsx. */
+/* A little shop on an island in the sky. It opens with `on:`, see features/home/open-shop.tsx, or part by part, see features/sellers/shop-builder.tsx. */
 
 const BOX = "0 0 640 640";
 const SPRING = "ease-[cubic-bezier(0.3,1.7,0.5,1)]";
@@ -54,9 +55,32 @@ function sign(name: string) {
   return { lines, size: Math.min(lines.length > 1 ? 39 : 58, 392 / Math.max(...lines.map(wide))) };
 }
 
-/** The shop with its name on the board. */
-export function LittleShop({ name, className }: ArtProps & { name: string }) {
+/** What is ready in a shop that is still being planned. */
+export interface ShopParts {
+  shutter: boolean;
+  goods: ObjectKind | null;
+  keeper: boolean;
+  lamp: boolean;
+  door: "closed" | "soon" | "open";
+}
+
+/** One sign on the door. It turns in when it is its time, and away again. */
+const DoorSign = ({ text, size, color, className }: { text: string; size: number; color: string; className: string }) => (
+  <Part x={459} y={352} className={className}>
+    <path d="M459 350l-24 18M459 350l24 18" />
+    <rect x={424} y={366} width={70} height={28} rx={7} fill={color} />
+    <text x={459} y={380 + size * 0.35} textAnchor="middle" fontSize={size} fill={INK} stroke="none" className="font-groovy">
+      {text}
+    </text>
+  </Part>
+);
+
+const IN = cn("-rotate-90 opacity-0 on:rotate-0 on:opacity-100 on:delay-300", SPRING);
+
+/** The shop with its name on the board. With `parts`, every part waits for its own turn. Without, they all follow the `data-turn` around the shop. */
+export function LittleShop({ name, parts, className }: ArtProps & { name: string; parts?: ShopParts }) {
   const { lines, size } = sign(name);
+  const turn = (on?: boolean) => (parts ? { "data-turn": on ? "on" : "off" } : {});
   return (
     <div aria-hidden className={cn("relative aspect-square", className)}>
       <Art box={BOX} className="absolute inset-0 size-full">
@@ -85,35 +109,45 @@ export function LittleShop({ name, className }: ArtProps & { name: string }) {
         <path d="M410 474h98v14h-98z" fill="#e9b878" />
       </Art>
       {goods.map(({ kind, x, y, size: scale, wait }) => (
-        <Part key={kind} x={x + 105 * scale} y={y} className={cn("scale-0 on:scale-100", SPRING, wait)}>
+        // Another kind of goods hops in as something new.
+        <Part
+          key={`${kind} ${parts?.goods ?? ""}`}
+          x={x + 105 * scale}
+          y={y}
+          className={parts ? cn("animate-in duration-500 zoom-in-0 fill-mode-backwards", SPRING, wait.replace("on:", ""), !parts.goods && "hidden") : cn("scale-0 on:scale-100", SPRING, wait)}
+        >
           <g transform={`translate(${x} ${y - 184 * scale}) scale(${scale})`} strokeWidth={5}>
-            <ProductShape kind={kind} />
+            <ProductShape kind={parts?.goods ?? kind} />
           </g>
         </Part>
       ))}
-      <Part x={344} y={424} className={cn("scale-y-75 on:scale-y-100 on:delay-500", SPRING)}>
-        <g transform="translate(264 288) scale(.8)">
-          <GlowBulb look={[-2, 1]} />
-        </g>
-      </Part>
+      <div className="contents" {...turn(parts?.keeper)}>
+        <Part x={344} y={424} className={cn("scale-y-75 on:scale-y-100 on:delay-500", SPRING, parts && "translate-y-1/4 opacity-0 on:translate-y-0 on:opacity-100 on:delay-100")}>
+          <g transform="translate(264 288) scale(.8)">
+            <GlowBulb look={[-2, 1]} />
+          </g>
+        </Part>
+      </div>
       {/* Shutter, only to be seen inside the window */}
-      <div className="absolute top-[40.9%] left-[23.4%] h-[25.4%] w-[39.5%] overflow-hidden">
+      <div {...turn(parts?.shutter)} className="absolute top-[40.9%] left-[23.4%] h-[25.4%] w-[39.5%] overflow-hidden">
         <Art box="0 0 252 162" fit="none" className="size-full transition-transform duration-[900ms] ease-in-out on:-translate-y-[84%]">
           <path d="M-4-4h260v166H-4z" fill="url(#steel)" />
           <path d="M0 18h252M0 38h252M0 58h252M0 78h252M0 98h252M0 118h252M0 138h252" strokeWidth={2.5} strokeOpacity={0.6} />
           <path d="M104 146h44v9h-44z" fill={INK} />
         </Art>
       </div>
-      <Part x={382} y={410} className={cn("translate-y-[10%] rotate-45 opacity-0 on:translate-y-0 on:rotate-0 on:opacity-100 on:delay-700", SPRING)}>
-        <Limb d="M380 408q34 2 30-40" color="#ffb640" width={9} />
-        <Glove x={409} y={362} />
-      </Part>
+      <div className="contents" {...turn(parts?.keeper)}>
+        <Part x={382} y={410} className={cn("translate-y-[10%] rotate-45 opacity-0 on:translate-y-0 on:rotate-0 on:opacity-100 on:delay-700", SPRING)}>
+          <Limb d="M380 408q34 2 30-40" color="#ffb640" width={9} />
+          <Glove x={409} y={362} />
+        </Part>
+      </div>
       <Art box={BOX} className="absolute inset-0 size-full">
         <path d="M150 262h252v162H150z" strokeWidth={5} />
         <rect x={134} y={420} width={284} height={20} rx={9} fill="#e9b878" />
         {/* Awning */}
         {Array.from({ length: 9 }, (_, i) => (
-          <path key={i} d={`M${104 + i * 48} 246L${(120 + i * 44.45).toFixed(1)} 200h44.4L${152 + i * 48} 246q0 21-24 21t-24-21z`} fill={i % 2 ? CREAM : "#ff8a57"} />
+          <path key={i} d={`M${104 + i * 48} 246L${(120 + i * 44.45).toFixed(1)} 200h44.4L${152 + i * 48} 246q0 21-24 21t-24-21z`} fill={i % 2 ? CREAM : parts ? "var(--pop)" : "#ff8a57"} style={{ transition: "fill 400ms" }} />
         ))}
         {/* Board with the name */}
         <path d="M108 184h424v18H108z" fill="url(#steel)" />
@@ -129,25 +163,24 @@ export function LittleShop({ name, className }: ArtProps & { name: string }) {
         <path d="M80 306h38l8 32H72z" fill="url(#yellow)" />
         <path d="M86 306q0-10 13-10t13 10" fill="url(#steel)" />
       </Art>
-      <Part x={99} y={330} className="scale-50 opacity-0 on:scale-100 on:opacity-100 on:delay-1000">
-        <circle cx={99} cy={328} r={52} fill="#ffc85c" fillOpacity={0.16} stroke="none" />
-        <circle cx={99} cy={328} r={34} fill="#ffc85c" fillOpacity={0.24} stroke="none" />
-      </Part>
-      {/* Two signs on one string: the closed one turns away first */}
-      <Part x={459} y={352} className="on:rotate-90 on:opacity-0">
-        <path d="M459 350l-24 18M459 350l24 18" />
-        <rect x={424} y={366} width={70} height={28} rx={7} fill={CREAM} />
-        <text x={459} y={386} textAnchor="middle" fontSize={17} fill={INK} stroke="none" className="font-groovy">
-          Closed
-        </text>
-      </Part>
-      <Part x={459} y={352} className={cn("-rotate-90 opacity-0 on:rotate-0 on:opacity-100 on:delay-1000", SPRING)}>
-        <path d="M459 350l-24 18M459 350l24 18" />
-        <rect x={424} y={366} width={70} height={28} rx={7} fill="#cbdc5d" />
-        <text x={459} y={387} textAnchor="middle" fontSize={20} fill={INK} stroke="none" className="font-groovy">
-          Open
-        </text>
-      </Part>
+      <div className="contents" {...turn(parts?.lamp)}>
+        <Part x={99} y={330} className={cn("scale-50 opacity-0 on:scale-100 on:opacity-100", parts ? "on:delay-100" : "on:delay-1000")}>
+          <circle cx={99} cy={328} r={52} fill="#ffc85c" fillOpacity={0.16} stroke="none" />
+          <circle cx={99} cy={328} r={34} fill="#ffc85c" fillOpacity={0.24} stroke="none" />
+        </Part>
+      </div>
+      {/* The signs on the door hang on one string */}
+      <div className="contents" {...turn(parts && parts.door !== "closed")}>
+        <DoorSign text="Closed" size={17} color={CREAM} className="on:rotate-90 on:opacity-0" />
+      </div>
+      {parts && (
+        <div className="contents" {...turn(parts.door === "soon")}>
+          <DoorSign text="Soon" size={20} color="#ffc85c" className={IN} />
+        </div>
+      )}
+      <div className="contents" {...turn(parts?.door === "open")}>
+        <DoorSign text="Open" size={20} color="#cbdc5d" className={cn(IN, !parts && "on:delay-1000")} />
+      </div>
     </div>
   );
 }

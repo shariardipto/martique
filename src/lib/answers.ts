@@ -1,4 +1,4 @@
-/** Short answers for the Contact page. They say the same as the terms, so change both together. */
+/** Short answers for the Contact page and the page for new sellers. They say the same as the terms, so change both together. */
 export interface Answer {
   question: string;
   answer: string;
@@ -30,3 +30,31 @@ export const answers = {
     answer: "Reviews that are abusive, off topic or paid for. Send us the link of the product, and say which review you mean.",
   },
 } satisfies Record<string, Answer>;
+
+export const sellerAnswers: Answer[] = [
+  {
+    question: "What does it cost?",
+    answer: "Opening a shop is free, and there's no monthly fee. We take 10% when something sells, and nothing when it doesn't.",
+  },
+  {
+    question: "Can I sell the same work somewhere else?",
+    answer: "Yes. Your work stays yours, and you can sell it wherever you like.",
+  },
+  {
+    question: "Which files can I upload?",
+    answer: "ZIP, PDF, FIG, PSD, AI, SVG, PNG, PPTX and EPUB, up to 100 MB for each product. Put a bigger set of files in one ZIP.",
+  },
+  {
+    question: "How do prices work?",
+    answer: "You set the price in US dollars, and a discount if you like. Buyers in Bangladesh see it in taka.",
+  },
+  {
+    question: "How do I get my money?",
+    answer: "Your Earnings page counts your 90% of every paid order. Payouts aren't automatic yet.",
+    link: { href: "/contact", label: "Ask us about it" },
+  },
+  {
+    question: "What if you say no?",
+    answer: "You'll see the reason right here. Change your plan and send it again, as often as you need.",
+  },
+];

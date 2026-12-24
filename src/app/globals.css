@@ -900,3 +900,56 @@ svg .dangle {
     clip-path: inset(-20px);
   }
 }
+
+/* New sellers: a slider with a coin on it. `--at` says how far it is, from 0 to 1. */
+.coin-slide {
+  height: 2.75rem;
+  appearance: none;
+  background: transparent;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.coin-slide:active {
+  cursor: grabbing;
+}
+.coin-slide:focus-visible {
+  outline: none;
+}
+.coin-slide::-webkit-slider-runnable-track {
+  box-sizing: border-box;
+  height: 1.125rem;
+  border: 2.5px solid var(--outline);
+  border-radius: 99px;
+  background: linear-gradient(#8f8bc8, #8f8bc8) 0 0 / calc(1.125rem + (100% - 2.25rem) * var(--at)) 100% no-repeat #e9e2d3;
+}
+.coin-slide::-moz-range-track {
+  box-sizing: border-box;
+  height: 1.125rem;
+  border: 2.5px solid var(--outline);
+  border-radius: 99px;
+  background: linear-gradient(#8f8bc8, #8f8bc8) 0 0 / calc(1.125rem + (100% - 2.25rem) * var(--at)) 100% no-repeat #e9e2d3;
+}
+.coin-slide::-webkit-slider-thumb {
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-top: calc((1.125rem - 5px - 2.25rem) / 2);
+  appearance: none;
+  border: 2.5px solid var(--outline);
+  border-radius: 99px;
+  background: radial-gradient(circle, transparent 0.62rem, #2e2c2f66 0.63rem 0.74rem, transparent 0.75rem), linear-gradient(135deg, #ffe1a3, #ffb640);
+}
+.coin-slide::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2.5px solid var(--outline);
+  border-radius: 99px;
+  background: linear-gradient(135deg, #ffe1a3, #ffb640);
+}
+.coin-slide:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--brand) 50%, transparent);
+}
+.coin-slide:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--brand) 50%, transparent);
+}
