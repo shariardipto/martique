@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -36,18 +36,19 @@ export function useSearchBox({ on, onLeave, onType }: { on: boolean; onLeave: ()
   const [text, setText] = useState("");
   const [picked, setPicked] = useState(-1);
   const words = useSettled(text.trim());
-  const { data, isError } = useQuery({
+  const { data, isError, isPlaceholderData: old } = useQuery({
     queryKey: ["quick-search", words],
     enabled: on,
     staleTime: 5 * 60_000,
-    placeholderData: keepPreviousData,
+    // Between two words the last answers stay, pale, until the new ones are here. The popular products are no answer to a word.
+    placeholderData: (last: Page<Product> | undefined, query) => (words && query?.queryKey[1] ? last : undefined),
     queryFn: ({ signal }) => api<Page<Product>>(`/products?limit=${SHOWN}&${words ? `q=${encodeURIComponent(words)}` : "sort=popular"}`, { signal, guest: true }),
   });
 
   const types = typesFor(words);
   const products = data?.data ?? [];
-  const all = words && (data?.meta.total ?? 0) > products.length ? `/explore?q=${encodeURIComponent(words)}` : undefined;
-  const hrefs = [...types.map(({ slug }) => `/explore?category=${slug}`), ...products.map(({ slug }) => `/products/${slug}`), ...(all ? [all] : [])];
+  const all = words && !old && (data?.meta.total ?? 0) > products.length ? `/explore?q=${encodeURIComponent(words)}` : undefined;
+  const hrefs = [...types.map(({ slug }) => `/explore?category=${slug}`), ...(old ? [] : products.map(({ slug }) => `/products/${slug}`)), ...(all ? [all] : [])];
   const at = picked < hrefs.length ? picked : -1;
 
   const write = (next: string) => {
@@ -62,7 +63,7 @@ export function useSearchBox({ on, onLeave, onType }: { on: boolean; onLeave: ()
 
   return {
     text,
-    list: { id, at, words, types, products, all, total: data?.meta.total ?? 0, waiting: !data && !isError, failed: isError && !data, onPoint: setPicked, onPick: leave },
+    list: { id, at, words, types, products, all, total: data?.meta.total ?? 0, old, waiting: (!data && !isError) || (old && !products.length), failed: isError && !data, onPoint: setPicked, onPick: leave },
     field: {
       name: "q",
       type: "search",
@@ -105,6 +106,8 @@ interface SearchListProps {
   products: Product[];
   all?: string;
   total: number;
+  /** The products still belong to the words before. */
+  old: boolean;
   waiting: boolean;
   failed: boolean;
   onPoint: (row: number) => void;
@@ -114,7 +117,7 @@ interface SearchListProps {
 const Heading = ({ children }: { children: string }) => <p className="px-2.5 pt-1.5 pb-1 text-sm font-semibold text-dim">{children}</p>;
 
 /** The answers under a search field. */
-export function SearchList({ id, at, words, types, products, all, total, waiting, failed, onPoint, onPick }: SearchListProps) {
+export function SearchList({ id, at, words, types, products, all, total, old, waiting, failed, onPoint, onPick }: SearchListProps) {
   const row = (index: number) => ({
     id: `${id}-${index}`,
     role: "option",
@@ -123,7 +126,7 @@ export function SearchList({ id, at, words, types, products, all, total, waiting
     onPointerMove: () => at !== index && onPoint(index),
     onClick: onPick,
     className:
-      "group/row flex min-h-12 items-center gap-3 rounded-[0.8rem] border-[2.5px] border-transparent px-2 py-1.25 font-medium outline-none aria-selected:border-outline aria-selected:bg-[#ffc85c]",
+      "group/row flex min-h-12 items-center gap-3 rounded-[0.8rem] border-[2.5px] border-transparent px-2 py-1.25 font-medium outline-none transition-opacity aria-selected:border-outline aria-selected:bg-[#ffc85c] data-old:opacity-45",
   });
   const picture = "aspect-[4/3] w-15 shrink-0 rounded-[0.5rem] border-[2.5px] border-outline";
   return (
@@ -140,7 +143,7 @@ export function SearchList({ id, at, words, types, products, all, total, waiting
           </Link>
         ))}
         {products.map(({ id: key, slug, name, hue, thumbnail, seller, price }, i) => (
-          <Link key={key} href={`/products/${slug}`} {...row(types.length + i)} style={huedStyle(hue)}>
+          <Link key={key} href={`/products/${slug}`} {...row(types.length + i)} data-old={old || undefined} style={huedStyle(hue)}>
             <Image src={thumbnail} alt="" width={120} height={90} className={cn(picture, "bg-[oklch(0.8_0.1_var(--h))] object-cover")} />
             <span className="grid min-w-0 flex-1 leading-tight">
               <span className="line-clamp-2">{name}</span>
