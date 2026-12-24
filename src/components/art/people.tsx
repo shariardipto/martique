@@ -52,6 +52,17 @@ export const FoldSearching = (props: ArtProps) => (
   </Art>
 );
 
+/** Bit without arms and legs. */
+export const BitCase = ({ look }: { look: [number, number] }) => (
+  <>
+    <path d="M36 40q0-12 12-12h100l24 24v108q0 12-12 12H48q-12 0-12-12z" fill="url(#violet)" />
+    <path d="M66 28h68v38q0 6-6 6H72q-6 0-6-6z" fill="url(#steel)" />
+    <rect x={108} y={36} width={15} height={26} rx={3} fill={INK} />
+    <path d="M54 172V100q0-8 8-8h84q8 0 8 8v72z" fill="url(#cream)" />
+    <Face x={104} y={122} size={0.94} mouth="open" look={look} />
+  </>
+);
+
 /** Bit, an old floppy disk, as a part of a bigger drawing. */
 export const BitBody = ({ look = [-2, 1] }: { look?: [number, number] }) => (
   <>
@@ -62,11 +73,7 @@ export const BitBody = ({ look = [-2, 1] }: { look?: [number, number] }) => (
     <Glove x={16} y={56} flip />
     <Limb d="M170 116q22 12 18 34" color="#8f8bc8" />
     <Glove x={188} y={164} turn={180} flip />
-    <path d="M36 40q0-12 12-12h100l24 24v108q0 12-12 12H48q-12 0-12-12z" fill="url(#violet)" />
-    <path d="M66 28h68v38q0 6-6 6H72q-6 0-6-6z" fill="url(#steel)" />
-    <rect x={108} y={36} width={15} height={26} rx={3} fill={INK} />
-    <path d="M54 172V100q0-8 8-8h84q8 0 8 8v72z" fill="url(#cream)" />
-    <Face x={104} y={122} size={0.94} mouth="open" look={look} />
+    <BitCase look={look} />
   </>
 );
 
