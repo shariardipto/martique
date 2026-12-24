@@ -31,7 +31,7 @@ function RecentlyViewed() {
   return (
     <section>
       <h2 className="mb-6 font-groovy text-3xl tracking-normal">Recently viewed</h2>
-      <ProductGrid products={data.slice(0, 3)} />
+      <ProductGrid products={data.slice(0, 4)} className="lg:[&>li:nth-child(4)]:hidden" />
     </section>
   );
 }
@@ -57,7 +57,7 @@ function Shelf() {
               <li key={item.orderId + item.productId} className="w-44 shrink-0 snap-start sm:w-auto lg:max-xl:nth-4:hidden">
                 <ShelfBox thumbnail={item.thumbnail} hue={item.hue} eager={index < 2}>
                   <div className="flex min-h-13 flex-1 items-center px-3 py-1.5">
-                    <p className="line-clamp-2 text-[0.95rem] leading-tight font-bold">{item.name}</p>
+                    <p className="line-clamp-3 text-[0.95rem] leading-tight font-bold">{item.name}</p>
                   </div>
                   {item.available ? <DownloadButton front orderId={item.orderId} productId={item.productId} name={item.name} /> : <p className="mt-auto px-3 pb-2.5 text-sm text-danger">File no longer available</p>}
                 </ShelfBox>
@@ -114,7 +114,7 @@ export function BuyerOverview() {
                       <li key={order.id} className={row}>
                         <Image src={order.items[0]!.thumbnail} alt="" width={96} height={72} className={thumbnail} />
                         <div className="min-w-0 flex-1">
-                          <Link href={`/dashboard/buyer/purchases/${order.id}`} className="line-clamp-2 leading-snug font-semibold underline-offset-4 after:absolute after:inset-0 group-hover:underline">
+                          <Link href={`/dashboard/buyer/purchases/${order.id}`} className="line-clamp-3 leading-snug font-semibold underline-offset-4 after:absolute after:inset-0 group-hover:underline">
                             {order.items[0]!.name}
                             {order.items.length > 1 && ` and ${order.items.length - 1} more`}
                           </Link>
@@ -135,7 +135,7 @@ export function BuyerOverview() {
                       <li key={item.name + item.at} className={row}>
                         <Image src={item.thumbnail} alt="" width={96} height={72} className={thumbnail} />
                         <div className="min-w-0">
-                          <p className="line-clamp-2 leading-snug font-semibold">{item.name}</p>
+                          <p className="line-clamp-3 leading-snug font-semibold">{item.name}</p>
                           <p className="text-sm text-dim">{formatDateTime(item.at)}</p>
                         </div>
                       </li>

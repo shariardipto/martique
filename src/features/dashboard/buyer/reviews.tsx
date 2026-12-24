@@ -48,7 +48,7 @@ function WaitingForReview() {
         {(all ? data : data.slice(0, 6)).map((product) => (
           <li key={product.id} className="flex items-center gap-3 rounded-lg border-[2.5px] border-outline bg-[#fffaf0] p-3">
             <Image src={product.thumbnail} alt="" width={96} height={72} className="aspect-[4/3] w-18 shrink-0 rounded-md border-[2.5px] border-outline object-cover" />
-            <p className="line-clamp-2 min-w-0 flex-1 leading-snug font-semibold">{product.name}</p>
+            <p className="line-clamp-3 min-w-0 flex-1 leading-snug font-semibold">{product.name}</p>
             <ReviewDialog product={product}>
               <Button size="sm" variant="outline">
                 Review
@@ -98,7 +98,7 @@ export function MyReviews() {
           { head: "Date", cell: (review) => <span className="whitespace-nowrap">{formatDate(review.updatedAt)}</span> },
           {
             head: "Actions",
-            wide: "plain",
+            wide: "actions",
             cell: (review) =>
               review.removed ? null : (
                 <span className="flex gap-2">

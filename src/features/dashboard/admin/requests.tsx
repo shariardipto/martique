@@ -111,7 +111,7 @@ export function Applications() {
           },
           {
             head: "Actions",
-            wide: "plain",
+            wide: "actions",
             cell: (row) =>
               row.status === "pending" && (
                 <Decide path={`/admin/applications/${row.id}`} name={row.storeName} approved="Seller approved" rejected="Application rejected" effect="They can read your reason and apply again." />
@@ -152,7 +152,7 @@ export function Verifications() {
           { head: "Status", cell: (row) => <StatusBadge status={row.status} /> },
           {
             head: "Actions",
-            wide: "plain",
+            wide: "actions",
             cell: (row) =>
               row.status === "pending" && (
                 <Decide path={`/admin/verifications/${row.id}`} name={row.storeName} approved="Badge given" rejected="Request rejected" effect="They can read your reason and ask again." />

@@ -71,7 +71,7 @@ export function AdminOrders() {
           { head: "Status", cell: (order) => <StatusBadge status={order.orderStatus} /> },
           {
             head: "Details",
-            wide: "plain",
+            wide: "actions",
             cell: (order) => (
               <Button asChild size="sm" variant="outline">
                 <Link href={`/dashboard/admin/orders/${order.id}`}>View details</Link>
@@ -152,7 +152,7 @@ export function AdminPayments() {
               </div>
             ),
           },
-          { head: "Actions", wide: "plain", cell: (payment) => <CheckAgain payment={payment} /> },
+          { head: "Actions", wide: "actions", cell: (payment) => <CheckAgain payment={payment} /> },
         ]}
       />
     </>
@@ -193,7 +193,7 @@ export function AdminReviews() {
           { head: "Date", cell: (review) => <span className="whitespace-nowrap">{formatDate(review.createdAt)}</span> },
           {
             head: "Actions",
-            wide: "plain",
+            wide: "actions",
             cell: (review) =>
               !review.removed && (
                 <Ask

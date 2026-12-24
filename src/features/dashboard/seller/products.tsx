@@ -85,7 +85,7 @@ export function MyProducts() {
           { head: "Created", cell: (product) => <span className="whitespace-nowrap">{formatDate(product.createdAt)}</span> },
           {
             head: "Actions",
-            wide: "plain",
+            wide: "actions",
             cell: (product) => (
               <span className="flex gap-2">
                 <Button asChild size="sm" variant="outline">

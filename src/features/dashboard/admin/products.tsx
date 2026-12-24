@@ -78,7 +78,7 @@ export function AdminProducts() {
           { head: "Submitted", cell: (product) => <span className="whitespace-nowrap">{formatDate(product.createdAt)}</span> },
           {
             head: "Actions",
-            wide: "plain",
+            wide: "actions",
             cell: (product) => (
               <span className="flex items-center gap-2 @max-4xl:flex-wrap">
                 <Button asChild size="sm" variant="outline" className="@4xl:@max-[64rem]:hidden">

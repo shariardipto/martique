@@ -19,8 +19,8 @@ export interface Column<T> {
   head: string;
   cell: (row: T) => ReactNode;
   className?: string;
-  /** On a card it takes the full width. `plain`: also without its name above it. */
-  wide?: boolean | "plain";
+  /** On a card it takes the full width. `plain`: also without its name above it. `actions`: the buttons, at the end on the right. */
+  wide?: boolean | "plain" | "actions";
 }
 
 export interface TableFilter {
@@ -204,18 +204,18 @@ export function DataTable<T>({ path, columns, rowKey, rowHref, search, filters =
                   key={rowKey(row)}
                   onClick={(event) => openRow(event, row)}
                   className={cn(
-                    "transition-colors @4xl:border-t-2 @4xl:border-line/60 @4xl:hover:bg-[#fff1cf] @max-4xl:grid @max-4xl:grid-cols-2 @max-4xl:content-start @max-4xl:gap-x-4 @max-4xl:gap-y-3 @max-4xl:rounded-lg @max-4xl:border-[2.5px] @max-4xl:border-outline/85 @max-4xl:bg-[#fffaf0] @max-4xl:p-4",
+                    "transition-colors @4xl:border-t-2 @4xl:border-line/60 @4xl:hover:bg-[#fff1cf] @max-4xl:flex @max-4xl:flex-wrap @max-4xl:content-start @max-4xl:gap-x-4 @max-4xl:gap-y-3 @max-4xl:rounded-lg @max-4xl:border-[2.5px] @max-4xl:border-outline/85 @max-4xl:bg-[#fffaf0] @max-4xl:p-4",
                     rowHref && "cursor-pointer",
                   )}
                 >
                   {columns.map(({ head, cell, className, wide }) => (
                     <td
                       key={head}
-                      data-label={wide === "plain" ? undefined : head}
+                      data-label={typeof wide === "string" ? undefined : head}
                       className={cn(
                         "align-middle empty:hidden @4xl:px-3 @4xl:py-3 @4xl:first:pl-5 @4xl:last:pr-5 @4xl:empty:table-cell @max-4xl:min-w-0",
-                        wide && "@max-4xl:col-span-2",
-                        wide !== "plain" && "@max-4xl:before:mb-0.5 @max-4xl:before:block @max-4xl:before:text-xs @max-4xl:before:font-medium @max-4xl:before:text-dim @max-4xl:before:content-[attr(data-label)]",
+                        wide === "actions" ? "@max-4xl:ml-auto @max-4xl:self-end" : wide ? "@max-4xl:w-full" : "@max-4xl:w-[calc(50%-0.55rem)]",
+                        typeof wide !== "string" && "@max-4xl:before:mb-0.5 @max-4xl:before:block @max-4xl:before:text-xs @max-4xl:before:font-medium @max-4xl:before:text-dim @max-4xl:before:content-[attr(data-label)]",
                         className,
                       )}
                     >

@@ -166,7 +166,7 @@ export function SellerOverview() {
                         </span>
                         <Image src={product.thumbnail} alt="" width={96} height={72} className="aspect-[4/3] w-18 shrink-0 rounded-md border-[2.5px] border-outline object-cover" />
                         <div className="min-w-0 flex-1 leading-snug">
-                          <Link href={`/dashboard/seller/products/${product.id}`} className="line-clamp-2 font-semibold underline-offset-4 hover:underline">
+                          <Link href={`/dashboard/seller/products/${product.id}`} className="line-clamp-3 font-semibold underline-offset-4 hover:underline">
                             {product.name}
                           </Link>
                           <span className="text-sm text-dim">{product.sales} sold</span>

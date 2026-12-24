@@ -100,7 +100,7 @@ export function Users() {
           { head: "Registered", cell: (person) => <span className="whitespace-nowrap">{formatDate(person.createdAt)}</span> },
           {
             head: "Actions",
-            wide: "plain",
+            wide: "actions",
             cell: (person) => (
               <span className="flex gap-2">
                 <Button asChild size="sm" variant="outline">

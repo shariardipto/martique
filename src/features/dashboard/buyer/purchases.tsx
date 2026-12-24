@@ -56,7 +56,7 @@ export function Purchases() {
           { head: "Order", cell: (order) => <StatusBadge status={order.orderStatus} /> },
           {
             head: "Details",
-            wide: "plain",
+            wide: "actions",
             cell: (order) => (
               <Button asChild size="sm" variant="outline">
                 <Link href={`/dashboard/buyer/purchases/${order.id}`}>View details</Link>
