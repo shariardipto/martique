@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { Art, CREAM, Glove, INK, Limb, own, Shoe, type ArtProps } from "./kit";
 import { BitBody, BitCase } from "./people";
 
@@ -16,11 +17,19 @@ const Can = () => (
   </>
 );
 
-/** The string: cream with a dark line on both sides, so it shows on the sky and on the paper. */
-export const Cord = ({ d, fit }: { d: string; fit?: boolean }) =>
-  [8, 3].map((width, i) => <path key={width} d={d} stroke={i ? "#f6ebd8" : INK} strokeWidth={width} vectorEffect={fit ? "non-scaling-stroke" : undefined} />);
+/**
+ * The string, one line from can to can. It stretches with the space between them and keeps its thickness.
+ * Its box goes from the back of the lying can (58% down) to the back of Bit's can (at the top).
+ */
+export const Cord = ({ className }: { className?: string }) => (
+  <Art box="0 0 100 100" fit="none" className={cn("overflow-visible", className)}>
+    {[8.5, 3.5].map((width, i) => (
+      <path key={width} d="M0 58C12 115 88 122 100 0" stroke={i ? "#ffc85c" : INK} strokeWidth={width} vectorEffect="non-scaling-stroke" />
+    ))}
+  </Art>
+);
 
-/** Bit has picked up. The string starts at the left edge, at 82% of the height. */
+/** Bit has picked up. */
 export const BitOnPhone = (props: ArtProps) => (
   <Art box="0 0 260 250" {...props}>
     <Limb d="M134 196v38M174 196v38" color="#8f8bc8" />
@@ -28,7 +37,6 @@ export const BitOnPhone = (props: ArtProps) => (
     <Shoe x={176} y={240} flip color="url(#pink)" />
     <Limb d="M220 144q26 8 20 40" color="#8f8bc8" />
     <Glove x={238} y={196} turn={180} flip />
-    <Cord d="M28 128Q8 150 0 205" />
     <g transform="translate(50 30)">
       <BitCase look={[-5, 1]} />
     </g>
@@ -40,10 +48,9 @@ export const BitOnPhone = (props: ArtProps) => (
   </Art>
 );
 
-/** The other can, for the visitor. The string leaves at the right edge, at 82% of the height. */
+/** The other can, for the visitor. */
 export const FreeCan = (props: ArtProps) => (
   <Art box="0 0 120 110" {...props}>
-    <Cord d="M60 60q40 4 60 30" />
     <g transform="translate(50 56) rotate(-164) scale(1.15)">
       <Can />
     </g>
@@ -86,7 +93,7 @@ export const Stamp = (props: ArtProps) => (
         DHAKA
       </text>
       <text x={-6} y={106} fontSize={12}>
-        1000
+        1230
       </text>
     </g>
   </Art>

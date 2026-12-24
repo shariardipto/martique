@@ -19,10 +19,8 @@ export const metadata: Metadata = {
 /** Bit is on the phone, and the other can is for the visitor. One string between them, on every screen. */
 const Call = () => (
   <div aria-hidden className="relative z-10 mt-14 -mb-9 flex items-end sm:mt-4 lg:-mt-48 lg:-mb-14 lg:ml-[33rem]">
-    <FreeCan className="mb-3.5 w-18 shrink-0 sm:mb-6 sm:w-26" />
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" className="mb-1 h-6.5 flex-1 overflow-visible sm:mb-2 sm:h-10">
-      <Cord d="M0 0Q50 170 100 0" fit />
-    </svg>
+    <FreeCan className="mb-[15px] w-18 shrink-0 sm:mb-[25px] sm:w-26 lg:mb-[27px]" />
+    <Cord className="-z-1 -mr-[21px] mb-[18px] -ml-[26px] h-[59px] min-w-0 flex-1 sm:-mr-[31px] sm:mb-[28px] sm:-ml-[38px] sm:h-[91px] lg:-mr-[37px] lg:mb-[15px] lg:h-[125px]" />
     <div className="relative w-42 shrink-0 sm:w-64 lg:w-76">
       <BitOnPhone className="block w-full" />
       <Ringing className="absolute top-[36%] -left-[9%] w-[17%]" />
@@ -31,6 +29,7 @@ const Call = () => (
         Bit speaking!
         <svg viewBox="0 0 30 24" fill="#fffaf0" stroke={INK} strokeWidth={3} strokeLinejoin="round" className="absolute top-[58%] -right-5.5 w-6 overflow-visible">
           <path d="M2 2q14 2 26 14Q12 20 2 16" />
+          <path d="M-6 3.8h11v10.6h-11z" stroke="none" />
         </svg>
       </p>
     </div>
