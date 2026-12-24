@@ -14,7 +14,7 @@ import { dashboardOf, rememberVisitor, useUser } from "@/lib/auth/use-user";
 import { cn } from "@/lib/utils";
 import type { PhoneView } from "./phone-menu";
 import { Stroke, type NavItem } from "./stroke";
-import { UserAvatar, UserMenu } from "./user-menu";
+import { UserMenu } from "./user-menu";
 
 // Fetched when somebody is about to use them, so the pages themselves stay light.
 const loadPanel = () => import("./products-panel");
@@ -203,8 +203,7 @@ export function Navbar() {
           {quickSearch && (
             <>
               <QuickSearch className="mr-1.5 hidden lg:block" />
-              {/* The smallest phones have no room for it beside the bag. The menu has the same search. */}
-              <Button variant="ghost" size="icon" className={cn("lg:hidden", user && "max-[22.4rem]:hidden")} aria-label="Search" onPointerDown={() => void loadPhoneMenu()} onClick={(event) => openPhone("search", event.currentTarget)}>
+              <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Search" onPointerDown={() => void loadPhoneMenu()} onClick={(event) => openPhone("search", event.currentTarget)}>
                 <Search className="size-5.5" />
               </Button>
             </>
@@ -233,11 +232,9 @@ export function Navbar() {
             aria-expanded={Boolean(phone?.open)}
             onPointerDown={() => void loadPhoneMenu()}
             onClick={(event) => openPhone("menu", event.currentTarget)}
-            className="flex h-11 items-center rounded-full px-2.5 transition-colors hover:bg-ink/8 lg:hidden"
+            className="grid size-11 place-items-center rounded-full transition-colors hover:bg-ink/8 lg:hidden"
           >
-            {loading && <span className="for-member mr-1.5 -ml-2 block size-9 rounded-full bg-ink/15" />}
-            {user && <UserAvatar name={user.name} image={user.image} className="mr-1.5 -ml-2 size-9" />}
-            <svg viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" className="size-6">
+            <svg viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" className="size-6">
               <path d="M4 8h16M4 16h16" />
             </svg>
           </button>

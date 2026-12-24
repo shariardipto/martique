@@ -335,20 +335,24 @@ main:has(> .night:last-child) ~ footer .edge {
 
 /* The box that runs while a page loads, and Bit with his hammer when a page broke. */
 /* The menu of phones opens out of its button, and goes back into it. */
-@keyframes menu-in {
+@keyframes panel-in {
   from {
-    clip-path: circle(0 at calc(100% - 2.6rem) 2.25rem);
-  }
-  to {
-    clip-path: circle(150vmax at calc(100% - 2.6rem) 2.25rem);
+    translate: 100% 0;
   }
 }
-@keyframes menu-out {
-  from {
-    clip-path: circle(110vmax at calc(100% - 2.6rem) 2.25rem);
-  }
+@keyframes panel-out {
   to {
-    clip-path: circle(0 at calc(100% - 2.6rem) 2.25rem);
+    translate: 100% 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
   }
 }
 @keyframes line-down {
@@ -361,12 +365,6 @@ main:has(> .night:last-child) ~ footer .edge {
   from {
     translate: 0 4px;
     rotate: 0deg;
-  }
-}
-@keyframes line-up-in {
-  from {
-    translate: 0 1.2rem;
-    opacity: 0;
   }
 }
 @keyframes write {

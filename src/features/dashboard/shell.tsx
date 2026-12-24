@@ -4,11 +4,11 @@ import { ArrowLeft, LogOut, Menu, Search } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
+import { MenuAccount, MenuPanel } from "@/components/layout/menu-panel";
 import { roleNames, UserAvatar, UserMenu } from "@/components/layout/user-menu";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { Role } from "@/lib/auth/server";
 import { useLogout, useUser } from "@/lib/auth/use-user";
 import { cn } from "@/lib/utils";
@@ -36,8 +36,8 @@ const Count = ({ count, className }: { count?: number; className?: string }) =>
 interface SideMenuProps {
   role: Role;
   counts: Record<string, number>;
-  /** The menu is on the page twice: beside it, and in the sheet on phones. */
-  place: "side" | "sheet";
+  /** The menu is on the page twice: beside it, and in the panel on phones. */
+  place: "side" | "panel";
   onPick?: () => void;
 }
 
@@ -95,7 +95,7 @@ function PersonCard({ person }: { person: Person }) {
 }
 
 /** On phones the pages used most are always under the thumb. */
-function TabBar({ role, counts, onMenu }: { role: Role; counts: Record<string, number>; onMenu: () => void }) {
+function TabBar({ role, counts, onMenu }: { role: Role; counts: Record<string, number>; onMenu: (opener: HTMLElement) => void }) {
   const current = activeItem(role, usePathname());
   const tabs = menus[role].flatMap(({ items }) => items).filter(({ tab }) => tab);
   const elsewhere = Object.entries(counts).some(([href, count]) => count > 0 && !tabs.some((tab) => tab.href === href));
@@ -112,7 +112,7 @@ function TabBar({ role, counts, onMenu }: { role: Role; counts: Record<string, n
           {tab}
         </Link>
       ))}
-      <button type="button" aria-label="Open dashboard menu" onClick={onMenu} aria-current={current && !current.tab ? "page" : undefined} className={place}>
+      <button type="button" aria-label="Open dashboard menu" onClick={(event) => onMenu(event.currentTarget)} aria-current={current && !current.tab ? "page" : undefined} className={place}>
         <span className={bubble}>
           <Menu className="size-5" aria-hidden />
           {elsewhere && <span aria-hidden className="absolute -top-0.5 right-1 size-3 rounded-full border-2 border-char bg-[#ff8a57]" />}
@@ -127,7 +127,8 @@ export function DashboardShell({ person: first, children }: { person: Person; ch
   const { user } = useUser();
   // The server's answer is shown first. Profile changes then show up straight away.
   const person = user ? { ...first, name: user.name, image: user.image } : first;
-  const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState<{ open: boolean; opener?: HTMLElement }>({ open: false });
+  const closeMenu = useCallback(() => setMenu((now) => ({ ...now, open: false })), []);
   const [searching, setSearching] = useState(false);
   const { data: stats } = useStats(person.role);
   const counts = waitingFor(person.role, stats);
@@ -179,21 +180,16 @@ export function DashboardShell({ person: first, children }: { person: Person; ch
         </main>
       </div>
 
-      <TabBar role={person.role} counts={counts} onMenu={() => setOpen(true)} />
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="left" className="night w-[18.5rem] gap-5 overflow-y-auto border-r-[3px] border-outline bg-stage p-4">
-          <SheetHeader className="px-3 pt-1 pb-0">
-            <SheetTitle className="font-groovy text-2xl tracking-normal">Dashboard</SheetTitle>
-          </SheetHeader>
-          <SideMenu role={person.role} counts={counts} place="sheet" onPick={() => setOpen(false)} />
-          <Link href="/" className="flex items-center gap-3 px-3 font-medium underline-offset-4 hover:underline">
+      <TabBar role={person.role} counts={counts} onMenu={(opener) => setMenu({ open: true, opener })} />
+      <MenuPanel {...menu} onClose={closeMenu} title="Dashboard menu" foot={<MenuAccount person={person} onPick={closeMenu} />}>
+        {/* The rows reach a bit further out, so that their icons are in line with the name above. */}
+        <div className="-mx-3">
+          <SideMenu role={person.role} counts={counts} place="panel" onPick={closeMenu} />
+          <Link href="/" className="mt-4 flex h-12 items-center gap-2.5 rounded-lg px-3 font-medium text-dim">
             <ArrowLeft className="size-5" aria-hidden /> Back to the shop
           </Link>
-          <div className="mt-auto">
-            <PersonCard person={person} />
-          </div>
-        </SheetContent>
-      </Sheet>
+        </div>
+      </MenuPanel>
       <CommandMenu role={person.role} counts={counts} open={searching} onOpenChange={setSearching} />
     </div>
   );
