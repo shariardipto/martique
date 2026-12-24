@@ -18,7 +18,7 @@ export const answers = {
   refund: {
     question: "Can I get my money back?",
     answer: "Yes, if the file is broken or isn't what the page described. Write to us within 14 days, and we'll fix it or return your money.",
-    link: { href: "/terms", label: "Read the terms" },
+    link: { href: "/terms#refunds", label: "Read the terms" },
   },
   approval: {
     question: "How long does approval take?",

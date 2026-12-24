@@ -526,27 +526,6 @@ main:has(> .night:last-child) ~ footer .edge {
   }
 }
 
-/* Text of a product description or a legal page. */
-.prose-plain > * + * {
-  margin-top: 1em;
-}
-.prose-plain h2 {
-  margin-top: 2em;
-  font-size: 1.5rem;
-  font-weight: 800;
-}
-.prose-plain ul {
-  list-style: square;
-  padding-left: 1.25rem;
-}
-.prose-plain li + li {
-  margin-top: 0.4em;
-}
-.prose-plain a {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 /* The logo folds open and closed while a page loads. */
 @keyframes fold {
   0%,

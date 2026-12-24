@@ -10,6 +10,10 @@ interface PageSkyProps {
   children?: ReactNode;
   /** A drawing beside the title on computers. */
   art?: ReactNode;
+  /** The drawing is also there on phones, under the title, and everything is in the middle. */
+  artOnPhones?: boolean;
+  /** The colour of the hill, when the page doesn't start with paper. */
+  under?: string;
   className?: string;
 }
 
@@ -21,21 +25,21 @@ export const SkyRibbon = () => (
 );
 
 /** The top of every page: night sky, a rainbow in the colour of the page, a big title, and a hill into the paper below. */
-export function PageSky({ title, children, art, className }: PageSkyProps) {
+export function PageSky({ title, children, art, artOnPhones, under = SAND, className }: PageSkyProps) {
   return (
     // The strip of paper at the bottom hides a dark line on screens where the height is not a whole number of pixels.
-    <section className="night relative overflow-hidden bg-stage" style={{ backgroundImage: `linear-gradient(to top, ${SAND} 3px, transparent 3px)` }}>
+    <section className="night relative overflow-hidden bg-stage" style={{ backgroundImage: `linear-gradient(to top, ${under} 3px, transparent 3px)` }}>
       <SideStars />
       <Stars className="left-[62%] hidden w-[38%] lg:block" />
       <SkyRibbon />
       <div className={cn(container, "relative grid items-end gap-x-10 pt-10 sm:pt-16", Boolean(art) && "lg:grid-cols-[1fr_20rem]", className)}>
-        <div className="pb-4">
-          <h1 className="max-w-4xl text-[clamp(2.7rem,6vw,5.4rem)] leading-[0.98] text-balance">{title}</h1>
+        <div className={cn("pb-4", artOnPhones && "max-lg:text-center")}>
+          <h1 className={cn("max-w-4xl text-[clamp(2.7rem,6vw,5.4rem)] leading-[0.98] text-balance", artOnPhones && "max-lg:mx-auto")}>{title}</h1>
           {children}
         </div>
-        {art && <div className="relative z-10 -mb-12 hidden lg:block">{art}</div>}
+        {art && <div className={cn("relative z-10 -mb-12", artOnPhones ? "mt-3 max-lg:mx-auto sm:-mb-14 lg:-mb-16" : "hidden lg:block")}>{art}</div>}
       </div>
-      <Edge under={SAND} className="-mb-px sm:h-28 lg:h-[8vw]" />
+      <Edge under={under} className="-mb-px sm:h-28 lg:h-[8vw]" />
     </section>
   );
 }
