@@ -28,6 +28,8 @@ export function Providers({ children }: { children: ReactNode }) {
         <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
         <Toaster
           position="top-center"
+          // On phones a message is as wide as the screen, so it stays below the bar with the bag and the menu.
+          mobileOffset={{ top: 80 }}
           toastOptions={{
             classNames: {
               toast: "!rounded-lg !border-line !bg-surface !font-sans !text-ink !shadow-xl",
