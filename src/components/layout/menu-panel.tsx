@@ -3,12 +3,19 @@
 import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { Dialog } from "radix-ui";
-import { useEffect, type ReactNode, type RefObject } from "react";
+import { useEffect, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import type { Role } from "@/lib/auth/server";
 import { useLogout } from "@/lib/auth/use-user";
 import { roleNames, UserAvatar } from "./user-menu";
+
+/** The middle of the button, counted from the right edge, where the menu is. */
+function middleOf(button?: HTMLElement | null) {
+  if (!button) return "calc(100% - 2.1rem) 2.25rem";
+  const { left, top, width, height } = button.getBoundingClientRect();
+  return `calc(100% - ${document.documentElement.clientWidth - left - width / 2}px) ${top + height / 2}px`;
+}
 
 interface MenuPanelProps {
   open: boolean;
@@ -16,7 +23,7 @@ interface MenuPanelProps {
   title: string;
   /** Gets the focus when the menu opens. Without it, the menu itself does. */
   first?: RefObject<HTMLElement | null>;
-  /** Gets the focus back when the menu closes. */
+  /** The button the menu grows out of. It gets the focus back when the menu closes. */
   opener?: HTMLElement | null;
   /** Always in sight, under the links. */
   foot?: ReactNode;
@@ -36,11 +43,12 @@ export function MenuPanel({ open, onClose, title, first, opener, foot, children 
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/55 data-[state=closed]:animate-[fade-out_220ms_ease-in_forwards] data-[state=open]:animate-[fade-in_260ms_ease-out]" />
+        <Dialog.Overlay className="fixed inset-0 z-50 data-[state=closed]:animate-[fade-out_220ms_ease-in_forwards] data-[state=open]:animate-[fade-in_260ms_ease-out] sm:bg-black/55" />
         <Dialog.Content
           data-lenis-prevent
           aria-describedby={undefined}
-          className="night fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-stage outline-none data-[state=closed]:animate-[panel-out_220ms_ease-in_forwards] data-[state=open]:animate-[panel-in_340ms_cubic-bezier(0.2,0.8,0.2,1)] sm:w-[25rem] sm:border-l-[3px] sm:border-outline"
+          style={{ "--at": middleOf(opener) } as CSSProperties}
+          className="night fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-stage outline-none data-[state=closed]:animate-[menu-out_260ms_ease-in_forwards] data-[state=open]:animate-[menu-in_480ms_cubic-bezier(0.3,0.7,0.2,1)] sm:w-[25rem] sm:border-l-[3px] sm:border-outline"
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             (first?.current ?? (event.currentTarget as HTMLElement | null))?.focus();

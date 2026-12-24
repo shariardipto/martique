@@ -201,13 +201,14 @@ html[data-visitor="admin"] .for-shopper {
   display: none !important;
 }
 
-/* A brush paints under the link you point at. Without that, it is under the page you are on. */
+/* A brush paints under the page you are on. In a `.strokes` menu it moves to the link you point at. */
 .stroke-brush {
   scale: 0 1;
   transform-origin: right;
   transition: scale 340ms cubic-bezier(0.3, 0.8, 0.2, 1);
 }
-.strokes a:is(:hover, :focus-visible, [aria-current="page"], [data-open]) .stroke-brush {
+a[aria-current="page"] .stroke-brush,
+.strokes a:is(:hover, :focus-visible, [data-open]) .stroke-brush {
   scale: 1 1;
   transform-origin: left;
 }
@@ -335,14 +336,27 @@ main:has(> .night:last-child) ~ footer .edge {
 
 /* The box that runs while a page loads, and Bit with his hammer when a page broke. */
 /* The menu of phones opens out of its button, and goes back into it. */
-@keyframes panel-in {
+/* The menu of phones grows out of the button that opened it (`--at`), and goes back into it. */
+@keyframes menu-in {
   from {
-    translate: 100% 0;
+    clip-path: circle(0 at var(--at));
+  }
+  to {
+    clip-path: circle(150vmax at var(--at));
   }
 }
-@keyframes panel-out {
+@keyframes menu-out {
+  from {
+    clip-path: circle(110vmax at var(--at));
+  }
   to {
-    translate: 100% 0;
+    clip-path: circle(0 at var(--at));
+  }
+}
+@keyframes link-in {
+  from {
+    translate: 0 1.2rem;
+    opacity: 0;
   }
 }
 @keyframes fade-in {

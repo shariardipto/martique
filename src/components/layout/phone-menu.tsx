@@ -26,7 +26,8 @@ interface PhoneMenuProps {
   onClose: () => void;
 }
 
-const more = [
+/** The second group, a gap under the first. */
+const more: NavItem[] = [
   { href: "/finder", label: "Product finder" },
   { href: "/compare", label: "Compare" },
   { href: "/about", label: "About" },
@@ -112,52 +113,46 @@ export default function PhoneMenu({ open, view, opener, links, isActive, onClose
         </div>
       ) : (
         <>
-          <nav aria-label="Main" className="strokes mt-3">
-            <ul>
-              {links.map(({ href, label }) => {
-                const products = href === "/explore";
-                return (
-                  <li key={href} className="border-b-2 border-ink/12">
-                    <div className="flex items-center">
-                      <Link href={href} onClick={onClose} aria-current={isActive(href) ? "page" : undefined} className="flex h-[clamp(3.25rem,7.4svh,3.9rem)] flex-1 items-center font-groovy text-[clamp(1.45rem,6.7vw,1.7rem)] leading-none whitespace-nowrap">
-                        <span className="relative">
-                          {label}
-                          <Stroke className="-bottom-2 h-2" />
-                        </span>
-                      </Link>
-                      {products && (
-                        <button
-                          type="button"
-                          aria-label="Product types"
-                          aria-expanded={typesOpen}
-                          aria-controls="phone-types"
-                          onClick={() => setTypes(!typesOpen)}
-                          className="-mr-1 grid size-11 place-items-center rounded-full"
-                        >
-                          <span className={cn("grid size-9 place-items-center rounded-full transition-colors", typesOpen ? "bg-ink text-stage" : "bg-ink/12")}>
-                            <ChevronDown className={cn("size-5 transition-transform duration-300", typesOpen && "-rotate-180")} strokeWidth={2.4} aria-hidden />
+          <nav aria-label="Main" className="mt-3 grid gap-8">
+            {[links, more].map((group, g) => (
+              <ul key={g}>
+                {group.map(({ href, label }, i) => {
+                  const products = href === "/explore";
+                  return (
+                    <li key={href} style={{ animationDelay: `${110 + (g * links.length + i) * 40}ms` }} className="border-b-2 border-ink/12 motion-safe:animate-[link-in_420ms_cubic-bezier(0.2,0.9,0.3,1.2)_both]">
+                      <div className="flex items-center">
+                        <Link href={href} onClick={onClose} aria-current={isActive(href) ? "page" : undefined} className="flex h-[clamp(3.1rem,6.6svh,3.75rem)] flex-1 items-center font-groovy text-[clamp(1.4rem,6.4vw,1.65rem)] leading-none whitespace-nowrap">
+                          <span className="relative">
+                            {label}
+                            <Stroke className="-bottom-2 h-2" />
                           </span>
-                        </button>
-                      )}
-                    </div>
-                    {products && <Types id="phone-types" open={typesOpen} onPick={onClose} />}
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-
-          <ul className="mt-4 grid grid-cols-2 gap-x-2">
-            {more.map(({ href, label }) => (
-              <li key={href}>
-                <Link href={href} onClick={onClose} aria-current={isActive(href) ? "page" : undefined} className="flex h-11 items-center font-medium text-dim aria-[current=page]:text-ink">
-                  {label}
-                </Link>
-              </li>
+                        </Link>
+                        {products && (
+                          <button
+                            type="button"
+                            aria-label="Product types"
+                            aria-expanded={typesOpen}
+                            aria-controls="phone-types"
+                            onClick={() => setTypes(!typesOpen)}
+                            className="-mr-1 grid size-11 place-items-center rounded-full"
+                          >
+                            <span className={cn("grid size-9 place-items-center rounded-full transition-colors", typesOpen ? "bg-ink text-stage" : "bg-ink/12")}>
+                              <ChevronDown className={cn("size-5 transition-transform duration-300", typesOpen && "-rotate-180")} strokeWidth={2.4} aria-hidden />
+                            </span>
+                          </button>
+                        )}
+                      </div>
+                      {products && <Types id="phone-types" open={typesOpen} onPick={onClose} />}
+                    </li>
+                  );
+                })}
+              </ul>
             ))}
-          </ul>
-          {/* Stands on the line at the bottom, where there is room. */}
-          {!typesOpen && <Fold className="pointer-events-none mt-auto -mb-6 w-24 shrink-0 self-end max-[21rem]:hidden [@media(max-height:42rem)]:hidden" />}
+          </nav>
+          {/* Stands on the line at the bottom, if there is room left. */}
+          <div className="pointer-events-none -mb-6 flex min-h-0 flex-1 items-end justify-end [container-type:size]">
+            <Fold className="hidden w-24 [@container(min-height:7rem)]:block" />
+          </div>
         </>
       )}
     </MenuPanel>
