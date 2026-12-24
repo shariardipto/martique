@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 const marketplace = [
   { href: "/", label: "Home" },
   { href: "/explore", label: "Explore Products" },
+  { href: "/compare", label: "Compare Products" },
   { href: "/become-a-seller", label: "Become a Seller" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
