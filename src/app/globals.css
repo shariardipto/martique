@@ -216,6 +216,42 @@ main:has(> .night:last-child) ~ footer .edge {
   box-shadow: -5px 5px 0 var(--outline);
 }
 
+/* On the smallest phones the words in a field would not fit. */
+@layer base {
+  @media (max-width: 21.99rem) {
+    input::placeholder {
+      font-size: 0.85em;
+    }
+  }
+}
+
+/* The product types on a narrow screen: four on a shelf, eight on tablets. The first one of a shelf draws the board for the whole shelf. */
+.shelves > li {
+  position: relative;
+}
+@media (max-width: 63.99rem) {
+  .shelves > li::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: -100vw;
+    width: 300vw;
+    height: 68px;
+    border-block: 3px solid var(--outline);
+    background: linear-gradient(#f6d6a5 9px, var(--outline) 9px 12px, #e9b878 12px);
+  }
+}
+@media (max-width: 47.99rem) {
+  .shelves > li:not(:nth-child(4n + 1))::before {
+    display: none;
+  }
+}
+@media (min-width: 48rem) {
+  .shelves > li:not(:nth-child(8n + 1))::before {
+    display: none;
+  }
+}
+
 /* Rows of boxes on conveyor belts. The first box of a row draws the belt for the whole row. */
 .belts > li {
   position: relative;
@@ -241,14 +277,14 @@ main:has(> .night:last-child) ~ footer .edge {
   background: var(--belt) center / 88px 66px repeat-x;
 }
 @media (max-width: 39.99rem) {
-  .belts.dense > li {
+  .belts > li {
     padding-bottom: 42px;
   }
-  .belts.dense > li::after {
+  .belts > li::after {
     height: 42px;
     background-size: 56px 42px;
   }
-  .belts.dense > li:not(:nth-child(2n + 1))::after {
+  .belts > li:not(:nth-child(2n + 1))::after {
     display: none;
   }
 }

@@ -49,7 +49,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
             <SearchBar />
             <p className="mt-4 text-center max-sm:text-[0.95rem] lg:text-right">
               Can&apos;t find the right word?{" "}
-              <Link href="/finder" className="font-semibold underline underline-offset-4">
+              <Link href="/finder" className="font-semibold whitespace-nowrap underline underline-offset-4">
                 Ask the assistant
               </Link>
             </p>
@@ -66,7 +66,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
           <Results>
             {products.length ? (
               <>
-                <ProductGrid key={toQuery(filters)} products={products} belts dense className="riding mt-9" />
+                <ProductGrid key={toQuery(filters)} products={products} belts className="riding mt-9" />
                 <div className="mt-14">
                   <Pagination page={meta.page} totalPages={meta.totalPages} href={(page) => `${exploreHref(filters, { page: page > 1 ? String(page) : undefined })}#products`} />
                 </div>

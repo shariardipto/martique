@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { useCompare } from "./use-compare";
 import { useSaved, useShop } from "./use-shop";
 
-const round = "@max-3xs:size-8 bg-surface/92 shadow-sm backdrop-blur-sm hover:bg-surface";
+const round = "bg-surface/92 shadow-sm backdrop-blur-sm hover:bg-surface @max-3xs:border-[2.5px] @max-3xs:border-outline @max-3xs:bg-surface @max-3xs:shadow-none";
 
 export function WishlistButton({ product, className }: { product: Pick<Product, "id" | "name">; className?: string }) {
   const { wishlist, canShop } = useShop();
@@ -48,7 +48,7 @@ export function CompareButton({ product, className }: { product: Pick<Product, "
           size="icon-sm"
           aria-label={`${label}: ${product.name}`}
           aria-pressed={chosen}
-          className={cn(round, chosen && "bg-ink text-surface hover:bg-ink", className)}
+          className={cn(round, chosen && "bg-ink text-surface hover:bg-ink hover:text-surface @max-3xs:bg-ink", className)}
           onClick={() => toggle(product)}
         >
           <Scale />

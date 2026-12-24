@@ -68,7 +68,7 @@ function Popular() {
   if (!products?.length) return null;
   return (
     <Below title="What others are buying">
-      <ProductGrid products={products} belts dense className="lg:[&>li:nth-child(4)]:hidden" />
+      <ProductGrid products={products} belts className="lg:[&>li:nth-child(4)]:hidden" />
     </Below>
   );
 }

@@ -120,7 +120,7 @@ function Bag({ product, index, on, show }: { product: Product; index: number; on
             <Image src={product.thumbnail} alt="" fill sizes={`(min-width: 64rem) ${w}px, ${first ? 340 : 90}px`} className="object-cover" />
           </div>
           <div className={cn("min-w-0", first ? "mt-2" : "max-lg:flex-1 lg:mt-2")}>
-            <h3 className={cn("leading-tight font-bold", first ? "truncate text-xl" : "max-[23.9rem]:truncate min-[24rem]:max-xl:line-clamp-2 xl:truncate xl:text-xl", small && "lg:max-xl:text-sm xl:text-base")}>
+            <h3 className={cn("leading-tight font-bold", first ? "truncate text-xl" : "max-[23.9rem]:truncate max-[23.9rem]:text-[0.92rem] min-[24rem]:max-xl:line-clamp-2 xl:truncate xl:text-xl", small && "lg:max-xl:text-sm xl:text-base")}>
               <Link href={`/products/${product.slug}`} title={product.name} className="outline-none after:absolute after:inset-0">
                 {product.name}
               </Link>

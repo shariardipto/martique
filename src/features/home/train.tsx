@@ -21,7 +21,7 @@ const WAGON = "w-60 sm:w-76";
 const Plate = ({ name, count }: { name: string; count?: number }) => (
   <span className="absolute top-[63.2%] left-[18.8%] flex h-[13.4%] w-[62.4%] flex-col items-center justify-center rounded-md px-1 text-center outline-offset-[0.6rem] outline-char group-focus-visible:outline-4">
     <span className="max-w-full truncate text-[0.83rem] leading-tight font-bold sm:text-[1.02rem]">{name}</span>
-    {count !== undefined && <span className="text-[0.68rem] leading-tight font-semibold text-char/70 sm:text-[0.8rem]">{count ? plural(count, "product") : "Coming soon"}</span>}
+    {count !== undefined && <span className="text-[0.72rem] leading-tight font-semibold text-char/80 sm:text-[0.8rem]">{count ? plural(count, "product") : "Coming soon"}</span>}
   </span>
 );
 

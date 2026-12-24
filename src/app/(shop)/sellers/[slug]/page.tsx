@@ -2,11 +2,11 @@ import { Mail } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { UserAvatar } from "@/components/layout/user-menu";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
 import { container, SectionHeading } from "@/components/shared/section";
 import { PageSky } from "@/components/shared/page-sky";
+import { findLook, Portrait } from "@/features/products/maker";
 import { ProductGrid } from "@/features/products/product-card";
 import { VerifiedBadge } from "@/features/sellers/verified-badge";
 import { ApiError, publicApi } from "@/lib/api";
@@ -34,8 +34,9 @@ const linkNames = { website: "Website", x: "X", dribbble: "Dribbble", github: "G
 export default async function SellerPage({ params, searchParams }: PageProps<"/sellers/[slug]">) {
   const { slug } = await params;
   const page = Math.max(1, Number((await searchParams).page) || 1);
-  const [store, products] = await Promise.all([
+  const [store, look, products] = await Promise.all([
     getStore(slug),
+    findLook(slug),
     publicApi<Page<Product>>(`/products?seller=${encodeURIComponent(slug)}&sort=popular&page=${page}`, { revalidate: 0 }),
   ]);
   const links = Object.entries(store.links).filter(([, url]) => url) as [keyof typeof linkNames, string][];
@@ -51,11 +52,11 @@ export default async function SellerPage({ params, searchParams }: PageProps<"/s
       <PageHue hue={store.hue} />
       <PageSky
         title={
-          <span className="flex flex-wrap items-center gap-x-5 gap-y-4">
-            <UserAvatar name={store.name} image={store.image} className="size-20 border-[3px] border-cream text-3xl sm:size-28" />
-            <span className="flex items-center gap-3">
+          <span className="group flex items-center gap-x-2 sm:gap-x-4">
+            <Portrait image={store.image} look={look} className="-my-3 -ml-4 size-28 sm:-ml-6 sm:size-44" />
+            <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
               {store.name}
-              {store.verified && <VerifiedBadge className="[&_svg]:size-8" />}
+              {store.verified && <VerifiedBadge className="[&_svg]:size-7 sm:[&_svg]:size-8" />}
             </span>
           </span>
         }
@@ -77,11 +78,11 @@ export default async function SellerPage({ params, searchParams }: PageProps<"/s
             </li>
           ))}
         </ul>
-        <dl className="mt-8 flex max-w-2xl flex-wrap gap-x-10 gap-y-4">
+        <dl className="mt-7 grid grid-cols-2 gap-x-4 gap-y-4 sm:mt-8 sm:flex sm:flex-wrap sm:gap-x-10">
           {facts.map(([value, label]) => (
             <div key={label} className="flex flex-col-reverse">
               <dt>{label}</dt>
-              <dd className="text-3xl font-bold">{value}</dd>
+              <dd className="text-xl font-bold min-[22rem]:text-2xl sm:text-3xl">{value}</dd>
             </div>
           ))}
         </dl>

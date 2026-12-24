@@ -266,7 +266,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
       <div id="till-end" />
       {related.length > 0 && (
         <Section title={`More ${shelfName}`} className="pt-12 sm:pt-12">
-          <ProductGrid products={related.slice(0, 3)} belts dense>
+          <ProductGrid products={related.slice(0, 3)} belts>
             <li className={cn(related.length > 2 && "lg:hidden")}>
               <div className="group relative flex h-full flex-col items-center justify-end text-center">
                 <p className="text-dim max-sm:text-sm">There&apos;s more</p>

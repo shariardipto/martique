@@ -43,11 +43,11 @@ export function BuyBar({ product }: { product: Product }) {
           animate={{ y: 0 }}
           exit={{ y: 130 }}
           transition={{ duration: 0.3, ease: [0.2, 0.7, 0.2, 1] }}
-          className={cn("sticker fixed inset-x-3 z-30 mx-auto flex max-w-2xl items-center gap-3 rounded-[1.3rem] bg-surface p-2.5 max-[24rem]:pl-4 sm:gap-4", items.length ? "bottom-24" : "bottom-3")}
+          className={cn("sticker fixed inset-x-3 z-30 mx-auto flex max-w-2xl items-center gap-3 rounded-[1.3rem] bg-surface p-2.5 max-[24rem]:pl-4 sm:gap-4", items.length ? "bottom-20.5 sm:bottom-24" : "bottom-3")}
         >
           <Image src={product.thumbnail} alt="" width={72} height={54} className="h-12 w-16 shrink-0 rounded-lg border-[2.5px] border-outline object-cover max-[24rem]:hidden" />
           <div className="min-w-0 flex-1 leading-tight">
-            <p className="truncate font-bold max-sm:text-sm">{product.name}</p>
+            <p className="line-clamp-2 font-bold max-sm:text-sm max-sm:leading-tight sm:truncate">{product.name}</p>
             <Price price={product.price} className="text-lg max-sm:[&_s]:hidden" />
           </div>
           {state === "owned" ? (
