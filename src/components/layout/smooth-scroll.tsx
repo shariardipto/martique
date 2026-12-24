@@ -35,6 +35,8 @@ export function SmoothScroll() {
   useEffect(() => {
     const main = document.getElementById("content");
     if (!main) return;
+    // Seen awake once before: React sometimes starts over with a part, and then it still has to look untouched.
+    const settled = new WeakSet<Element>();
     let tries = 0;
     let later = 0;
     const near = new IntersectionObserver(
@@ -42,8 +44,11 @@ export function SmoothScroll() {
         // The parts of a page wake up one after the other. Until then they have to stay exactly as the server sent them.
         let asleep = false;
         for (const { target, isIntersecting } of entries) {
-          if (awake(target)) target.toggleAttribute("data-away", !isIntersecting);
-          else asleep = true;
+          if (settled.has(target)) target.toggleAttribute("data-away", !isIntersecting);
+          else {
+            asleep = true;
+            if (awake(target)) settled.add(target);
+          }
         }
         if (!asleep || tries++ > 40) return;
         clearTimeout(later);
