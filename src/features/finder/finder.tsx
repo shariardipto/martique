@@ -135,8 +135,8 @@ export function Finder({ recolour = false, children }: { recolour?: boolean; chi
             placeholder="Describe what you're making, who it's for and how it should feel"
             className="relative min-h-22 resize-none border-0 bg-transparent text-lg focus-visible:ring-0 sm:text-xl"
           />
-          <div className="relative flex items-center justify-between gap-3 p-1 pl-3.5">
-            <span className="text-sm whitespace-nowrap text-dim tabular-nums">{text ? `${text.length}/300` : "Any language"}</span>
+          <div className="relative flex items-center justify-between gap-3 p-1 pl-3.5 max-[22rem]:justify-end">
+            <span className="text-sm whitespace-nowrap text-dim tabular-nums max-[22rem]:sr-only">{text ? `${text.length}/300` : "Any language"}</span>
             <Button type="submit" size="lg" disabled={ask.isPending} className="max-sm:h-11 max-sm:px-4.5 max-sm:text-[0.95rem] disabled:opacity-100">
               {ask.isPending ? <Loader2 className="animate-spin" /> : <Sparkles />}
               {ask.isPending ? "Looking" : "Find products"}

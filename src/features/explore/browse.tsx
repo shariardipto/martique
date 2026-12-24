@@ -3,7 +3,7 @@
 import { ArrowDownUp, ArrowRight, SlidersHorizontal, Star, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createContext, use, useEffect, useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
+import { createContext, use, useOptimistic, useState, useTransition, type ReactNode } from "react";
 import { Crate, FoldHands, FoldPeek, Valance } from "@/components/art/counter";
 import { ProductArt } from "@/components/art/objects";
 import { SearchForm } from "@/components/shared/search-form";
@@ -52,28 +52,19 @@ export function SearchBar() {
   );
 }
 
-/** Every product type stands on the counter. The chosen one is in the light. */
+/** Every product type stands on the counter, and the chosen one is in the light. A narrow screen has shelves instead (`.shelves` in globals.css), so nothing hides beside it. */
 export function TypeCounter({ categories }: { categories: Category[] }) {
   const { filters, go } = useBrowse();
-  const row = useRef<HTMLUListElement>(null);
   const chosen = filters.category;
-
-  // On phones the row scrolls sideways: keep the chosen one in the middle.
-  useEffect(() => {
-    const list = row.current!;
-    const item = list.querySelector<HTMLElement>("[aria-current]")?.parentElement;
-    if (item && list.scrollWidth > list.clientWidth) list.scrollTo({ left: item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2, behavior: "smooth" });
-  }, [chosen]);
-
   const items = [{ slug: undefined, name: "Everything", hue: undefined, art: <Crate className="size-full" /> }, ...categories.map(({ slug, name, hue, object }) => ({ slug, name, hue, art: <ProductArt kind={object} className="size-full" /> }))];
   return (
-    <nav aria-label="Product types" data-turn="" className="relative">
-      <div aria-hidden className="absolute inset-x-0 bottom-0 h-22 border-y-[3px] border-outline bg-[#e9b878]">
+    <nav aria-label="Product types" data-turn="" className="relative max-lg:overflow-x-clip">
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-22 border-y-[3px] border-outline bg-[#e9b878] max-lg:hidden">
         <div className="h-4 border-b-[3px] border-outline/80 bg-[#f6d6a5]" />
       </div>
-      <ul ref={row} className={cn(container, "relative flex overflow-x-auto pt-9 [scrollbar-width:none] lg:grid lg:auto-cols-fr lg:grid-flow-col lg:overflow-visible")}>
+      <ul className={cn(container, "shelves relative grid grid-cols-4 px-1 pt-4 sm:px-1 md:grid-cols-8 lg:auto-cols-fr lg:px-8 lg:grid-flow-col lg:grid-cols-none lg:pt-9")}>
         {items.map(({ slug, name, hue, art }) => (
-          <li key={name} className="shrink-0">
+          <li key={name}>
             <Link
               href={exploreHref(filters, { category: slug })}
               scroll={false}
@@ -83,11 +74,11 @@ export function TypeCounter({ categories }: { categories: Category[] }) {
               }}
               aria-current={chosen === slug ? "page" : undefined}
               style={hue === undefined ? undefined : huedStyle(hue)}
-              className="group/type relative flex w-29 flex-col items-center outline-none lg:w-auto"
+              className="group/type relative flex h-full flex-col items-center justify-end outline-none max-lg:px-0.5 max-lg:pt-4"
             >
-              <span aria-hidden className="absolute top-1 left-1/2 size-28 -translate-x-1/2 scale-60 rounded-full bg-[#ffc85c]/20 [clip-path:inset(-1.5rem_-1.5rem_41%_-1.5rem)] opacity-0 shadow-[0_0_0_18px_rgb(255_200_92/0.12)] transition-[scale,opacity] duration-500 group-aria-[current=page]/type:scale-100 group-aria-[current=page]/type:opacity-100 lg:size-32" />
-              <span className="relative block h-22 w-[6.4rem] origin-bottom transition-transform duration-500 ease-[cubic-bezier(0.3,1.7,0.5,1)] group-hover/type:-translate-y-2 group-hover/type:-rotate-3 group-aria-[current=page]/type:scale-115 lg:h-25 lg:w-29">{art}</span>
-              <span className="relative mt-3.5 mb-2.5 flex h-11 items-center justify-center rounded-lg border-[2.5px] border-char bg-[#fffaf0] px-2.5 text-center text-[0.9rem] leading-[1.1] lg:max-xl:px-2 lg:max-xl:text-[0.83rem] font-semibold text-balance text-char transition-colors group-hover/type:bg-[#ffe9bd] group-focus-visible/type:outline-3 group-focus-visible/type:outline-offset-2 group-focus-visible/type:outline-char group-aria-[current=page]/type:bg-[oklch(0.8_0.145_var(--h))]">
+              <span aria-hidden className="absolute bottom-0 left-1/2 size-24 -translate-x-1/2 scale-60 rounded-full bg-[#ffc85c]/20 [clip-path:inset(-1.5rem_-1.5rem_41%_-1.5rem)] opacity-0 shadow-[0_0_0_10px_rgb(255_200_92/0.12)] transition-[scale,opacity] duration-500 group-aria-[current=page]/type:scale-100 group-aria-[current=page]/type:opacity-100 max-lg:mb-4 lg:top-1 lg:bottom-auto lg:size-32 lg:shadow-[0_0_0_18px_rgb(255_200_92/0.12)]" />
+              <span className="relative block aspect-[22/19] w-[80%] max-w-[6.4rem] origin-bottom transition-transform duration-500 ease-[cubic-bezier(0.3,1.7,0.5,1)] group-hover/type:-translate-y-2 group-hover/type:-rotate-3 group-aria-[current=page]/type:scale-112 lg:h-25 lg:w-29 lg:max-w-none lg:group-aria-[current=page]/type:scale-115">{art}</span>
+              <span className="relative mt-2.5 mb-1.75 flex h-10 w-full items-center justify-center rounded-md border-2 border-char bg-[#fffaf0] text-center text-[clamp(0.65rem,3.06vw,0.9rem)] leading-[1.1] font-semibold tracking-tight md:text-[0.78rem] lg:tracking-normal lg:text-[0.83rem] lg:mt-3.5 lg:mb-2.5 lg:h-11 lg:w-auto lg:rounded-lg lg:border-[2.5px] lg:px-2 xl:px-2.5 xl:text-[0.9rem] text-balance text-char transition-colors group-hover/type:bg-[#ffe9bd] group-focus-visible/type:outline-3 group-focus-visible/type:outline-offset-2 group-focus-visible/type:outline-char group-aria-[current=page]/type:bg-[oklch(0.8_0.145_var(--h))]">
                 {name}
               </span>
             </Link>
@@ -196,7 +187,7 @@ interface PickProps {
 function Pick({ label, value, options, any, icon, className, onChange }: PickProps) {
   return (
     <Select value={value ?? ANY} onValueChange={(next) => onChange(next === ANY ? undefined : next)}>
-      <SelectTrigger aria-label={label} className={cn("gap-2 rounded-full border-[2.5px] pr-4 pl-4.5 font-medium *:data-[slot=select-value]:mr-auto data-[size=default]:h-12 max-[22rem]:pr-3 max-[22rem]:pl-4 max-[22rem]:text-sm", className)}>
+      <SelectTrigger aria-label={label} className={cn("gap-2 rounded-full border-[2.5px] pr-4 pl-4.5 font-medium *:data-[slot=select-value]:mr-auto data-[size=default]:h-12 max-[24.2rem]:pr-3 max-[24.2rem]:pl-4 max-[24.2rem]:text-sm", className)}>
         {icon}
         <SelectValue />
       </SelectTrigger>
@@ -248,8 +239,8 @@ export function Toolbar({ total }: { total: number }) {
         <Pick label="File type" value={type} any="Any file type" options={fileTypes.map((value) => ({ value, label: value }))} className="hidden lg:flex" onChange={(next) => go({ type: next })} />
         <Sheet>
           <SheetTrigger asChild>
-            <Button variant="outline" className="h-12 grow text-base max-[22rem]:px-3 max-[22rem]:text-sm lg:hidden">
-              <SlidersHorizontal aria-hidden className="max-[22rem]:hidden" /> Filters
+            <Button variant="outline" className="h-12 grow text-base max-[24.2rem]:px-3 max-[24.2rem]:text-sm lg:hidden">
+              <SlidersHorizontal aria-hidden className={active > 0 ? "max-[26rem]:hidden" : "max-[24.2rem]:hidden"} /> Filters
               {active > 0 && <span className="grid size-6 place-items-center rounded-full border-2 border-outline bg-pop text-sm">{active}</span>}
             </Button>
           </SheetTrigger>
@@ -292,8 +283,8 @@ export function Toolbar({ total }: { total: number }) {
           label="Sort by"
           value={filters.sort ?? "newest"}
           options={sorts}
-          icon={<ArrowDownUp aria-hidden className="size-4 max-[22rem]:hidden" />}
-          className="max-lg:grow max-[22rem]:px-3 max-[22rem]:text-sm"
+          icon={<ArrowDownUp aria-hidden className="size-4 max-[26rem]:hidden" />}
+          className="max-lg:min-w-0 max-lg:grow-[8] max-lg:basis-40 max-[24.2rem]:px-3 max-[24.2rem]:text-sm"
           onChange={(sort) => go({ sort: sort === "newest" ? undefined : sort })}
         />
       </div>
