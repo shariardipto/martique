@@ -591,6 +591,26 @@ main:has(> .night:last-child) ~ footer .edge {
     transform: rotate(16deg);
   }
 }
+/* A pair of scales finds out which side is heavier. What hangs from the beam turns the other way, so it stays upright. */
+.weigh {
+  --way: 1;
+  transform: rotate(calc(var(--way) * -7deg));
+  animation: weigh 2.6s 500ms ease-in-out backwards;
+}
+@keyframes weigh {
+  0% {
+    transform: rotate(calc(var(--way) * 7deg));
+  }
+  30% {
+    transform: rotate(calc(var(--way) * -11deg));
+  }
+  55% {
+    transform: rotate(calc(var(--way) * 1deg));
+  }
+  78% {
+    transform: rotate(calc(var(--way) * -9deg));
+  }
+}
 /* The three hills. */
 @keyframes nod {
   0%,

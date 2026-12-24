@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { toast } from "sonner";
+import { MAX_COMPARED } from "@/lib/compare";
 
 export interface Compared {
   slug: string;
@@ -10,8 +11,9 @@ export interface Compared {
 }
 const KEY = "martique:compare";
 const CHANGED = "martique:compare-changed";
-export const MAX_COMPARED = 3;
 const empty: Compared[] = [];
+/** On the server, and until the page has read what the browser kept. */
+const unread: Compared[] = [];
 let saved: { text: string | null; list: Compared[] } = { text: null, list: empty };
 
 /** Kept in the browser, so comparing works without an account. */
@@ -39,12 +41,17 @@ function subscribe(notify: () => void) {
   };
 }
 
+export const compareHref = (list: { slug: string }[]) => (list.length ? `/compare?items=${list.map(({ slug }) => slug).join(",")}` : "/compare");
+
 export function useCompare() {
-  const items = useSyncExternalStore(subscribe, read, () => empty);
+  const items = useSyncExternalStore(subscribe, read, () => unread);
   return {
     items,
+    ready: items !== unread,
     has: (slug: string) => items.some((item) => item.slug === slug),
     clear: () => write([]),
+    /** Another list instead of this one. */
+    fill: (list: Compared[]) => write(list.slice(0, MAX_COMPARED).map(({ slug, name, thumbnail }) => ({ slug, name, thumbnail }))),
     toggle: ({ slug, name, thumbnail }: Compared) => {
       if (items.some((item) => item.slug === slug)) return write(items.filter((item) => item.slug !== slug));
       if (items.length === MAX_COMPARED) return void toast.info(`You can compare up to ${MAX_COMPARED} products. Remove one first.`);
