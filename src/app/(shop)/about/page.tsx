@@ -44,14 +44,14 @@ export default async function AboutPage() {
         <Section tinted title="What's on the shelves" text="Every shelf has its own colour. You'll see the whole site change when you open one.">
           <ul className="flex flex-wrap justify-center gap-5 *:w-full sm:*:w-[calc(50%-0.7rem)] lg:*:w-[calc(25%-1rem)]">
             {categories.map((category) => (
-              <li key={category.slug} style={huedStyle(category.hue)} className="hued sticker group relative flex min-h-40 flex-col rounded-2xl bg-linear-to-br from-[oklch(0.9_0.085_var(--h))] to-[oklch(0.8_0.14_var(--h))] p-5 transition-transform hover:-translate-y-1">
-                <ProductArt kind={category.object} className="mx-auto mb-4 w-32 transition-transform group-hover:-rotate-3" />
-                <h3 className="text-xl font-bold">
+              <li key={category.slug} style={huedStyle(category.hue)} className="hued sticker group relative grid grid-cols-[6.5rem_1fr] content-center items-center gap-x-4 rounded-2xl bg-linear-to-br sm:flex sm:min-h-40 sm:flex-col sm:items-stretch from-[oklch(0.9_0.085_var(--h))] to-[oklch(0.8_0.14_var(--h))] p-5 transition-transform hover:-translate-y-1">
+                <ProductArt kind={category.object} className="row-span-2 w-full transition-transform group-hover:-rotate-3 sm:mx-auto sm:mb-4 sm:w-32" />
+                <h3 className="self-end text-xl font-bold sm:self-auto">
                   <Link href={`/explore?category=${category.slug}`} className="after:absolute after:inset-0">
                     {category.name}
                   </Link>
                 </h3>
-                <p className="mt-1">{category.description}</p>
+                <p className="mt-1 self-start leading-snug sm:self-auto sm:leading-normal">{category.description}</p>
               </li>
             ))}
           </ul>

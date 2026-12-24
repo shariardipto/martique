@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Price } from "@/components/shared/price";
 import { Rating } from "@/components/shared/rating";
@@ -19,9 +19,9 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "Compare products" };
 
 const rows: { name: string; show: (product: ProductDetail) => ReactNode }[] = [
-  { name: "Price", show: (p) => <Price price={p.price} className="text-xl" /> },
+  { name: "Price", show: (p) => <Price price={p.price} className="text-lg max-sm:*:flex-wrap max-sm:*:gap-y-0 sm:text-xl" /> },
   { name: "Category", show: (p) => p.category.name },
-  { name: "Rating", show: (p) => <Rating {...p.rating} className="text-base" /> },
+  { name: "Rating", show: (p) => <Rating {...p.rating} className="text-[0.95rem] sm:text-base" /> },
   { name: "Sold", show: (p) => p.totalSales },
   { name: "File type", show: (p) => p.file.type },
   { name: "File size", show: (p) => formatSize(p.file.size) },
@@ -30,6 +30,8 @@ const rows: { name: string; show: (product: ProductDetail) => ReactNode }[] = [
   { name: "Seller", show: (p) => <Link href={`/sellers/${p.seller.slug}`} className="underline underline-offset-4">{p.seller.name}</Link> },
   { name: "Good for", show: (p) => p.tags.slice(0, 4).join(", ") },
 ];
+
+const line = "max-sm:grid max-sm:grid-cols-[repeat(var(--count),minmax(0,1fr))] max-sm:gap-x-3.5 max-[22rem]:gap-x-2.5";
 
 export default async function ComparePage({ searchParams }: PageProps<"/compare">) {
   const { items } = await searchParams;
@@ -51,42 +53,43 @@ export default async function ComparePage({ searchParams }: PageProps<"/compare"
       </PageSky>
       <section className={cn(container, "pt-6 pb-16")}>
         {products.length ? (
-          <div className="overflow-x-auto pb-3">
-            <table className="w-full min-w-[42rem] table-fixed text-left">
-              <thead>
-                <tr>
-                  <td className="w-32 sm:w-44" />
+          // On a phone the products stay side by side, and the name of a row goes above it.
+          <div className="pb-3 sm:overflow-x-auto">
+            <table style={{ "--count": products.length } as CSSProperties} className="w-full table-fixed text-left max-sm:block sm:min-w-[42rem]">
+              <thead className="max-sm:block">
+                <tr className={line}>
+                  <td className="w-44 max-sm:hidden" />
                   {products.map((product) => (
-                    <th key={product.id} scope="col" className="px-3 pb-5 align-bottom font-normal">
-                      <div style={huedStyle(product.hue)} className="hued relative overflow-hidden rounded-lg sticker">
+                    <th key={product.id} scope="col" className="pb-5 align-bottom font-normal sm:px-3">
+                      <div style={huedStyle(product.hue)} className="hued relative overflow-hidden rounded-md sticker sm:rounded-lg">
                         <Image src={product.thumbnail} alt="" width={420} height={315} className="aspect-[4/3] w-full object-cover" />
                       </div>
-                      <Link href={`/products/${product.slug}`} className="mt-5 block font-display text-xl font-bold underline-offset-4 hover:underline">
+                      <Link href={`/products/${product.slug}`} className="mt-4 block font-display leading-tight font-bold underline-offset-4 max-[22rem]:text-[0.85rem] sm:mt-5 sm:text-xl hover:underline">
                         {product.name}
                       </Link>
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="max-sm:block">
                 {rows.map(({ name, show }) => (
-                  <tr key={name} className="border-t border-line">
-                    <th scope="row" className="py-4 pr-3 align-top font-normal text-dim">
+                  <tr key={name} className={cn(line, "border-t border-line")}>
+                    <th scope="row" className="align-top font-normal text-dim max-sm:col-span-full max-sm:pt-3 max-sm:text-sm sm:py-4 sm:pr-3">
                       {name}
                     </th>
                     {products.map((product) => (
-                      <td key={product.id} className="px-3 py-4 align-top font-medium">
+                      <td key={product.id} className="align-top font-medium max-sm:pb-3 max-sm:text-[0.95rem] max-sm:leading-snug max-sm:break-words max-[22rem]:text-[0.8rem] sm:px-3 sm:py-4">
                         {show(product)}
                       </td>
                     ))}
                   </tr>
                 ))}
-                <tr className="border-t border-line">
-                  <td />
+                <tr className={cn(line, "border-t border-line")}>
+                  <td className="max-sm:hidden" />
                   {products.map((product) => (
-                    <td key={product.id} className="px-3 pt-5">
-                      <div className="flex items-center gap-2">
-                        <Button asChild size="sm">
+                    <td key={product.id} className="pt-5 sm:px-3">
+                      <div className="flex items-center gap-2 max-sm:flex-col">
+                        <Button asChild size="sm" className="max-sm:w-full max-sm:px-1 max-sm:text-[0.8rem] max-[22rem]:text-[0.7rem]">
                           <Link href={`/products/${product.slug}`}>View details</Link>
                         </Button>
                         <CompareButton product={product} />
