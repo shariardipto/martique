@@ -53,13 +53,13 @@ export const FoldSearching = (props: ArtProps) => (
 );
 
 /** Bit without arms and legs. */
-export const BitCase = ({ look }: { look: [number, number] }) => (
+export const BitCase = ({ look, mouth = "open" }: { look: [number, number]; mouth?: Mouth }) => (
   <>
     <path d="M36 40q0-12 12-12h100l24 24v108q0 12-12 12H48q-12 0-12-12z" fill="url(#violet)" />
     <path d="M66 28h68v38q0 6-6 6H72q-6 0-6-6z" fill="url(#steel)" />
     <rect x={108} y={36} width={15} height={26} rx={3} fill={INK} />
     <path d="M54 172V100q0-8 8-8h84q8 0 8 8v72z" fill="url(#cream)" />
-    <Face x={104} y={122} size={0.94} mouth="open" look={look} />
+    <Face x={104} y={122} size={0.94} mouth={mouth} look={look} />
   </>
 );
 

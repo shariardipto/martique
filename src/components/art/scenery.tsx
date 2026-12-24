@@ -61,9 +61,16 @@ const sky = [
 ] as const;
 const dust = "M170 250h.1M500 220h.1M700 430h.1M840 330h.1M1070 200h.1M1180 520h.1M1400 210h.1M360 520h.1M30 330h.1M560 760h.1";
 
-/** Stars spread over a night section. One group stands still and two glimmer in turn. */
-export const Stars = ({ className }: { className?: string }) => (
-  <div aria-hidden className={cn("pointer-events-none absolute inset-0", className)}>
+/** Stars spread over a night section. One group stands still and two glimmer in turn. `clear`: none in the middle, where the words are. */
+export const Stars = ({ clear, className }: { clear?: boolean; className?: string }) => (
+  <div
+    aria-hidden
+    className={cn(
+      "pointer-events-none absolute inset-0",
+      clear && "mask-[linear-gradient(90deg,#000_calc(50%-25rem),transparent_calc(50%-22rem)_calc(50%+22rem),#000_calc(50%+25rem))]",
+      className,
+    )}
+  >
     {[0, 1, 2].map((group) => (
       <Art key={group} box="0 0 1440 800" fit="xMidYMin slice" className="absolute inset-0 size-full" style={group ? { animation: `glimmer 5s ${group * -2.5}s ease-in-out infinite` } : undefined}>
         {sky.map(([x, y, r, color], i) => i % 3 === group && <Star key={x} {...{ x, y, r, color }} still />)}

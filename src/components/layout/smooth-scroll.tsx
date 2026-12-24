@@ -4,6 +4,9 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { useEffect } from "react";
 
+/** React leaves a note on every element it has taken over from the server's HTML. */
+const awake = (element: Element) => Object.keys(element).some((key) => key.startsWith("__react"));
+
 /** Smooth wheel scrolling for public pages. Touch devices keep their own scrolling. */
 export function SmoothScroll() {
   useEffect(() => {
@@ -32,15 +35,31 @@ export function SmoothScroll() {
   useEffect(() => {
     const main = document.getElementById("content");
     if (!main) return;
-    const near = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => target.toggleAttribute("data-away", !isIntersecting)), { rootMargin: "10% 0px" });
-    const watch = () => {
+    let tries = 0;
+    let later = 0;
+    const near = new IntersectionObserver(
+      (entries) => {
+        // The parts of a page wake up one after the other. Until then they have to stay exactly as the server sent them.
+        let asleep = false;
+        for (const { target, isIntersecting } of entries) {
+          if (awake(target)) target.toggleAttribute("data-away", !isIntersecting);
+          else asleep = true;
+        }
+        if (!asleep || tries++ > 40) return;
+        clearTimeout(later);
+        later = window.setTimeout(watch, 250);
+      },
+      { rootMargin: "10% 0px" },
+    );
+    function watch() {
       near.disconnect();
-      for (const part of [...main.children, document.querySelector("footer")]) if (part) near.observe(part);
-    };
+      for (const part of [...main!.children, document.querySelector("footer")]) if (part) near.observe(part);
+    }
     watch();
     const changes = new MutationObserver(watch);
     changes.observe(main, { childList: true });
     return () => {
+      clearTimeout(later);
       near.disconnect();
       changes.disconnect();
     };

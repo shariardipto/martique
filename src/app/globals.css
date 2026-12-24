@@ -299,6 +299,41 @@ main:has(> .night:last-child) ~ footer .edge {
   }
 }
 
+/* The box that runs while a page loads, and Bit with his hammer when a page broke. */
+@keyframes stride {
+  from {
+    transform: rotate(32deg);
+  }
+  to {
+    transform: rotate(-32deg);
+  }
+}
+@keyframes bounce-along {
+  from {
+    transform: translateY(2%) rotate(-1.5deg);
+  }
+  to {
+    transform: translateY(-3%) rotate(1.5deg);
+  }
+}
+@keyframes road {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes knock {
+  50% {
+    transform: rotate(46deg);
+  }
+}
+/* Shows something only when the wait is long enough to need it. The delay is in the class. */
+@keyframes at-last {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 /* A page of the guest book on its way to the other side. */
 @keyframes leaf {
   from {
