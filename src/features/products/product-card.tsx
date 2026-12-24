@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { beltImage } from "@/components/art/patterns";
+import { beltImage, shelfImage } from "@/components/art/patterns";
 import { Price } from "@/components/shared/price";
 import { Rating } from "@/components/shared/rating";
 import { Button } from "@/components/ui/button";
@@ -27,8 +27,8 @@ export function BoxSide({ product, low, className }: { product: Pick<Product, "s
   );
 }
 
-/** A product stands on its own box. The label says what it is, who made it and what it costs. In a narrow place the box is smaller and loses its side. */
-export function ProductCard({ product, note, eager }: { product: Product; note?: ReactNode; eager?: boolean }) {
+/** A product stands on its own box. The label says what it is, who made it and what it costs. In a narrow place the box is smaller and loses its side. In the maker's `own` shop their name is not on every box. */
+export function ProductCard({ product, note, eager, own }: { product: Product; note?: ReactNode; eager?: boolean; own?: boolean }) {
   const href = `/products/${product.slug}`;
   return (
     <article style={huedStyle(product.hue)} className="hued group @container relative flex h-full flex-col focus-within:outline-none">
@@ -59,7 +59,7 @@ export function ProductCard({ product, note, eager }: { product: Product; note?:
               {product.name}
             </Link>
           </h3>
-          <p className="mt-1 text-sm leading-snug text-dim @3xs:truncate @3xs:text-base">by {product.seller.name}</p>
+          {!own && <p className="mt-1 text-sm leading-snug text-dim @3xs:truncate @3xs:text-base">by {product.seller.name}</p>}
           {note && <div className="mt-3 text-[0.95rem]">{note}</div>}
           <div className="mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-2.5 pt-4">
             <Price price={product.price} className="text-xl @max-3xs:*:flex-wrap @max-3xs:*:gap-y-0" />
@@ -76,13 +76,29 @@ export function ProductCard({ product, note, eager }: { product: Product; note?:
   );
 }
 
-/** Boxes in rows, two in a row on phones. With `belts`, every row rides on a conveyor belt across the whole window. `children` are more places at the end. */
-export function ProductGrid({ products, className, belts, children }: { products: Product[]; className?: string; belts?: boolean; children?: ReactNode }) {
+interface GridProps {
+  products: Product[];
+  className?: string;
+  /** Every row rides on a conveyor belt across the whole window. */
+  belts?: boolean;
+  /** The shop of one maker: every row stands on a shelf, and the boxes don't repeat the name. */
+  shelves?: boolean;
+  /** More places at the end. */
+  children?: ReactNode;
+}
+
+const under = {
+  belts: { "--belt": beltImage } as CSSProperties,
+  shelves: { "--belt": shelfImage, "--slice": "264px" } as CSSProperties,
+};
+
+/** Boxes in rows, two in a row on phones. */
+export function ProductGrid({ products, className, belts, shelves, children }: GridProps) {
   return (
-    <ul className={cn("grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-7 sm:gap-y-10 lg:grid-cols-3", belts && "belts", className)} style={belts ? ({ "--belt": beltImage } as CSSProperties) : undefined}>
+    <ul className={cn("grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-7 sm:gap-y-10 lg:grid-cols-3", (belts || shelves) && "belts", className)} style={shelves ? under.shelves : belts ? under.belts : undefined}>
       {products.map((product, index) => (
         <li key={product.id}>
-          <ProductCard product={product} eager={index < 3} />
+          <ProductCard product={product} eager={index < 3} own={shelves} />
         </li>
       ))}
       {children}

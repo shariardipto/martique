@@ -9,8 +9,8 @@ import type { Store } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /** The creators on the home page keep the face they have there. Everybody else gets one from their name. */
-export async function findLook(slug: string) {
-  const place = (await publicList<Store>("/sellers/featured")).findIndex((store) => store.slug === slug);
+export function lookFor(slug: string, featured: Store[]) {
+  const place = featured.findIndex((store) => store.slug === slug);
   return place >= 0 ? place : [...slug].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
 }
 
@@ -40,7 +40,8 @@ export const MakerWaiting = () => <div aria-hidden className={`${panel} h-64 sm:
 
 /** Who made it. Point at the card and the bubble rolls. */
 export async function Maker({ seller }: { seller: { name: string; slug: string } }) {
-  const [store, look] = await Promise.all([findStore(seller.slug), findLook(seller.slug)]);
+  const [store, featured] = await Promise.all([findStore(seller.slug), publicList<Store>("/sellers/featured")]);
+  const look = lookFor(seller.slug, featured);
   const facts = store && [plural(store.productCount, "product"), plural(store.totalSales, "sale"), ...(store.ratingCount ? [`${store.rating.toFixed(1)} of 5 stars`] : [])];
   return (
     <div className={`group ${panel} flex flex-col items-center gap-x-7 gap-y-3 px-6 pt-4 pb-7 max-sm:text-center sm:flex-row sm:py-6 sm:pr-8`}>

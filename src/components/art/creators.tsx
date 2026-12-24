@@ -2,7 +2,7 @@
 
 /* Featured creators: bubbles with a face inside, and the pipes and paint drops around them. */
 
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Art, Face, Glove, Limb, own, Star, type ArtProps, type Mouth } from "./kit";
 
@@ -171,12 +171,31 @@ const faces = [
   </g>,
 ];
 
-/** A drawn face, until a creator adds a photo. */
-export const CreatorFace = ({ look, className }: { look: number; className?: string }) => (
+/** A drawn face, until a creator adds a photo. A `bare` one has no wall behind it. */
+export const CreatorFace = ({ look, bare, className }: { look: number; bare?: boolean; className?: string }) => (
   <Art box="16 14 168 168" className={className}>
-    <path d="M-10-10h220v220H-10z" fill="url(#steel)" stroke="none" />
+    {!bare && <path d="M-10-10h220v220H-10z" fill="url(#steel)" stroke="none" />}
     {faces[look % faces.length]}
   </Art>
+);
+
+const sleeves = ["url(#yellow)", "url(#green)", "url(#pink)", "url(#blue)"];
+
+/** The same creator behind a counter, 200 by 232. The arm is a picture of its own, so it can wave. */
+export const Keeper = ({ look, children, className }: ArtProps & { look: number; children?: ReactNode }) => (
+  <div aria-hidden className={cn("relative aspect-[200/232]", className)}>
+    <Art box="0 0 200 232" className="absolute inset-0 size-full origin-[84%_96%] on:animate-[wave_800ms_900ms_ease-in-out_3] group-hover/window:animate-[wave_800ms_ease-in-out_infinite]">
+      <Limb d="M168 226q34-22 28-66" color={sleeves[look % sleeves.length]} width={19} />
+      <g transform="translate(196 146) scale(1.35)">
+        <Glove x={0} y={0} />
+      </g>
+    </Art>
+    {children ?? (
+      <Art box="0 0 200 232" className="absolute inset-0 size-full">
+        {faces[look % faces.length]}
+      </Art>
+    )}
+  </div>
 );
 
 /* ---------- Pipes and paint drops ---------- */

@@ -252,7 +252,7 @@ main:has(> .night:last-child) ~ footer .edge {
   }
 }
 
-/* Rows of boxes on conveyor belts. The first box of a row draws the belt for the whole row. */
+/* Rows of boxes on conveyor belts, or on shelves with a slice of 264px. The first box of a row draws the belt for the whole row. */
 .belts > li {
   position: relative;
   padding-bottom: 66px;
@@ -264,7 +264,7 @@ main:has(> .night:last-child) ~ footer .edge {
   left: -100vw;
   width: 300vw;
   height: 66px;
-  background: var(--belt) center / 88px 66px repeat-x;
+  background: var(--belt) center / var(--slice, 88px) 66px repeat-x;
   pointer-events: none;
 }
 .belt::after {
@@ -282,7 +282,7 @@ main:has(> .night:last-child) ~ footer .edge {
   }
   .belts > li::after {
     height: 42px;
-    background-size: 56px 42px;
+    background-size: calc(var(--slice, 88px) * 0.6364) 42px;
   }
   .belts > li:not(:nth-child(2n + 1))::after {
     display: none;
@@ -296,6 +296,20 @@ main:has(> .night:last-child) ~ footer .edge {
 @media (min-width: 64rem) {
   .belts > li:not(:nth-child(3n + 1))::after {
     display: none;
+  }
+}
+
+/* A page of the guest book on its way to the other side. */
+@keyframes leaf {
+  from {
+    transform: rotateY(0);
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: rotateY(-150deg);
+    opacity: 0;
   }
 }
 

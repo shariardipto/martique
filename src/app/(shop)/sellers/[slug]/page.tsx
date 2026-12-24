@@ -1,16 +1,20 @@
-import { Mail } from "lucide-react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
 import { container, SectionHeading } from "@/components/shared/section";
-import { PageSky } from "@/components/shared/page-sky";
-import { findLook, Portrait } from "@/features/products/maker";
+import { Button } from "@/components/ui/button";
+import { lookFor } from "@/features/products/maker";
 import { ProductGrid } from "@/features/products/product-card";
-import { VerifiedBadge } from "@/features/sellers/verified-badge";
-import { ApiError, publicApi } from "@/lib/api";
-import { formatDate, plural } from "@/lib/format";
+import { GuestBook, type GuestPage } from "@/features/sellers/guest-book";
+import { Letterbox } from "@/features/sellers/letterbox";
+import { Shelves } from "@/features/sellers/shelves";
+import { ShopFront } from "@/features/sellers/shop-front";
+import { shopHref, shopSorts } from "@/features/sellers/shop-url";
+import { Street } from "@/features/sellers/street";
+import { ApiError, publicApi, publicList } from "@/lib/api";
 import type { Page, Product, Store } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { PageHue } from "@/theme/hue";
@@ -29,76 +33,56 @@ export async function generateMetadata({ params }: PageProps<"/sellers/[slug]">)
   return { title: store.name, description: store.description };
 }
 
-const linkNames = { website: "Website", x: "X", dribbble: "Dribbble", github: "GitHub" };
-
 export default async function SellerPage({ params, searchParams }: PageProps<"/sellers/[slug]">) {
-  const { slug } = await params;
-  const page = Math.max(1, Number((await searchParams).page) || 1);
-  const [store, look, products] = await Promise.all([
+  const [{ slug }, asked] = await Promise.all([params, searchParams]);
+  const page = Math.max(1, Math.floor(Number(asked.page)) || 1);
+  const sort = shopSorts.find(({ value }) => value === asked.sort)?.value ?? "popular";
+  const path = `/products?seller=${encodeURIComponent(slug)}`;
+  const [store, featured, best, guests] = await Promise.all([
     getStore(slug),
-    findLook(slug),
-    publicApi<Page<Product>>(`/products?seller=${encodeURIComponent(slug)}&sort=popular&page=${page}`, { revalidate: 0 }),
+    publicList<Store>("/sellers/featured"),
+    publicList<Product>(`${path}&sort=popular&limit=6`),
+    publicApi<GuestPage>(`/sellers/${encodeURIComponent(slug)}/reviews?limit=3`, { revalidate: 0 }).catch(() => undefined),
   ]);
-  const links = Object.entries(store.links).filter(([, url]) => url) as [keyof typeof linkNames, string][];
-  const facts = [
-    [plural(store.productCount, "product"), "on sale"],
-    [plural(store.totalSales, "sale"), "so far"],
-    [store.ratingCount ? `${store.rating.toFixed(1)} of 5` : "No reviews", store.ratingCount ? `from ${plural(store.ratingCount, "review")}` : "yet"],
-    [formatDate(store.joinedAt), "joined"],
-  ];
+  const view = { sort, category: store.kinds?.find((kind) => kind.slug === asked.category)?.slug };
+  const products = await publicApi<Page<Product>>(`${path}&sort=${sort}&page=${page}${view.category ? `&category=${view.category}` : ""}`, { revalidate: 0 });
+  if (!products.data.length && page > 1) redirect(shopHref(slug, view));
 
   return (
     <>
       <PageHue hue={store.hue} />
-      <PageSky
-        title={
-          <span className="group flex items-center gap-x-2 sm:gap-x-4">
-            <Portrait image={store.image} look={look} className="-my-3 -ml-4 size-28 sm:-ml-6 sm:size-44" />
-            <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-              {store.name}
-              {store.verified && <VerifiedBadge className="[&_svg]:size-7 sm:[&_svg]:size-8" />}
-            </span>
-          </span>
-        }
-      >
-        <p className="mt-4 max-w-2xl text-lg font-medium">{store.description}</p>
-        <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-semibold">
-          {store.contactEmail && (
-            <li>
-              <a href={`mailto:${store.contactEmail}`} className="inline-flex items-center gap-2 underline underline-offset-4">
-                <Mail className="size-4" /> {store.contactEmail}
-              </a>
-            </li>
-          )}
-          {links.map(([name, url]) => (
-            <li key={name}>
-              <a href={url} target="_blank" rel="noreferrer nofollow" className="underline underline-offset-4">
-                {linkNames[name] ?? name}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <dl className="mt-7 grid grid-cols-2 gap-x-4 gap-y-4 sm:mt-8 sm:flex sm:flex-wrap sm:gap-x-10">
-          {facts.map(([value, label]) => (
-            <div key={label} className="flex flex-col-reverse">
-              <dt>{label}</dt>
-              <dd className="text-xl font-bold min-[22rem]:text-2xl sm:text-3xl">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </PageSky>
-      <section className={cn(container, "pt-8 pb-20")}>
-        <SectionHeading title={`Work by ${store.name}`} />
+      <ShopFront store={store} look={lookFor(slug, featured)} goods={best} />
+      <section className={cn(container, "pt-14 pb-16 sm:pt-20 sm:pb-24")}>
         {products.data.length ? (
           <>
-            <ProductGrid products={products.data} belts />
-            <div className="mt-14">
-              <Pagination page={products.meta.page} totalPages={products.meta.totalPages} href={(n) => `/sellers/${slug}?page=${n}`} />
-            </div>
+            <SectionHeading title="On the shelves" className="mb-7 sm:mb-10" />
+            <Shelves store={store} view={view}>
+              <ProductGrid products={products.data} shelves>
+                <Letterbox store={store} shown={products.data.length} />
+              </ProductGrid>
+              <div className="mt-10">
+                <Pagination page={products.meta.page} totalPages={products.meta.totalPages} href={(n) => shopHref(slug, view, n)} />
+              </div>
+            </Shelves>
           </>
         ) : (
-          <EmptyState title="Nothing on sale right now" text="New work from this creator will show up here." />
+          <EmptyState title="The shelves are still empty" text={`New work from ${store.name} will show up here.`}>
+            <Button asChild variant="outline">
+              <Link href="/explore">See all products</Link>
+            </Button>
+          </EmptyState>
         )}
+      </section>
+      {guests && guests.data.length > 0 && (
+        <section className={cn(container, "pb-20 sm:pb-28")}>
+          <GuestBook key={slug} slug={slug} first={guests} rating={store.rating} />
+        </section>
+      )}
+      <section className="overflow-x-clip pb-10">
+        <div className={container}>
+          <SectionHeading title="Next door" className="mb-9 sm:mb-14" />
+          <Street stores={featured.filter((other) => other.slug !== slug).slice(0, 3)} lookOf={(other) => lookFor(other, featured)} />
+        </div>
       </section>
     </>
   );
