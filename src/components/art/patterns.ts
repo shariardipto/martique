@@ -37,3 +37,8 @@ export const buntingImage = `url("data:image/svg+xml,${encodeURIComponent(
 export const receiptImage = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' width='22' height='16' fill='none' stroke='#2e2c2f' stroke-width='3' stroke-linejoin='round'><path d='M-11 3L0 14 11 3 22 14 33 3V22H-11z' fill='#fffaf0'/></svg>`,
 )}")`;
+
+/** The cloth over a shop window. Used with `round`, so it always ends with a whole stripe. */
+export const awningImage = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="112" height="84" preserveAspectRatio="none" viewBox="0 0 112 84" fill="none" stroke="#2e2c2f" stroke-width="3" stroke-linejoin="round"><path d="M0-4h56v58q0 26-28 26T0 54z" fill="#ff8a57"/><path d="M56-4h56v58q0 26-28 26T56 54z" fill="#fff8ec"/><path d="M0 54V-4M112 54V-4"/></svg>`,
+)}")`;
