@@ -1,10 +1,9 @@
-import { Plus } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BitOnPhone, Cord, FreeCan, Ringing } from "@/components/art/contact";
 import { INK, SAND } from "@/components/art/kit";
 import { Edge, SideStars, Stars } from "@/components/art/scenery";
 import { SkyRibbon } from "@/components/shared/page-sky";
+import { QuickAnswers } from "@/components/shared/quick-answers";
 import { container } from "@/components/shared/section";
 import { ContactForm, CopyEmail } from "@/features/contact-form";
 import { DhakaClock } from "@/features/dhaka-clock";
@@ -60,31 +59,7 @@ export default function ContactPage() {
           <DhakaClock />
           <div>
             <h2 className="text-3xl font-extrabold tracking-tight">Quick answers</h2>
-            <div className="mt-5 grid gap-3">
-              {Object.values<Answer>(answers).map(({ question, answer, link }, i) => (
-                <details
-                  key={question}
-                  name="answers"
-                  open={i === 0}
-                  className="group rounded-2xl border-[2.5px] border-outline bg-surface [interpolate-size:allow-keywords] [&::details-content]:h-0 [&::details-content]:overflow-clip [&::details-content]:transition-[height,content-visibility] [&::details-content]:transition-discrete [&::details-content]:duration-300 open:[&::details-content]:h-auto"
-                >
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl py-3 pr-3.5 pl-5 text-lg leading-snug font-bold [&::-webkit-details-marker]:hidden">
-                    {question}
-                    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full border-[2.5px] border-outline bg-[#fffaf0] transition group-open:rotate-45 group-open:bg-pop">
-                      <Plus className="size-4.5 stroke-3" />
-                    </span>
-                  </summary>
-                  <p className="pr-6 pb-4.5 pl-5 text-dim">
-                    {answer}{" "}
-                    {link && (
-                      <Link href={link.href} className="font-semibold whitespace-nowrap text-ink underline underline-offset-4">
-                        {link.label}
-                      </Link>
-                    )}
-                  </p>
-                </details>
-              ))}
-            </div>
+            <QuickAnswers items={Object.values<Answer>(answers)} className="mt-5" />
           </div>
         </div>
       </section>
