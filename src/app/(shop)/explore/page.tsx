@@ -80,7 +80,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
                     <Link href="/explore">Show everything</Link>
                   </Button>
                   <Button asChild size="lg" variant="outline">
-                    <Link href="/finder">Ask the assistant</Link>
+                    <Link href={filters.q ? `/finder?request=${encodeURIComponent(filters.q)}` : "/finder"}>Ask the assistant</Link>
                   </Button>
                 </div>
                 <FoldSearching className="relative z-10 mx-auto mt-6 -mb-1.5 w-64" />
