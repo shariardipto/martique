@@ -52,6 +52,11 @@ export function ShopBuilder({ children }: { children: ReactNode }) {
     if (isDirty) keepPlan(typed);
   }, [isDirty, typed]);
 
+  // Whoever comes back from the register page wants the plan. The browser looks for it before it is there, and then stays at the top.
+  useEffect(() => {
+    if (window.location.hash === "#plan" && window.scrollY < 10) document.getElementById("plan")!.scrollIntoView({ behavior: "instant" });
+  }, []);
+
   // When it takes long to find out who is there, the empty plan is better than nothing.
   useEffect(() => {
     const wait = setTimeout(() => setLate(true), 4000);
