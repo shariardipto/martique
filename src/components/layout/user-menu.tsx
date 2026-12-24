@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboard, LogOut, UserRound } from "lucide-react";
+import { LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -11,6 +11,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { menus } from "@/features/dashboard/menu";
+import type { Role } from "@/lib/auth/server";
 import { dashboardOf, useLogout, useUser } from "@/lib/auth/use-user";
 import { cn } from "@/lib/utils";
 
@@ -19,38 +21,59 @@ export function UserAvatar({ name, image, className }: { name: string; image?: s
   return (
     <Avatar className={cn("size-10", className)}>
       {image && <AvatarImage src={image} alt="" className="object-cover" />}
-      <AvatarFallback className="bg-brand font-semibold text-white">{initials}</AvatarFallback>
+      <AvatarFallback className="bg-pop font-semibold text-char">{initials}</AvatarFallback>
     </Avatar>
   );
 }
 
+export const roleNames: Record<Role, string> = { buyer: "Buyer", seller: "Seller", admin: "Admin" };
+
+const row = "h-10.5 cursor-pointer gap-3 rounded-[0.7rem] border-[2.5px] border-transparent px-2.5 text-base font-medium focus:border-outline focus:bg-[#ffc85c] focus:text-char [&_svg:not([class*='size-'])]:size-5";
+
+/** The avatar, with the dashboard pages used most under it. */
 export function UserMenu() {
   const { user } = useUser();
   const logout = useLogout();
   if (!user) return null;
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="rounded-full" aria-label="Your account">
-        <UserAvatar name={user.name} image={user.image} />
+      <DropdownMenuTrigger className="group/me block rounded-full outline-none" aria-label="Your account">
+        <UserAvatar
+          name={user.name}
+          image={user.image}
+          className="transition-shadow group-hover/me:shadow-[0_0_0_3px_var(--pop)] group-focus-visible/me:shadow-[0_0_0_3px_var(--pop)] group-data-[state=open]/me:shadow-[0_0_0_3px_var(--pop)]"
+        />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuLabel className="font-normal">
-          <span className="block truncate font-semibold">{user.name}</span>
-          <span className="block truncate text-sm text-dim">{user.email}</span>
+      <DropdownMenuContent
+        align="end"
+        sideOffset={14}
+        collisionPadding={12}
+        className="sticker w-66 rounded-[1.3rem] bg-[#fffaf0] p-2 ring-0 data-[state=open]:animate-[drop-in_180ms_ease-out]"
+      >
+        <DropdownMenuLabel className="flex items-center gap-3 px-2 pt-1.5 pb-2.5 font-normal">
+          <UserAvatar name={user.name} image={user.image} className="size-11" />
+          <span className="min-w-0">
+            <span className="block truncate text-base leading-tight font-bold">{user.name}</span>
+            <span className="block text-sm text-dim">{roleNames[user.role]}</span>
+          </span>
         </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href={dashboardOf(user.role)}>
-            <LayoutDashboard /> Dashboard
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
+        {menus[user.role]
+          .flatMap(({ items }) => items)
+          .filter(({ tab }) => tab)
+          .map(({ href, label, icon: Icon }) => (
+            <DropdownMenuItem key={href} asChild className={row}>
+              <Link href={href}>
+                <Icon /> {href === dashboardOf(user.role) ? "Dashboard" : label}
+              </Link>
+            </DropdownMenuItem>
+          ))}
+        <DropdownMenuItem asChild className={row}>
           <Link href={`${dashboardOf(user.role)}/profile`}>
             <UserRound /> Profile
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={logout}>
+        <DropdownMenuSeparator className="mx-2 my-1.5 h-0.5 rounded-full bg-char/12" />
+        <DropdownMenuItem onSelect={logout} className={row}>
           <LogOut /> Log out
         </DropdownMenuItem>
       </DropdownMenuContent>

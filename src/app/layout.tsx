@@ -14,14 +14,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#2e2c2f" };
 
-// Runs before the first paint, so the right currency shows straight away.
-const showRegion = `document.documentElement.dataset.region=/(?:^|; )region=INTL/.test(document.cookie)?"INTL":"BD"`;
+// Runs before the first paint, so the right currency and the right buttons in the menu show straight away.
+const early = `(d=>{d.region=/(?:^|; )region=INTL/.test(document.cookie)?"INTL":"BD";try{d.visitor=localStorage.getItem("martique:visitor")||"guest"}catch{d.visitor="guest"}})(document.documentElement.dataset)`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={fonts} suppressHydrationWarning>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: showRegion }} />
+        <script dangerouslySetInnerHTML={{ __html: early }} />
         <Paints />
         <Providers>{children}</Providers>
       </body>

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
-import { UserAvatar, UserMenu } from "@/components/layout/user-menu";
+import { roleNames, UserAvatar, UserMenu } from "@/components/layout/user-menu";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { Role } from "@/lib/auth/server";
@@ -77,8 +77,6 @@ function SideMenu({ role, counts, place, onPick }: SideMenuProps) {
     </nav>
   );
 }
-
-const roleNames: Record<Role, string> = { buyer: "Buyer", seller: "Seller", admin: "Admin" };
 
 function PersonCard({ person }: { person: Person }) {
   const logout = useLogout();
