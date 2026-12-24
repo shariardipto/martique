@@ -4,8 +4,8 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { useEffect } from "react";
 
-/** React leaves a note on every element it has taken over from the server's HTML. */
-const awake = (element: Element) => Object.keys(element).some((key) => key.startsWith("__react"));
+/** While developing, React compares every element with the server's HTML and reports each extra mark. So there the marks wait until it is surely done. */
+const HOLD = process.env.NODE_ENV === "development" ? 6000 : 0;
 
 /** Smooth wheel scrolling for public pages. Touch devices keep their own scrolling. */
 export function SmoothScroll() {
@@ -35,36 +35,23 @@ export function SmoothScroll() {
   useEffect(() => {
     const main = document.getElementById("content");
     if (!main) return;
-    // Seen awake once before: React sometimes starts over with a part, and then it still has to look untouched.
-    const settled = new WeakSet<Element>();
-    let tries = 0;
-    let later = 0;
     const near = new IntersectionObserver(
       (entries) => {
-        // The parts of a page wake up one after the other. Until then they have to stay exactly as the server sent them.
-        let asleep = false;
-        for (const { target, isIntersecting } of entries) {
-          if (settled.has(target)) target.toggleAttribute("data-away", !isIntersecting);
-          else {
-            asleep = true;
-            if (awake(target)) settled.add(target);
-          }
-        }
-        if (!asleep || tries++ > 40) return;
-        clearTimeout(later);
-        later = window.setTimeout(watch, 250);
+        for (const { target, isIntersecting } of entries) target.toggleAttribute("data-away", !isIntersecting);
       },
       { rootMargin: "10% 0px" },
     );
-    function watch() {
+    const watch = () => {
       near.disconnect();
-      for (const part of [...main!.children, document.querySelector("footer")]) if (part) near.observe(part);
-    }
-    watch();
+      for (const part of [...main.children, document.querySelector("footer")]) if (part) near.observe(part);
+    };
     const changes = new MutationObserver(watch);
-    changes.observe(main, { childList: true });
+    const start = setTimeout(() => {
+      watch();
+      changes.observe(main, { childList: true });
+    }, HOLD);
     return () => {
-      clearTimeout(later);
+      clearTimeout(start);
       near.disconnect();
       changes.disconnect();
     };
