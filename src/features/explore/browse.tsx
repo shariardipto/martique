@@ -6,10 +6,10 @@ import { useRouter } from "next/navigation";
 import { createContext, use, useOptimistic, useState, useTransition, type ReactNode } from "react";
 import { Crate, FoldHands, FoldPeek, Valance } from "@/components/art/counter";
 import { ProductArt } from "@/components/art/objects";
+import { Pick } from "@/components/shared/pick";
 import { SearchForm } from "@/components/shared/search-form";
 import { container } from "@/components/shared/section";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { huedStyle } from "@/features/products/product-card";
 import { plural } from "@/lib/format";
@@ -18,7 +18,6 @@ import { cn } from "@/lib/utils";
 import { exploreHref, sorts, type Filters } from "./explore-url";
 
 const fileTypes = ["ZIP", "PDF", "FIG", "PSD", "AI", "SVG", "PNG", "PPTX", "EPUB"];
-const ANY = "any";
 
 const pill = "flex h-12 items-center rounded-full border-[2.5px] border-outline bg-surface";
 
@@ -171,34 +170,6 @@ function StarFilter({ className }: { className?: string }) {
         {!shown ? "Any" : shown < 5 ? "& up" : "only"}
       </span>
     </div>
-  );
-}
-
-interface PickProps {
-  label: string;
-  value: string | undefined;
-  options: { value: string; label: string }[];
-  any?: string;
-  icon?: ReactNode;
-  className?: string;
-  onChange: (value: string | undefined) => void;
-}
-
-function Pick({ label, value, options, any, icon, className, onChange }: PickProps) {
-  return (
-    <Select value={value ?? ANY} onValueChange={(next) => onChange(next === ANY ? undefined : next)}>
-      <SelectTrigger aria-label={label} className={cn("gap-2 rounded-full border-[2.5px] pr-4 pl-4.5 font-medium *:data-[slot=select-value]:mr-auto data-[size=default]:h-12 max-[24.2rem]:pr-3 max-[24.2rem]:pl-4 max-[24.2rem]:text-sm", className)}>
-        {icon}
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent position="popper" align="end" className="rounded-xl border-[2.5px] border-outline p-1 shadow-[-4px_4px_0_var(--outline)] ring-0">
-        {[...(any ? [{ value: ANY, label: any }] : []), ...options].map((option) => (
-          <SelectItem key={option.value} value={option.value} className="py-2 pl-3 text-base">
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
   );
 }
 

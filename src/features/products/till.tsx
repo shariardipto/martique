@@ -3,11 +3,11 @@
 import { ArrowDownToLine, Check, ExternalLink, Loader2, Share2, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { toast } from "sonner";
 import { Price } from "@/components/shared/price";
 import { TillFrame } from "@/components/shared/till-frame";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { share } from "@/lib/share";
 import type { ProductDetail } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { CompareButton, WishlistButton } from "./card-actions";
@@ -16,18 +16,10 @@ import { useBuy } from "./use-buy";
 const roundKey = "h-12 w-12 max-sm:flex-1 border-[2.5px] border-outline bg-[#fffaf0] shadow-none hover:bg-[#ffe9bd] [&_svg]:size-5";
 
 function ShareButton({ name }: { name: string }) {
-  const share = async () => {
-    const url = window.location.origin + window.location.pathname;
-    if (navigator.share && matchMedia("(pointer: coarse)").matches) return navigator.share({ title: name, url }).catch(() => undefined);
-    await navigator.clipboard.writeText(url).then(
-      () => toast.success("Link copied"),
-      () => toast.error("The link couldn't be copied. Copy it from the address bar."),
-    );
-  };
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={`Share: ${name}`} className={roundKey} onClick={share}>
+        <Button variant="ghost" size="icon" aria-label={`Share: ${name}`} className={roundKey} onClick={() => share(name)}>
           <Share2 />
         </Button>
       </TooltipTrigger>
