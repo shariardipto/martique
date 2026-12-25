@@ -9,6 +9,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Without this, every page gets all parts of the library, also the ones the site never uses.
+  experimental: { optimizePackageImports: ["radix-ui"] },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "i.ibb.co", pathname: "/**" },
