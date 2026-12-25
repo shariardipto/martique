@@ -119,9 +119,8 @@ export function Footer() {
                 Terms & Conditions
               </Link>
             </div>
-            <a href="#top" className="group/top inline-flex items-center gap-2 rounded-full border-2 border-ink/60 py-1.5 pr-4 pl-3 font-medium transition-colors hover:bg-ink hover:text-surface max-lg:order-first max-lg:py-2">
-              <ArrowUp aria-hidden className="size-4 transition-transform duration-300 group-hover/top:-translate-y-1" />
-              Back to top
+            <a href="#top" aria-label="Back to top" data-hint="Back to top" className="group/top grid size-11 place-items-center rounded-full border-2 border-ink/60 transition-colors hover:bg-ink hover:text-surface max-lg:order-first">
+              <ArrowUp aria-hidden className="size-5 transition-transform duration-300 group-hover/top:-translate-y-1" />
             </a>
             <p className="max-lg:text-center lg:text-right">© {new Date().getFullYear()} Martique. All rights reserved.<br />Powered by <a href="https://thecodeworkstudio.com" className="text-amber-500 brush-hover">The Code Work Studio.</a></p>
           </div>
