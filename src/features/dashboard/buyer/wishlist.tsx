@@ -24,7 +24,7 @@ export function Wishlist() {
       <Async query={saved}>
         {(products) =>
           products.length ? (
-            <ProductGrid products={products} belts />
+            <ProductGrid products={products} belts eager />
           ) : (
             <EmptyState className="bg-surface" title="Nothing saved yet" text="Press the heart on any product to keep it here.">
               <Button asChild>

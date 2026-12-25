@@ -155,7 +155,7 @@ export function SellerProfile() {
         {listings && listings.data.length > 0 && (
           <section>
             <h2 className="mb-6 font-groovy text-3xl tracking-normal">Approved products</h2>
-            <ProductGrid products={listings.data} />
+            <ProductGrid products={listings.data} eager />
           </section>
         )}
       </div>

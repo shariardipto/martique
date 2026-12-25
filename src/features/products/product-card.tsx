@@ -83,6 +83,8 @@ interface GridProps {
   belts?: boolean;
   /** The shop of one maker: every row stands on a shelf, and the boxes don't repeat the name. */
   shelves?: boolean;
+  /** The first row is on the first screen: its pictures come at once. */
+  eager?: boolean;
   /** More places at the end. */
   children?: ReactNode;
 }
@@ -93,12 +95,12 @@ const under = {
 };
 
 /** Boxes in rows, two in a row on phones. */
-export function ProductGrid({ products, className, belts, shelves, children }: GridProps) {
+export function ProductGrid({ products, className, belts, shelves, eager, children }: GridProps) {
   return (
     <ul className={cn("grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-7 sm:gap-y-10 lg:grid-cols-3", (belts || shelves) && "belts", className)} style={shelves ? under.shelves : belts ? under.belts : undefined}>
       {products.map((product, index) => (
         <li key={product.id}>
-          <ProductCard product={product} eager={index < 3} own={shelves} />
+          <ProductCard product={product} eager={eager && index < 3} own={shelves} />
         </li>
       ))}
       {children}

@@ -57,7 +57,7 @@ export default async function SellerPage({ params, searchParams }: PageProps<"/s
           <>
             <SectionHeading title="On the shelves" className="mb-7 sm:mb-10" />
             <Shelves store={store} view={view}>
-              <ProductGrid products={products.data} shelves>
+              <ProductGrid products={products.data} shelves eager>
                 <Letterbox store={store} shown={products.data.length} />
               </ProductGrid>
               <div className="mt-10">

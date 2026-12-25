@@ -66,7 +66,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
           <Results>
             {products.length ? (
               <>
-                <ProductGrid key={toQuery(filters)} products={products} belts className="riding mt-9" />
+                <ProductGrid key={toQuery(filters)} products={products} belts eager className="riding mt-9" />
                 <div className="mt-14">
                   <Pagination page={meta.page} totalPages={meta.totalPages} href={(page) => `${exploreHref(filters, { page: page > 1 ? String(page) : undefined })}#products`} />
                 </div>
