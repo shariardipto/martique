@@ -8,23 +8,21 @@ import { INK, SAND } from "@/components/art/kit";
 import { Ribbon } from "@/components/art/ribbon";
 import { Rays, Reef } from "@/components/art/octopus";
 import { buntingImage } from "@/components/art/patterns";
-import { BubblePipe, BubbleRing, CreatorFace, PeekPipe } from "@/components/art/creators";
+import { BubblePipe, PeekPipe } from "@/components/art/creators";
 import { Bubbles, Chest, Edge, Fish, Shells, SideStars, Stars, Submarine, Weed } from "@/components/art/scenery";
 import { Evening, LabelStand, MelonStand, SafeStand, ToasterStand } from "@/components/art/stands";
 import { LayeredTitle } from "@/components/art/title";
 import { formatMoney } from "@/components/shared/price";
 import { Reveal } from "@/components/shared/reveal";
 import { container, SectionHeading } from "@/components/shared/section";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Finder } from "@/features/finder/finder";
-import { VerifiedBadge } from "@/features/sellers/verified-badge";
-import { plural } from "@/lib/format";
 import type { Category, Product, Review, Store } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Balloons } from "./balloons";
 import { BestSellers } from "./best-sellers";
 import { Bottles } from "./bottles";
+import { CreatorBubbles } from "./creators";
 import { PackingLine } from "./featured";
 import { OpenShop } from "./open-shop";
 import { Train } from "./train";
@@ -70,44 +68,21 @@ export function Featured({ products }: { products: Product[] }) {
 
 /* ---------- Space ---------- */
 
-const firstSentence = (text: string) => text.match(/^[^]+?[.!?](?=\s|$)/)?.[0] ?? text;
-
 export function Creators({ stores }: { stores: Store[] }) {
   if (!stores.length) return null;
   return (
-    <section className="night relative overflow-x-clip bg-stage pt-10 pb-20 sm:pb-28">
+    <section id="creators" className="night relative scroll-mt-18 overflow-x-clip bg-stage pt-10 pb-20 sm:pb-28">
       <div className="lg:hidden">
         <SideStars />
       </div>
       <BubblePipe className="absolute top-[13vw] left-0 hidden w-[13.9vw] lg:block" />
       <PeekPipe className="absolute top-[9vw] right-0 hidden w-[16vw] lg:block" />
-      <Reveal className="relative px-3 sm:px-8 lg:mx-auto lg:w-[74vw] lg:px-0">
-        <SectionHeading title="Featured creators" text="Every shop is run by the person who makes the work." />
-        <ul className="flex flex-wrap justify-center gap-y-14">
-          {stores.map((store, index) => (
-            <li key={store.slug} className="group relative w-1/2 px-2 text-center lg:w-1/4">
-              {/* The bubble rolls one way, the face in it the other. */}
-              <div className="relative mx-auto aspect-square w-full max-w-68 lg:w-[17vw] lg:max-w-none">
-                <Avatar className="roll absolute inset-[17%] size-[66%] overflow-hidden [--roll:10deg]">
-                  {store.image && <AvatarImage src={store.image} alt="" className="object-cover" />}
-                  <AvatarFallback>
-                    <CreatorFace look={index} className="size-full" />
-                  </AvatarFallback>
-                </Avatar>
-                <BubbleRing look={index} className="roll [--roll:-20deg]" />
-              </div>
-              <h3 className="mt-5 text-[1.05rem] leading-tight font-medium text-balance sm:text-xl lg:text-[clamp(1.05rem,1.5vw,2rem)]">
-                <Link href={`/sellers/${store.slug}`} className="after:absolute after:inset-0">
-                  {store.name}
-                </Link>
-                {store.verified && <VerifiedBadge className="ml-1.5 inline-flex align-[-0.15em]" />}
-              </h3>
-              <p className="mx-auto mt-2 line-clamp-4 max-w-64 font-medium text-dim max-sm:hidden">{firstSentence(store.description)}</p>
-              <p className="mt-2 text-sm text-dim">{plural(store.productCount, "product")}</p>
-            </li>
-          ))}
-        </ul>
+      <Reveal className={cn(container, "relative")}>
+        <SectionHeading title="Featured creators" text="Every shop is run by the person who makes the work." className="mb-9 sm:mb-14" />
       </Reveal>
+      <div className="relative isolate lg:mx-auto lg:w-[74vw]">
+        <CreatorBubbles stores={stores} />
+      </div>
     </section>
   );
 }

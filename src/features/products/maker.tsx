@@ -2,17 +2,12 @@ import Link from "next/link";
 import { BubbleRing, CreatorFace } from "@/components/art/creators";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { facesOf } from "@/features/sellers/looks";
 import { VerifiedBadge } from "@/features/sellers/verified-badge";
 import { publicApi, publicList } from "@/lib/api";
 import { plural } from "@/lib/format";
 import type { Store } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-/** The creators on the home page keep the face they have there. Everybody else gets one from their name. */
-export function lookFor(slug: string, featured: Store[]) {
-  const place = featured.findIndex((store) => store.slug === slug);
-  return place >= 0 ? place : [...slug].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
-}
 
 const findStore = (slug: string) =>
   publicApi<{ data: Store }>(`/sellers/${encodeURIComponent(slug)}`).then(
@@ -41,7 +36,7 @@ export const MakerWaiting = () => <div aria-hidden className={`${panel} h-64 sm:
 /** Who made it. Point at the card and the bubble rolls. */
 export async function Maker({ seller }: { seller: { name: string; slug: string } }) {
   const [store, featured] = await Promise.all([findStore(seller.slug), publicList<Store>("/sellers/featured")]);
-  const look = lookFor(seller.slug, featured);
+  const look = facesOf(featured)(seller.slug);
   const facts = store && [plural(store.productCount, "product"), plural(store.totalSales, "sale"), ...(store.ratingCount ? [`${store.rating.toFixed(1)} of 5 stars`] : [])];
   return (
     <div className={`group ${panel} flex flex-col items-center gap-x-7 gap-y-3 px-6 pt-4 pb-7 max-sm:text-center sm:flex-row sm:py-6 sm:pr-8`}>

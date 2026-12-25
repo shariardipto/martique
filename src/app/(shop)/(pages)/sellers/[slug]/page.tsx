@@ -6,10 +6,10 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
 import { container, SectionHeading } from "@/components/shared/section";
 import { Button } from "@/components/ui/button";
-import { lookFor } from "@/features/products/maker";
 import { ProductGrid } from "@/features/products/product-card";
 import { GuestBook, type GuestPage } from "@/features/sellers/guest-book";
 import { Letterbox } from "@/features/sellers/letterbox";
+import { facesOf } from "@/features/sellers/looks";
 import { Shelves } from "@/features/sellers/shelves";
 import { ShopFront } from "@/features/sellers/shop-front";
 import { shopHref, shopSorts } from "@/features/sellers/shop-url";
@@ -38,12 +38,14 @@ export default async function SellerPage({ params, searchParams }: PageProps<"/s
   const page = Math.max(1, Math.floor(Number(asked.page)) || 1);
   const sort = shopSorts.find(({ value }) => value === asked.sort)?.value ?? "popular";
   const path = `/products?seller=${encodeURIComponent(slug)}`;
-  const [store, featured, best, guests] = await Promise.all([
+  const [store, featured, nextDoor, best, guests] = await Promise.all([
     getStore(slug),
     publicList<Store>("/sellers/featured"),
+    publicList<Store>(`/sellers/${encodeURIComponent(slug)}/neighbours`),
     publicList<Product>(`${path}&sort=popular&limit=6`),
     publicApi<GuestPage>(`/sellers/${encodeURIComponent(slug)}/reviews?limit=3`, { revalidate: 0 }).catch(() => undefined),
   ]);
+  const faceOf = facesOf(featured);
   const view = { sort, category: store.kinds?.find((kind) => kind.slug === asked.category)?.slug };
   const products = await publicApi<Page<Product>>(`${path}&sort=${sort}&page=${page}${view.category ? `&category=${view.category}` : ""}`, { revalidate: 0 });
   if (!products.data.length && page > 1) redirect(shopHref(slug, view));
@@ -51,7 +53,7 @@ export default async function SellerPage({ params, searchParams }: PageProps<"/s
   return (
     <>
       <PageHue hue={store.hue} />
-      <ShopFront store={store} look={lookFor(slug, featured)} goods={best} />
+      <ShopFront store={store} look={faceOf(slug)} goods={best} />
       <section className={cn(container, "pt-14 pb-16 sm:pt-20 sm:pb-24")}>
         {products.data.length ? (
           <>
@@ -81,7 +83,7 @@ export default async function SellerPage({ params, searchParams }: PageProps<"/s
       <section className="overflow-x-clip pb-10">
         <div className={container}>
           <SectionHeading title="Next door" className="mb-9 sm:mb-14" />
-          <Street stores={featured.filter((other) => other.slug !== slug).slice(0, 3)} lookOf={(other) => lookFor(other, featured)} />
+          <Street stores={nextDoor} lookOf={faceOf} />
         </div>
       </section>
     </>

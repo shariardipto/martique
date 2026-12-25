@@ -106,6 +106,23 @@ export function BubbleRing({ look, className }: { look: number; className?: stri
   );
 }
 
+/** A small bubble around a picture. */
+export const MoonRing = ({ look, className }: { look: number; className?: string }) => {
+  const [from, to] = looks[look % looks.length]!.tone;
+  const id = useId();
+  return (
+    <Art box="0 0 100 100" className={cn("absolute inset-0 size-full", className)} line={2.6}>
+      <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="50" y1="0" x2="50" y2="100">
+        <stop stopColor={from} />
+        <stop offset="1" stopColor={to} />
+      </linearGradient>
+      <circle cx={50} cy={50} r={45} strokeWidth={13} />
+      <circle cx={50} cy={50} r={45} stroke={`url(#${id})`} strokeWidth={8} />
+      <Shine ball={[50, 50, 38]} from={-78} to={8} deep={5} line={1.8} />
+    </Art>
+  );
+};
+
 /* ---------- Faces for creators without a photo ---------- */
 
 const Bust = ({ skin, top }: { skin: string; top: string }) => (
@@ -169,6 +186,51 @@ const faces = [
     <rect x={144} y={90} width={20} height={38} rx={9} fill="url(#orange)" />
     <Face x={100} y={110} look={[-3, 0]} />
   </g>,
+  /* A headscarf */
+  <g key="scarf">
+    <Bust skin="url(#orange)" top="url(#blue)" />
+    <path d="M100 22c-44 0-64 32-64 74 0 32 2 58-6 84 28 24 112 24 140 0-8-26-6-52-6-84 0-42-20-74-64-74z" fill="url(#violet)" />
+    <path d="M58 104c0-36 16-50 42-50s42 14 42 50c0 32-18 52-42 52s-42-20-42-52z" fill="url(#orange)" />
+    <path d="M58 100q2-44 42-46 40 2 42 46-8-26-42-27-34 1-42 27z" fill="url(#pink)" />
+    <path d="M46 150q22 34 62 32M40 176q40 28 92 8" />
+    <path d="M54 62q12-22 34-26" stroke="#fff" strokeWidth={5} strokeOpacity={0.65} />
+    <Face x={100} y={110} look={[-2, 1]} mouth="open" size={0.92} />
+  </g>,
+  /* No hair, a big beard */
+  <g key="beard">
+    <Bust skin="url(#green)" top="url(#orange)" />
+    <path d="M70 166q30 22 60 0l10 8q-38 32-80 0z" fill="url(#cream)" />
+    <path d="M56 84c-2 22 4 34 15 35 8 1 13-9 29-9s21 10 29 9c11-1 17-13 15-35 13 14 11 36 5 50 1 10-6 17-12 19-2 10-11 15-18 15-4 7-13 8-19 3-6 5-15 4-19-3-7 0-16-5-18-15-6-2-13-9-12-19-6-14-8-36 5-50z" fill="url(#violet)" />
+    <path d="M80 146q3 9 9 12M100 146v14M120 146q-3 9-9 12" strokeWidth={2.6} />
+    <path d="M70 72q8-16 26-18" stroke="#fff" strokeWidth={5} strokeOpacity={0.75} />
+    <Face x={100} y={98} look={[3, 0]} mouth="open" size={0.94} />
+  </g>,
+  /* A bun and freckles */
+  <g key="bun">
+    <circle cx={104} cy={30} r={21} fill="url(#orange)" />
+    <path d="M92 24q6-8 16-7" stroke="#fff" strokeWidth={4} strokeOpacity={0.75} />
+    <path d="M46 118c-8-48 14-74 54-74s62 26 54 74z" fill="url(#orange)" />
+    <Bust skin="url(#cream)" top="url(#violet)" />
+    <path d="M78 170l22 18 22-18 8 8-18 26-12-14-12 14-18-26z" fill="url(#steel)" />
+    <path d="M54 102c-4-38 14-56 46-56s50 18 46 56c-6-20-16-28-30-30-14 10-34 12-46 8-8 4-12 12-16 22z" fill="url(#orange)" />
+    <path d="M116 72q12-2 20 8M66 66q8-10 20-13" strokeWidth={2.6} />
+    <Face x={100} y={112} look={[2, -1]} />
+    <path d="M70 130h.1M77 134h.1M123 134h.1M130 130h.1" strokeWidth={4} stroke="#e25a87" />
+    <circle cx={52} cy={126} r={6} fill="url(#yellow)" />
+    <circle cx={148} cy={126} r={6} fill="url(#yellow)" />
+  </g>,
+  /* A cap, worn to the side */
+  <g key="cap">
+    <path d="M50 108c-6-26 0-48 50-48s56 22 50 48l-10 14H60z" fill="url(#slate)" />
+    <Bust skin="url(#violet)" top="url(#green)" />
+    <path d="M70 170c-6 14 10 28 30 28s36-14 30-28" fill="url(#cream)" />
+    <path d="M52 82c-2-38 18-58 48-58s50 20 48 58z" fill="url(#orange)" />
+    <path d="M100 24c-14 12-18 34-18 58M100 24c16 12 20 34 20 58" strokeWidth={2.6} />
+    <circle cx={100} cy={23} r={6} fill="url(#yellow)" />
+    <path d="M150 74q34 0 36 16-28 8-62 2-40-6-72-2-8-4-6-14 50-8 104-2z" fill="url(#yellow)" />
+    <path d="M64 52q8-14 20-18" stroke="#fff" strokeWidth={5} strokeOpacity={0.7} />
+    <Face x={98} y={113} look={[3, 1]} mouth="smile" />
+  </g>,
 ];
 
 /** A drawn face, until a creator adds a photo. A `bare` one has no wall behind it. */
@@ -179,7 +241,7 @@ export const CreatorFace = ({ look, bare, className }: { look: number; bare?: bo
   </Art>
 );
 
-const sleeves = ["url(#yellow)", "url(#green)", "url(#pink)", "url(#blue)"];
+const sleeves = ["yellow", "green", "pink", "blue", "blue", "orange", "violet", "green"].map((color) => `url(#${color})`);
 
 /** The same creator behind a counter, 200 by 232. The arm is a picture of its own, so it can wave. */
 export const Keeper = ({ look, children, className }: ArtProps & { look: number; children?: ReactNode }) => (

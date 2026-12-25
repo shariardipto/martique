@@ -80,7 +80,8 @@ export interface Store {
   rating: number;
   ratingCount: number;
   hue: number;
-  thumbnails: string[];
+  /** Their best-selling products. */
+  works: { name: string; slug: string; thumbnail: string }[];
   /** The types of products on sale, most first. Only in the answer for one shop. */
   kinds?: { slug: string; name: string; count: number }[];
 }

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { publicApi, publicList } from "@/lib/api";
-import type { Category, Page, Product, Store } from "@/lib/types";
+import type { Category, Page, Product } from "@/lib/types";
 
 export const revalidate = 3600;
 
@@ -18,15 +18,15 @@ async function allProducts() {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [products, categories, stores] = await Promise.all([
+  const [products, categories] = await Promise.all([
     allProducts().catch(() => []),
     publicList<Category>("/categories"),
-    publicList<Store>("/sellers/featured"),
   ]);
+  const shops = new Set(products.map(({ seller }) => seller.slug));
   return [
     ...pages.map((path) => ({ url: `${site}${path}` })),
     ...categories.map(({ slug }) => ({ url: `${site}/explore?category=${slug}` })),
     ...products.map(({ slug, createdAt }) => ({ url: `${site}/products/${slug}`, lastModified: createdAt })),
-    ...stores.map(({ slug }) => ({ url: `${site}/sellers/${slug}` })),
+    ...[...shops].map((slug) => ({ url: `${site}/sellers/${slug}` })),
   ];
 }
