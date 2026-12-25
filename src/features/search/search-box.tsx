@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, type FormEvent, type KeyboardEvent } from "react";
 import { ProductArt } from "@/components/art/objects";
 import { Price } from "@/components/shared/price";
@@ -12,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { assetTypes, type AssetType } from "@/lib/catalog";
 import type { Page, Product } from "@/lib/types";
+import { useGo } from "@/lib/use-go";
 import { cn } from "@/lib/utils";
 import { huedStyle } from "@/features/products/product-card";
 
@@ -31,7 +31,7 @@ const typesFor = (words: string) => (words.length < 2 ? [] : assetTypes.filter((
 
 /** What a search field in the menu needs: the text, the answers, and the keys to walk through them. `on`: the answers are being looked at. */
 export function useSearchBox({ on, onLeave, onType }: { on: boolean; onLeave: () => void; onType?: (typed: boolean) => void }) {
-  const router = useRouter();
+  const open = useGo();
   const id = useId();
   const [text, setText] = useState("");
   const [picked, setPicked] = useState(-1);
@@ -62,7 +62,7 @@ export function useSearchBox({ on, onLeave, onType }: { on: boolean; onLeave: ()
   };
   const go = (href?: string) => {
     const typed = text.trim();
-    router.push(href ?? (typed ? `/explore?q=${encodeURIComponent(typed)}` : "/explore"));
+    open(href ?? (typed ? `/explore?q=${encodeURIComponent(typed)}` : "/explore"));
     leave();
   };
 

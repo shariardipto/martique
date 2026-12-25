@@ -1,9 +1,9 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useGo } from "@/lib/use-go";
 
 interface SearchFormProps {
   initial?: string;
@@ -13,7 +13,7 @@ interface SearchFormProps {
 }
 
 export function SearchForm({ initial = "", className, onSearch }: SearchFormProps) {
-  const router = useRouter();
+  const go = useGo();
   return (
     <form
       role="search"
@@ -26,7 +26,7 @@ export function SearchForm({ initial = "", className, onSearch }: SearchFormProp
         event.preventDefault();
         const text = String(new FormData(event.currentTarget).get("q") ?? "").trim();
         if (onSearch) onSearch(text);
-        else router.push(text ? `/explore?q=${encodeURIComponent(text)}` : "/explore");
+        else go(text ? `/explore?q=${encodeURIComponent(text)}` : "/explore");
       }}
     >
       <Search className="size-5 shrink-0 max-sm:hidden" aria-hidden />

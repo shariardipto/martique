@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -18,6 +17,7 @@ import { useUser } from "@/lib/auth/use-user";
 import { assetTypes } from "@/lib/catalog";
 import { messageOf, showErrors } from "@/lib/forms";
 import { dropPlan, emptyPlan, keepPlan, keptPlan, type ShopPlan } from "@/lib/shop-plan";
+import { useGo } from "@/lib/use-go";
 import { useHashJump } from "@/lib/use-hash-jump";
 import { cn } from "@/lib/utils";
 import { Clipboard, donePieces, PlanForm, PlanLoading, planSchema, SentPlan, ShopIsOpen, useProfile, type Pieces } from "./seller-application";
@@ -36,7 +36,7 @@ const nextUp = (done: Pieces) =>
 
 /** The top of the page and the application in one: the shop beside the form is built with every line that is filled in. */
 export function ShopBuilder({ children }: { children: ReactNode }) {
-  const router = useRouter();
+  const go = useGo();
   const queries = useQueryClient();
   const { user, loading } = useUser();
   const profile = useProfile();
@@ -76,7 +76,7 @@ export function ShopBuilder({ children }: { children: ReactNode }) {
   const send = form.handleSubmit(async (values) => {
     if (!user) {
       keepPlan(values);
-      router.push(`/register?next=${encodeURIComponent("/become-a-seller#plan")}`);
+      go(`/register?next=${encodeURIComponent("/become-a-seller#plan")}`);
       return;
     }
     try {

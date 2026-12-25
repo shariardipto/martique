@@ -1,11 +1,11 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useUser } from "@/lib/auth/use-user";
 import { messageOf } from "@/lib/forms";
+import { useGo } from "@/lib/use-go";
 
 export interface ShopState {
   cart: string[];
@@ -34,7 +34,7 @@ const words = {
 /** Adds or removes a product. The button changes at once and changes back if the API says no. */
 export function useSaved(list: "cart" | "wishlist") {
   const queries = useQueryClient();
-  const router = useRouter();
+  const go = useGo();
   const { user } = useUser();
   const key = ["shop", user?.id];
 
@@ -55,7 +55,7 @@ export function useSaved(list: "cart" | "wishlist") {
     onSuccess: (_result, { add }) => {
       toast.success(
         words[list][add ? "added" : "removed"],
-        add && list === "cart" ? { action: { label: "View cart", onClick: () => router.push("/cart") } } : undefined,
+        add && list === "cart" ? { action: { label: "View cart", onClick: () => go("/cart") } } : undefined,
       );
     },
     onSettled: () => {
@@ -70,7 +70,7 @@ export function useSaved(list: "cart" | "wishlist") {
     toggle: (id: string, add: boolean) => {
       if (user) return mutate({ id, add });
       toast.info("Log in first, then we'll bring you back here.");
-      router.push(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+      go(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
     },
   };
 }

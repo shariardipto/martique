@@ -1,14 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LittleShop } from "@/components/art/shop";
 import { Button } from "@/components/ui/button";
 import { keepPlan, MAX_SHOP_NAME } from "@/lib/shop-plan";
+import { useGo } from "@/lib/use-go";
 
 /** A shop that opens when you reach it, with a board that shows the name you type. The name goes along to the application form. */
 export function OpenShop({ children }: { children: ReactNode }) {
-  const router = useRouter();
+  const go = useGo();
   const shop = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
@@ -32,7 +32,7 @@ export function OpenShop({ children }: { children: ReactNode }) {
           onSubmit={(event) => {
             event.preventDefault();
             if (name.trim()) keepPlan({ storeName: name.trim() });
-            router.push("/become-a-seller");
+            go("/become-a-seller");
           }}
         >
           {/* It has a name for whoever sends it before the script is here: then the form goes out by itself, with ?shop= */}
