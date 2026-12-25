@@ -1,6 +1,6 @@
 "use client";
 
-import { Art, Claw, CREAM, Face, Glove, Hose, INK, Limb, own, Shoe, Steam, type ArtProps, type FaceLook, type Mouth } from "./kit";
+import { Art, Claw, Face, Glove, Hose, INK, Limb, own, Shoe, type ArtProps, type FaceLook, type Mouth } from "./kit";
 
 /* The four who run the shop: Fold the folder, Bit the floppy disk, Glow the bulb and Tube the robot. */
 
@@ -201,36 +201,3 @@ export const Planet = (props: ArtProps) => {
     </Art>
   );
 };
-
-/** Bit rides a pencil through space. */
-export const PencilRocket = (props: ArtProps) => (
-  <Art box="0 0 340 330" {...props}>
-    <Steam x={62} y={292} size={2.1} />
-    <Steam x={34} y={318} size={1.6} />
-    <g transform="rotate(-42 170 170)">
-      <path d="M48 170q-34-22-50 4 16 24 50 2z" fill="url(#orange)" style={own("flame .5s ease-in-out infinite", "100% 50%")} />
-      <path d="M62 142h18v56H62q-16-28 0-56z" fill="url(#pink)" />
-      <path d="M80 142h22v56H80z" fill="url(#steel)" />
-      <path d="M87 142v56M95 142v56" strokeWidth={2.4} />
-      <path d="M102 142h146v56H102z" fill="url(#yellow)" />
-      <path d="M102 160h146M102 180h146" strokeWidth={2.4} />
-      <path d="M248 142l60 28-60 28q6-9 0-18.700 6-9.300 0-18.600 6-9.300 0-18.700z" fill="url(#cream)" />
-      <path d="M288 160.500l20 9.500-20 9.500q-5-9.500 0-19z" fill={INK} />
-      <path d="M92 198l-26 30h50l22-30zM92 142l-26-30h50l22 30z" fill="url(#violet)" />
-    </g>
-    <g transform="translate(96 44) rotate(8) scale(.72)">
-      <Limb d="M80 168q-6 34 14 44M128 168q10 22 26 26" color="#ff8a57" />
-      <Shoe x={98} y={218} flip color="url(#violet)" />
-      <Shoe x={162} y={198} flip color="url(#violet)" />
-      <Limb d="M38 112q-30-10-26-52" color="#ff8a57" />
-      <Glove x={12} y={48} flip />
-      <Limb d="M170 116q18 14 32 20" color="#ff8a57" />
-      <path d="M36 40q0-12 12-12h100l24 24v108q0 12-12 12H48q-12 0-12-12z" fill="url(#pink)" />
-      <path d="M66 28h68v38q0 6-6 6H72q-6 0-6-6z" fill="url(#steel)" />
-      <rect x={108} y={36} width={15} height={26} rx={3} fill={INK} />
-      <path d="M54 172V100q0-8 8-8h84q8 0 8 8v72z" fill={CREAM} />
-      <Face x={104} y={122} size={0.94} mouth="open" look={[3, -1]} />
-      <Glove x={206} y={138} turn={60} />
-    </g>
-  </Art>
-);

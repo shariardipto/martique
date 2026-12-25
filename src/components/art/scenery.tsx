@@ -49,17 +49,17 @@ const sky = [
   [240, 380, 9, "#8f8bc8"],
   [60, 560, 11, "#ff8455"],
   [330, 90, 7, SAND],
-  [430, 640, 12, SAND],
+  [496, 700, 12, SAND],
   [640, 34, 8, "#8f8bc8"],
   [760, 720, 9, "#ff8455"],
-  [930, 40, 11, SAND],
+  [1026, 52, 11, SAND],
   [1010, 560, 8, SAND],
-  [1120, 300, 10, "#8f8bc8"],
+  [1152, 316, 10, "#8f8bc8"],
   [1230, 96, 9, "#ff8455"],
   [1350, 420, 14, SAND],
-  [1290, 690, 9, "#8f8bc8"],
+  [1338, 610, 9, "#8f8bc8"],
 ] as const;
-const dust = "M170 250h.1M500 220h.1M700 430h.1M840 330h.1M1070 200h.1M1180 520h.1M1400 210h.1M360 520h.1M30 330h.1M560 760h.1";
+const dust = "M170 250h.1M500 220h.1M700 430h.1M1296 566h.1M1070 200h.1M1160 600h.1M1400 210h.1M360 520h.1M30 330h.1M560 760h.1";
 
 /** Stars spread over a night section. One group stands still and two glimmer in turn. `clear`: none in the middle, where the words are. */
 export const Stars = ({ clear, className }: { clear?: boolean; className?: string }) => (

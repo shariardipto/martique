@@ -6,7 +6,8 @@ import { Lawn } from "@/components/art/crew";
 import { SAND } from "@/components/art/kit";
 import { ProductArt } from "@/components/art/objects";
 import { awningImage } from "@/components/art/patterns";
-import { Bit, Fold, Glow, PencilRocket, Planet, Tube } from "@/components/art/people";
+import { Bit, Fold, Glow, Planet, Tube } from "@/components/art/people";
+import { Rider } from "@/components/art/rider";
 import { Edge, SideStars, Stars } from "@/components/art/scenery";
 import { LogoMark } from "@/components/brand/logo";
 import { Reveal } from "@/components/shared/reveal";
@@ -52,8 +53,8 @@ export function ShopFront({ categories: loaded }: { categories: Category[] }) {
     <section className="night relative overflow-hidden bg-stage">
       <SideStars />
       <Stars className="hidden lg:block" />
-      <PencilRocket className="absolute top-24 left-[4%] hidden w-[13vw] max-w-52 xl:block motion-safe:animate-[bob_6s_ease-in-out_infinite]" />
-      <Planet className="absolute top-32 right-[5%] hidden w-[12vw] max-w-48 xl:block" />
+      <Rider className="absolute top-24 left-[1.500%] hidden w-[12.5vw] max-w-72 min-[1400px]:w-[18vw] xl:block" />
+      <Planet className="absolute top-32 right-[2%] hidden w-[9vw] max-w-48 min-[1400px]:right-[5%] min-[1400px]:w-[12vw] xl:block" />
       <div className={cn(container, "relative pt-10 text-center sm:pt-16")}>
         <h1 className="mx-auto max-w-4xl text-[clamp(2.6rem,6vw,5.2rem)] leading-[0.98] text-balance">Digital work deserves a proper shop window</h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg font-medium sm:mt-6 sm:text-xl">
