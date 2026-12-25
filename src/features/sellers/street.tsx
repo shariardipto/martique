@@ -1,9 +1,10 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import { CreatorFace } from "@/components/art/creators";
+import { AvatarArt } from "@/components/art/avatars";
 import { Stripes } from "@/components/art/street";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { huedStyle } from "@/features/products/product-card";
+import { photoOf } from "@/lib/avatars";
 import { plural } from "@/lib/format";
 import type { Store } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -19,7 +20,7 @@ const pavement =
   "relative max-lg:odd:after:block lg:first:after:block after:pointer-events-none after:absolute after:top-full after:left-[-100vw] after:hidden after:h-8 after:w-[300vw] after:border-y-[3px] after:border-[#2e2c2f] after:bg-[repeating-linear-gradient(90deg,#d3cabb_0_117px,#a29b90_117px_120px)] lg:after:h-12";
 
 /** The shops next door, and a free place for a new one. */
-export function Street({ stores, lookOf }: { stores: Store[]; lookOf: (slug: string) => number }) {
+export function Street({ stores, lookOf }: { stores: Store[]; lookOf: (store: Store) => number }) {
   return (
     <ul className={cn("grid grid-cols-2 items-end gap-x-3 gap-y-18 pb-8 sm:gap-x-6 lg:pb-12", stores.length > 2 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
       {stores.map((store, i) => (
@@ -32,9 +33,9 @@ export function Street({ stores, lookOf }: { stores: Store[]; lookOf: (slug: str
               <Stripes count={7} className="-mx-1.5 mt-3 h-7 sm:-mx-2.5 sm:mt-4 sm:h-10" />
               <span className="relative -mt-2 block aspect-[6/5] overflow-hidden border-[3px] border-outline bg-[#ffdc92] sm:-mt-3">
                 <Avatar className="absolute bottom-0 left-1/2 size-[94%] -translate-x-1/2 translate-y-[12%] rounded-none transition-transform duration-300 ease-[cubic-bezier(0.3,1.6,0.5,1)] group-hover:translate-y-0 after:hidden">
-                  {store.image && <AvatarImage src={store.image} alt="" className="rounded-t-full border-[3px] border-b-0 border-outline object-cover" />}
+                  {photoOf(store.image) && <AvatarImage src={store.image!} alt="" className="rounded-t-full border-[3px] border-b-0 border-outline object-cover" />}
                   <AvatarFallback className="rounded-none bg-transparent">
-                    <CreatorFace look={lookOf(store.slug)} bare className="size-full" />
+                    <AvatarArt index={lookOf(store)} bare className="size-full" />
                   </AvatarFallback>
                 </Avatar>
               </span>

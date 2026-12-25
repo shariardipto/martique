@@ -2,10 +2,11 @@
 
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import { BubbleRing, CreatorFace } from "@/components/art/creators";
+import { BubbleRing } from "@/components/art/creators";
 import { BitBlows } from "@/components/art/office";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { CreatorPicture } from "@/features/sellers/creator-picture";
 import { facesOf } from "@/features/sellers/looks";
 import { VerifiedBadge } from "@/features/sellers/verified-badge";
 import { plural } from "@/lib/format";
@@ -18,10 +19,7 @@ type Creator = Pick<Store, "name" | "slug" | "image" | "verified" | "productCoun
 
 const Face = ({ creator, face, className }: { creator: Creator; face: number; className?: string }) => (
   <Avatar className={cn("overflow-hidden", className)}>
-    {creator.image && <AvatarImage src={creator.image} alt="" className="object-cover" />}
-    <AvatarFallback>
-      <CreatorFace look={face} className="size-full" />
-    </AvatarFallback>
+    <CreatorPicture image={creator.image} look={face} />
   </Avatar>
 );
 
@@ -54,7 +52,7 @@ export function FeaturedCreators() {
         item={(creator, index, shown) => (
           <>
             <span className={cn("relative block size-32 xl:size-36", !creator.productCount && "opacity-50 grayscale")}>
-              <Face creator={creator} face={facesOf(shown)(creator.slug)} className="roll absolute inset-[17%] size-[66%] [--roll:10deg]" />
+              <Face creator={creator} face={facesOf(shown)(creator)} className="roll absolute inset-[17%] size-[66%] [--roll:10deg]" />
               <BubbleRing look={index} className="roll [--roll:-20deg]" />
               <Place at={index} className="top-1 left-1" />
             </span>
@@ -91,7 +89,7 @@ export function FeaturedCreators() {
                 wide: "plain",
                 cell: (row) => (
                   <span className="flex min-w-0 items-center gap-3">
-                    <Face creator={row} face={faceOf(row.slug)} className="size-11 border-[2.5px] border-outline after:hidden" />
+                    <Face creator={row} face={faceOf(row)} className="size-11 border-[2.5px] border-outline after:hidden" />
                     <Link href={`/sellers/${row.slug}`} target="_blank" className="min-w-0 font-semibold wrap-anywhere">
                       <span className="brush-hover">{row.name}</span>
                     </Link>

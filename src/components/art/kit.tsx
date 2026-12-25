@@ -20,20 +20,24 @@ const paints: Record<string, [string, string]> = {
   steel: ["#efe8db", "#cbc2b3"],
   slate: ["#6b7280", "#3d4350"],
   cream: ["#fffcf5", "#f5e7cf"],
+  cocoa: ["#dba878", "#a86c42"],
   // Follows the colour of the page.
   pop: ["oklch(0.88 0.1 var(--h))", "oklch(0.76 0.155 var(--h))"],
 };
+
+export const Gradients = () =>
+  Object.entries(paints).map(([id, [from, to]]) => (
+    <linearGradient key={id} id={id} x1="0" y1="0" x2="0.35" y2="1">
+      <stop stopColor={from} />
+      <stop offset="1" stopColor={to} />
+    </linearGradient>
+  ));
 
 /** Colours for all drawings. Not `display: none`, because browsers then ignore them. */
 export const Paints = () => (
   <svg aria-hidden width="0" height="0" className="pointer-events-none absolute">
     <defs>
-      {Object.entries(paints).map(([id, [from, to]]) => (
-        <linearGradient key={id} id={id} x1="0" y1="0" x2="0.35" y2="1">
-          <stop stopColor={from} />
-          <stop offset="1" stopColor={to} />
-        </linearGradient>
-      ))}
+      <Gradients />
       <linearGradient id="funnel">
         <stop stopColor="#ffb233" />
         <stop offset="1" stopColor="#ffdf9d" />
@@ -65,6 +69,20 @@ export function Art({ box, line = 3, fit, className, style, children }: ArtProps
     </svg>
   );
 }
+
+export type Ball = [x: number, y: number, r: number];
+
+/** Balls that grow together into one shape with a single outline. */
+export const Merged = ({ balls, fill, line = 3.5 }: { balls: Ball[]; fill: string; line?: number }) => (
+  <>
+    {balls.map(([cx, cy, r]) => (
+      <circle key={`${cx} ${cy}`} {...{ cx, cy, r }} strokeWidth={line * 2} />
+    ))}
+    {balls.map(([cx, cy, r]) => (
+      <circle key={`${cx} ${cy}`} {...{ cx, cy, r }} fill={fill} stroke="none" />
+    ))}
+  </>
+);
 
 /** Turns or moves around its own middle. */
 export const own = (animation: string, origin = "center"): CSSProperties => ({ transformBox: "fill-box", transformOrigin: origin, animation });

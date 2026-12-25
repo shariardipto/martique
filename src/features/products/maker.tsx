@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { BubbleRing, CreatorFace } from "@/components/art/creators";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { BubbleRing } from "@/components/art/creators";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { CreatorPicture } from "@/features/sellers/creator-picture";
 import { facesOf } from "@/features/sellers/looks";
 import { VerifiedBadge } from "@/features/sellers/verified-badge";
 import { publicApi, publicList } from "@/lib/api";
@@ -20,10 +21,7 @@ export function Portrait({ image, look, className }: { image?: string | null; lo
   return (
     <span className={cn("relative block shrink-0", className)}>
       <Avatar className="roll absolute inset-[17%] size-[66%] overflow-hidden [--roll:10deg]">
-        {image && <AvatarImage src={image} alt="" className="object-cover" />}
-        <AvatarFallback>
-          <CreatorFace look={look} className="size-full" />
-        </AvatarFallback>
+        <CreatorPicture image={image} look={look} />
       </Avatar>
       <BubbleRing look={look} className="roll [--roll:-20deg]" />
     </span>
@@ -36,7 +34,7 @@ export const MakerWaiting = () => <div aria-hidden className={`${panel} h-64 sm:
 /** Who made it. Point at the card and the bubble rolls. */
 export async function Maker({ seller }: { seller: { name: string; slug: string } }) {
   const [store, featured] = await Promise.all([findStore(seller.slug), publicList<Store>("/sellers/featured")]);
-  const look = facesOf(featured)(seller.slug);
+  const look = facesOf(featured)({ slug: seller.slug, image: store?.image });
   const facts = store && [plural(store.productCount, "product"), plural(store.totalSales, "sale"), ...(store.ratingCount ? [`${store.rating.toFixed(1)} of 5 stars`] : [])];
   return (
     <div className={`group ${panel} flex flex-col items-center gap-x-7 gap-y-3 px-6 pt-4 pb-7 max-sm:text-center sm:flex-row sm:py-6 sm:pr-8`}>

@@ -53,7 +53,7 @@ export default async function SellerPage({ params, searchParams }: PageProps<"/s
   return (
     <>
       <PageHue hue={store.hue} />
-      <ShopFront store={store} look={faceOf(slug)} goods={best} />
+      <ShopFront store={store} look={faceOf(store)} goods={best} />
       <section className={cn(container, "pt-14 pb-16 sm:pt-20 sm:pb-24")}>
         {products.data.length ? (
           <>

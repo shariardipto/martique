@@ -4,9 +4,10 @@ import { ArrowRight, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type TouchEvent } from "react";
-import { BubbleRing, CreatorFace, MoonRing } from "@/components/art/creators";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { BubbleRing, MoonRing } from "@/components/art/creators";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { CreatorPicture } from "@/features/sellers/creator-picture";
 import { facesOf } from "@/features/sellers/looks";
 import { VerifiedBadge } from "@/features/sellers/verified-badge";
 import { plural } from "@/lib/format";
@@ -37,15 +38,6 @@ function flight(index: number, count: number, columns: number) {
 }
 
 const firstSentence = (text: string) => text.match(/^[^]+?[.!?](?=\s|$)/)?.[0] ?? text;
-
-const Portrait = ({ store, face }: { store: Store; face: number }) => (
-  <>
-    {store.image && <AvatarImage src={store.image} alt="" className="object-cover" />}
-    <AvatarFallback>
-      <CreatorFace look={face} className="size-full" />
-    </AvatarFallback>
-  </>
-);
 
 /**
  * Computers show every creator at once, and they take turns to show what they sell. Phones and tablets show one of them big: press a small face
@@ -177,7 +169,7 @@ export function CreatorBubbles({ stores }: { stores: Store[] }) {
                   </ul>
                 )}
                 <Avatar className="roll absolute inset-[17%] size-[66%] overflow-hidden [--roll:10deg]">
-                  <Portrait store={store} face={faceOf(store.slug)} />
+                  <CreatorPicture image={store.image} look={faceOf(store)} />
                 </Avatar>
                 <BubbleRing look={index} className="roll [--roll:-20deg]" />
               </div>
@@ -201,7 +193,7 @@ export function CreatorBubbles({ stores }: { stores: Store[] }) {
               <span data-part="seat" className="relative z-10 -mb-1 block aspect-square w-[min(3.6rem,86%)]">
                 <span className="block size-full rounded-full border-[3px] border-char bg-[#efe8db] shadow-[0_0_0_4px_var(--ring)] transition-transform delay-300 duration-300 ease-[cubic-bezier(0.3,1.6,0.5,1)] group-focus-visible/seat:outline-3 group-focus-visible/seat:outline-offset-6 group-focus-visible/seat:outline-brand group-active/seat:scale-90 group-aria-pressed/seat:scale-0 group-aria-pressed/seat:delay-0 group-aria-pressed/seat:duration-150" style={{ "--ring": ["#ffc65c", "#8f8bc8", "#f28bae", "#ff8f61"][index % 4] } as CSSProperties}>
                   <Avatar className="size-full overflow-hidden after:hidden">
-                    <Portrait store={store} face={faceOf(store.slug)} />
+                    <CreatorPicture image={store.image} look={faceOf(store)} />
                   </Avatar>
                 </span>
               </span>

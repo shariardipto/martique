@@ -10,6 +10,7 @@ import { Bricks, Glass, LittlePlant, Roofs, ShopCounter, ShopInside, Shutter, St
 import { Seen } from "@/components/shared/seen";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Portrait } from "@/features/products/maker";
+import { photoOf } from "@/lib/avatars";
 import { assetTypes } from "@/lib/catalog";
 import { formatDate, plural } from "@/lib/format";
 import type { Product, Store } from "@/lib/types";
@@ -38,7 +39,7 @@ function ShopWindow({ store, look, goods }: { store: Store; look: number; goods:
       <div className="group/window relative aspect-[640/400] overflow-hidden rounded-[0.5rem] border-[3px] border-outline sm:rounded-[0.7rem]">
         <ShopInside className="absolute inset-0 size-full" />
         <Keeper look={look} className="absolute bottom-[19%] left-[5%] w-[34%]">
-          {store.image && <Portrait image={store.image} look={look} className="absolute inset-x-0 bottom-0 aspect-square" />}
+          {photoOf(store.image) && <Portrait image={store.image} look={look} className="absolute inset-x-0 bottom-0 aspect-square" />}
         </Keeper>
         <ShopCounter open={store.productCount > 0} className="absolute inset-0 size-full" />
         {goods.length < 6 && <LittlePlant className="absolute bottom-[29.4%] left-[82.5%] w-[12%]" />}

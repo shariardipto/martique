@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Dhaka, HangingSign, Kite, LabelArt, Peg, PieArt, PotPlant, Rickshaw, RickshawWheel, ShopDoor, Signature } from "@/components/art/about";
-import { CreatorFace } from "@/components/art/creators";
+import { AvatarArt } from "@/components/art/avatars";
 import { Lawn } from "@/components/art/crew";
 import { SAND } from "@/components/art/kit";
 import { ProductArt } from "@/components/art/objects";
@@ -116,7 +116,7 @@ export function ShopFront({ categories: loaded }: { categories: Category[] }) {
 const Portrait = ({ look, className }: { look: number; className: string }) => (
   <div className={cn("absolute rounded-lg border-[3px] border-char bg-[#fffaf0] p-1.5 transition-transform duration-500", SPRING, className)}>
     <div className="overflow-hidden rounded border-[2.5px] border-char">
-      <CreatorFace look={look} className="block w-full overflow-hidden" />
+      <AvatarArt plain index={look} className="block w-full overflow-hidden" />
     </div>
     <Signature className="mx-auto mt-1.5 w-4/5" />
   </div>
