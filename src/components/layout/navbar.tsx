@@ -1,17 +1,18 @@
 "use client";
 
-import { ChevronDown, Search, ShoppingBag } from "lucide-react";
+import { ChevronDown, ShoppingBag } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { Glass } from "@/components/art/glass";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { useShop } from "@/features/products/use-shop";
-import { QuickSearch } from "@/features/search/quick-search";
+import { loadSheet, SearchBar, useWarmSearch } from "@/features/search/search-bar";
 import { dashboardOf, rememberVisitor, useUser } from "@/lib/auth/use-user";
 import { cn } from "@/lib/utils";
-import type { PhoneView } from "./phone-menu";
 import { Stroke, type NavItem } from "./stroke";
 
 // Fetched when somebody is about to use them, so the pages themselves stay light.
@@ -131,8 +132,12 @@ const JoinButtons = ({ className }: { className?: string }) => (
   </div>
 );
 
-/** How the parts slide when the pill comes and goes. */
-const slide = "will-change-[translate] motion-safe:transition-[translate] motion-safe:duration-360 motion-safe:ease-[cubic-bezier(0.3,0.9,0.3,1)]";
+/** How the parts slide when the pill comes and goes. The search takes their place, and they fade. */
+const slide =
+  "will-change-[translate] motion-safe:[transition:translate_360ms_cubic-bezier(0.3,0.9,0.3,1),opacity_200ms_60ms] finds:opacity-0 motion-safe:finds:[transition:translate_360ms_cubic-bezier(0.3,0.9,0.3,1),opacity_100ms]";
+
+/** Where the pill is. */
+const place = "absolute top-2 left-1/2 h-14 w-(--pill) -translate-x-1/2 lg:top-3 lg:h-15";
 
 /** What the pill looks like. */
 const pill = "absolute inset-y-0 border-y-3 border-[oklch(0.17_0.006_var(--h))] bg-[#fffaf0] bg-clip-padding shadow-[-4px_4px_0_oklch(0.17_0.006_var(--h))] lg:shadow-[-5px_5px_0_oklch(0.17_0.006_var(--h))]";
@@ -153,8 +158,14 @@ export function Navbar() {
   const path = usePathname().replace(/^\/index$/, "/");
   const { user, loading } = useUser();
   const { cart, canShop } = useShop();
-  const [phone, setPhone] = useState<{ open: boolean; view: PhoneView; opener: HTMLElement }>();
+  const [phone, setPhone] = useState<{ open: boolean; opener: HTMLElement }>();
+  // The page the search is open on. On the next page it is closed again.
+  const [searched, setSearched] = useState<string>();
+  const finding = searched === path;
+  const warmSearch = useWarmSearch();
   const header = useRef<HTMLElement>(null);
+  const finder = useRef<HTMLButtonElement>(null);
+  const glass = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (!loading) rememberVisitor(user?.role);
@@ -162,7 +173,10 @@ export function Navbar() {
   // On phones the menu is one tap away, so it is fetched as soon as nothing else is going on.
   useEffect(() => {
     if (matchMedia("(min-width: 64rem)").matches) return document.documentElement.dataset.visitor === "guest" ? undefined : void loadUserMenu();
-    const wait = setTimeout(loadPhoneMenu, 2500);
+    const wait = setTimeout(() => {
+      void loadPhoneMenu();
+      void loadSheet();
+    }, 2500);
     return () => clearTimeout(wait);
   }, []);
 
@@ -177,15 +191,37 @@ export function Navbar() {
   const quickSearch = path !== "/explore";
   const withPill = home && "invisible opacity-0 [transition:opacity_120ms,visibility_0s_120ms] floats:visible floats:opacity-100 floats:[transition:opacity_200ms_80ms]";
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
-  const openPhone = (view: PhoneView, opener: HTMLElement) => setPhone({ open: true, view, opener });
-  const closePhone = useCallback(() => setPhone((now) => now && { ...now, open: false }), []);
+  const closePhone = () => setPhone((now) => now && { ...now, open: false });
+  const stopFinding = (back?: boolean) => {
+    flushSync(() => setSearched(undefined));
+    if (back) finder.current?.focus({ preventScroll: true });
+  };
+
+  // The search needs the pill, also on top of the page.
+  useLayoutEffect(() => {
+    header.current?.toggleAttribute("data-floats", finding || scrollY > 12);
+  }, [finding]);
+  // The / key opens the search.
+  useEffect(() => {
+    if (!quickSearch) return;
+    const onKey = (event: KeyboardEvent) => {
+      const { target } = event;
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) || document.querySelector("[role=dialog]")) return;
+      event.preventDefault();
+      setSearched(path);
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [quickSearch, path]);
 
   return (
     <>
       {/* On the home page the sky runs behind the menu. The other pages have this strip, which stays behind when the menu starts to float. */}
       {!home && <div aria-hidden className="night absolute inset-x-0 top-0 h-18 bg-stage" />}
+      {/* Lies over the page while the menu is a search field. */}
+      <div aria-hidden data-veil className={cn("fixed inset-0 z-39 bg-char/50 transition-[opacity,visibility] duration-200", !finding && "invisible opacity-0")} />
       {/* The header keeps its height, so nothing on the page moves. Beside the pill you can click what is behind it. The early script in the root layout marks it with `data-floats`. */}
-      <header ref={header} id="site-menu" suppressHydrationWarning className="pointer-events-none sticky top-0 z-40 @container h-18">
+      <header ref={header} id="site-menu" data-find={finding || undefined} suppressHydrationWarning className="pointer-events-none sticky top-0 z-40 @container h-18">
         {/*
           --out: how much further out the ends of the pill start. --left and --right: how far the links and the buttons slide in.
           `!`: on the pill these win over the colours of the night.
@@ -193,73 +229,85 @@ export function Navbar() {
         <div className="night relative mx-auto flex h-18 w-[min(100%,84rem)] items-center gap-2 px-5 [--bar:var(--stage)] [--down:0px] [--drop:1.125rem] [--edge:var(--outline)] [--left:calc(var(--out)-4px)] [--out:calc((min(100cqw,84rem)-var(--pill))/2)] [--pill:min(100cqw-1rem,66rem)] [--rest:-4px_4px_0_var(--edge)] [--right:calc(var(--out)-6px)] [--rise:-6px_6px_0_var(--edge)] motion-safe:[transition:color_0s_35ms] sm:gap-6 sm:px-8 sm:[--left:calc(var(--out)-8px)] sm:[--pill:min(100cqw-2.5rem,66rem)] sm:[--right:calc(var(--out)-22px)] lg:grid lg:grid-cols-[1fr_auto_1fr] lg:[--down:6px] lg:[--left:calc(var(--out)-6px)] lg:[--pill:min(100cqw-3rem,66rem)] lg:[--right:calc(var(--out)-24px)] xl:[--left:calc(var(--out)-4px)] floats:[--bar:#fffaf0] floats:[--brand:oklch(0.49_0.16_var(--h))]! floats:[--drop:1.6rem] floats:[--ink:var(--char)]! floats:[--outline:var(--char)]! floats:[--rest:0_0_0_transparent] floats:[--rise:-4px_4px_0_var(--edge)]">
           <div
             aria-hidden
-            className={cn(slide, "absolute top-2 left-1/2 -z-1 h-14 w-(--pill) -translate-x-1/2 -translate-y-(--down) opacity-0 motion-safe:transition-[translate,opacity] motion-safe:[transition-duration:360ms,180ms] lg:top-3 lg:h-15 floats:pointer-events-auto floats:translate-y-0 floats:opacity-100")}
+            className={cn(place, "-z-1 -translate-y-(--down) opacity-0 will-change-[translate] motion-safe:[transition:translate_360ms_cubic-bezier(0.3,0.9,0.3,1),opacity_180ms] floats:pointer-events-auto floats:translate-y-0 floats:opacity-100")}
           >
             <span className={cn(piece, "right-0 w-[45%] translate-x-(--out) rounded-r-full border-r-3 floats:translate-x-0")} />
             <span className={cn(piece, "inset-x-[27%]")} />
             <span className={cn(piece, "left-0 w-[45%] -translate-x-(--out) rounded-l-full border-l-3 floats:translate-x-0")} />
             <span className={cn(pill, "inset-x-0 rounded-full border-x-3 opacity-0 floats:opacity-100 motion-safe:floats:[transition:opacity_0s_360ms]")} />
           </div>
-          <nav aria-label="Main" className={cn(slide, "strokes pointer-events-auto -ml-3 hidden items-center gap-1 justify-self-start lg:flex xl:-ml-4 floats:translate-x-(--left) floats:translate-y-(--down)")}>
-            <Link href="/" aria-current={home ? "page" : undefined} className={link}>
-              <span className="relative">
-                Home
-                <Stroke className="-bottom-2 h-2" />
-              </span>
-            </Link>
-            <ProductsLink active={isActive("/explore")} />
-            {(user || loading) && (
-              <Link href={user ? dashboardOf(user.role) : "/dashboard"} prefetch={user ? undefined : false} className={cn(link, loading && "for-member")}>
+          <div inert={finding} className="contents">
+            <nav aria-label="Main" className={cn(slide, "strokes pointer-events-auto -ml-3 hidden items-center gap-1 justify-self-start lg:flex xl:-ml-4 floats:translate-x-(--left) floats:translate-y-(--down)")}>
+              <Link href="/" aria-current={home ? "page" : undefined} className={link}>
                 <span className="relative">
-                  Dashboard
+                  Home
                   <Stroke className="-bottom-2 h-2" />
                 </span>
               </Link>
-            )}
-          </nav>
+              <ProductsLink active={isActive("/explore")} />
+              {(user || loading) && (
+                <Link href={user ? dashboardOf(user.role) : "/dashboard"} prefetch={user ? undefined : false} className={cn(link, loading && "for-member")}>
+                  <span className="relative">
+                    Dashboard
+                    <Stroke className="-bottom-2 h-2" />
+                  </span>
+                </Link>
+              )}
+            </nav>
 
-          <Logo short className={cn(slide, "pointer-events-auto floats:translate-x-(--left) lg:floats:translate-x-0 lg:floats:translate-y-(--down)")} />
+            <Logo short className={cn(slide, "pointer-events-auto floats:translate-x-(--left) lg:floats:translate-x-0 lg:floats:translate-y-(--down)")} />
 
-          <div className={cn(slide, "pointer-events-auto -mr-2 ml-auto flex items-center sm:mr-0 sm:gap-1.5 lg:justify-self-end floats:-translate-x-(--right) floats:translate-y-(--down)")}>
-            {quickSearch && (
-              <>
-                <QuickSearch grows={Boolean(user)} className={cn("mr-2.5 hidden lg:block", withPill)} />
-                <Button variant="ghost" size="icon" className={cn("text-inherit lg:hidden", withPill)} aria-label="Search" onPointerDown={() => void loadPhoneMenu()} onClick={(event) => openPhone("search", event.currentTarget)}>
-                  <Search className="size-5.5" />
-                </Button>
-              </>
-            )}
-            {/* Until the login is known, the last visit says what is most likely shown here (`.for-…` in globals.css). */}
-            {loading ? (
-              <>
-                <Bag className="for-member for-shopper" />
-                <span className="for-member hidden size-11 rounded-full bg-ink/15 lg:block" />
-                <JoinButtons className="for-guest" />
-              </>
-            ) : user ? (
-              <>
-                {canShop && <Bag count={cart.length} />}
-                <span className="hidden lg:block">
-                  <UserMenu drop={() => (header.current?.hasAttribute("data-floats") ? 22 : 16)} />
-                </span>
-              </>
-            ) : (
-              <JoinButtons />
-            )}
-            <button
-              type="button"
-              aria-label="Open menu"
-              aria-haspopup="dialog"
-              aria-expanded={Boolean(phone?.open)}
-              onPointerDown={() => void loadPhoneMenu()}
-              onClick={(event) => openPhone("menu", event.currentTarget)}
-              className="grid size-11 place-items-center rounded-full transition-colors hover:bg-ink/8 lg:hidden"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" className="size-6">
-                <path d="M4 8h16M4 16h16" />
-              </svg>
-            </button>
+            <div className={cn(slide, "pointer-events-auto -mr-2 ml-auto flex items-center sm:mr-0 sm:gap-1.5 lg:justify-self-end floats:-translate-x-(--right) floats:translate-y-(--down)")}>
+              {quickSearch && (
+                <button
+                  ref={finder}
+                  type="button"
+                  aria-label="Search"
+                  aria-expanded={finding}
+                  aria-keyshortcuts="/"
+                  onPointerEnter={warmSearch}
+                  onClick={() => flushSync(() => setSearched(path))}
+                  className={cn("group/find flex h-11 min-w-11 items-center justify-center gap-2 rounded-full text-[1.05rem] font-medium transition-colors hover:bg-ink/8 lg:mr-1.5 lg:px-3.5", withPill)}
+                >
+                  <span ref={glass} className="block size-6.5 transition-transform duration-300 ease-[cubic-bezier(0.3,1.7,0.5,1)] group-hover/find:scale-108 group-hover/find:-rotate-12">
+                    <Glass className="size-full" />
+                  </span>
+                  <span className="max-lg:hidden">Search</span>
+                </button>
+              )}
+              {/* Until the login is known, the last visit says what is most likely shown here (`.for-…` in globals.css). */}
+              {loading ? (
+                <>
+                  <Bag className="for-member for-shopper" />
+                  <span className="for-member hidden size-11 rounded-full bg-ink/15 lg:block" />
+                  <JoinButtons className="for-guest" />
+                </>
+              ) : user ? (
+                <>
+                  {canShop && <Bag count={cart.length} />}
+                  <span className="hidden lg:block">
+                    <UserMenu drop={() => (header.current?.hasAttribute("data-floats") ? 22 : 16)} />
+                  </span>
+                </>
+              ) : (
+                <JoinButtons />
+              )}
+              <button
+                type="button"
+                aria-label="Open menu"
+                aria-haspopup="dialog"
+                aria-expanded={Boolean(phone?.open)}
+                onPointerDown={() => void loadPhoneMenu()}
+                onClick={(event) => setPhone({ open: true, opener: event.currentTarget })}
+                className="grid size-11 place-items-center rounded-full transition-colors hover:bg-ink/8 lg:hidden"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" className="size-6">
+                  <path d="M4 8h16M4 16h16" />
+                </svg>
+              </button>
+            </div>
           </div>
+          {quickSearch && <SearchBar key={path} open={finding} from={glass} onClose={stopFinding} className={place} />}
         </div>
         {phone && <PhoneMenu {...phone} links={links} isActive={isActive} onClose={closePhone} />}
       </header>

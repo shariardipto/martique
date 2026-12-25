@@ -3,7 +3,7 @@
 import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { Dialog } from "radix-ui";
-import { useEffect, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import type { Role } from "@/lib/auth/server";
@@ -21,8 +21,6 @@ interface MenuPanelProps {
   open: boolean;
   onClose: () => void;
   title: string;
-  /** Gets the focus when the menu opens. Without it, the menu itself does. */
-  first?: RefObject<HTMLElement | null>;
   /** The button the menu grows out of. It gets the focus back when the menu closes. */
   opener?: HTMLElement | null;
   /** Always in sight, under the links. */
@@ -31,7 +29,7 @@ interface MenuPanelProps {
 }
 
 /** The frame of both menus on phones and tablets, of the shop and of the dashboard: name on top, links, and the account at the bottom. */
-export function MenuPanel({ open, onClose, title, first, opener, foot, children }: MenuPanelProps) {
+export function MenuPanel({ open, onClose, title, opener, foot, children }: MenuPanelProps) {
   // Turned to landscape on a tablet, the menu of computers takes over.
   useEffect(() => {
     if (!open) return;
@@ -51,7 +49,7 @@ export function MenuPanel({ open, onClose, title, first, opener, foot, children 
           className="night fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-stage outline-none data-[state=closed]:animate-[menu-out_260ms_ease-in_forwards] data-[state=open]:animate-[menu-in_480ms_cubic-bezier(0.3,0.7,0.2,1)] sm:w-[25rem] sm:border-l-[3px] sm:border-outline"
           onOpenAutoFocus={(event) => {
             event.preventDefault();
-            (first?.current ?? (event.currentTarget as HTMLElement | null))?.focus();
+            (event.currentTarget as HTMLElement | null)?.focus();
           }}
           onCloseAutoFocus={(event) => {
             if (!opener) return;

@@ -2,23 +2,20 @@
 
 import { ChevronDown, Search } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Fold } from "@/components/art/people";
 import { Button } from "@/components/ui/button";
 import { huedStyle } from "@/features/products/product-card";
-import { SearchList, useSearchBox } from "@/features/search/search-box";
+import SearchSheet from "@/features/search/search-sheet";
+import { useSearchBox } from "@/features/search/use-search-box";
 import { useUser } from "@/lib/auth/use-user";
 import { cn } from "@/lib/utils";
 import { MenuAccount, MenuPanel } from "./menu-panel";
 import { typeHref, typeLinks, useShownType } from "./products-panel";
 import { Stroke, type NavItem } from "./stroke";
 
-export type PhoneView = "menu" | "search";
-
 interface PhoneMenuProps {
   open: boolean;
-  /** What it was opened for. */
-  view: PhoneView;
   /** The button that opened it. The focus goes back there. */
   opener: HTMLElement;
   links: NavItem[];
@@ -62,13 +59,11 @@ function Types({ id, open, onPick }: { id: string; open: boolean; onPick: () => 
 }
 
 /** The menu of phones and tablets. The search on top answers in the same place. */
-export default function PhoneMenu({ open, view, opener, links, isActive, onClose }: PhoneMenuProps) {
+export default function PhoneMenu({ open, opener, links, isActive, onClose }: PhoneMenuProps) {
   const { user } = useUser();
-  const input = useRef<HTMLInputElement>(null);
-  // Opened as a menu, the links stay until something is typed.
-  const [typed, setTyped] = useState(false);
-  const searching = view === "search" || typed;
-  const { field, list, submit } = useSearchBox({ on: open && searching, onLeave: onClose, onType: setTyped });
+  // The links stay until something is typed.
+  const [searching, setSearching] = useState(false);
+  const { field, answers, submit } = useSearchBox({ on: open && searching, onLeave: onClose, onType: setSearching });
   const shown = useShownType();
   // On the page of one type, the types are open already.
   const [types, setTypes] = useState<boolean>();
@@ -79,7 +74,6 @@ export default function PhoneMenu({ open, view, opener, links, isActive, onClose
       open={open}
       onClose={onClose}
       title="Menu"
-      first={view === "search" ? input : undefined}
       opener={opener}
       foot={
         searching ? null : user ? (
@@ -99,9 +93,7 @@ export default function PhoneMenu({ open, view, opener, links, isActive, onClose
       <form role="search" onSubmit={submit} className="day flex h-12 shrink-0 items-center gap-2.5 rounded-full bg-[#fffaf0] pr-2 pl-4.5 focus-within:shadow-[0_0_0_3px_var(--pop)]">
         <Search className="size-5 shrink-0" aria-hidden />
         <input
-          ref={input}
           {...field}
-          enterKeyHint="search"
           placeholder="Product, software or anything"
           className="min-w-0 flex-1 bg-transparent py-2 outline-none placeholder:text-dim max-sm:placeholder:text-[clamp(0.75rem,calc(6vw-0.45rem),1rem)]"
         />
@@ -109,7 +101,7 @@ export default function PhoneMenu({ open, view, opener, links, isActive, onClose
 
       {searching ? (
         <div className="day sticker mt-4 rounded-[1.3rem] bg-[#fffaf0] p-2 motion-safe:animate-[drop-in_200ms_ease-out]">
-          <SearchList {...list} />
+          <SearchSheet {...answers} />
         </div>
       ) : (
         <>

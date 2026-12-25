@@ -9,6 +9,8 @@
 @custom-variant on ([data-turn="on"] &);
 /* The page is scrolled, and the menu on top has become a floating pill. The mark is on the menu itself: on <html> the browser would go through every element of the page. */
 @custom-variant floats ([data-floats] &);
+/* The menu is a search field right now. */
+@custom-variant finds ([data-find] &);
 /* Inside the till, while the pointer or the focus is on its "Buy now" key. */
 @custom-variant buy (.till:has([data-buy]:is(:hover, :focus-visible, :active)) &);
 /* The door of the shop, with the login or register form in it: somebody types, is at the password, shows the password, made a mistake, is in. */
