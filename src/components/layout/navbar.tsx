@@ -6,8 +6,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Glass } from "@/components/art/glass";
 import { Logo } from "@/components/brand/logo";
+import { Lens } from "@/components/shared/lens";
 import { Button } from "@/components/ui/button";
 import { useShop } from "@/features/products/use-shop";
 import { loadSheet, SearchBar, useWarmSearch } from "@/features/search/search-bar";
@@ -132,6 +132,8 @@ const JoinButtons = ({ className }: { className?: string }) => (
   </div>
 );
 
+const HERO_SEARCH = "#content form[role=search]";
+
 /** How the parts slide when the pill comes and goes. The search takes their place, and they fade. */
 const slide =
   "will-change-[translate] motion-safe:[transition:translate_360ms_cubic-bezier(0.3,0.9,0.3,1),opacity_200ms_60ms] finds:opacity-0 motion-safe:finds:[transition:translate_360ms_cubic-bezier(0.3,0.9,0.3,1),opacity_100ms]";
@@ -165,7 +167,9 @@ export function Navbar() {
   const warmSearch = useWarmSearch();
   const header = useRef<HTMLElement>(null);
   const finder = useRef<HTMLButtonElement>(null);
-  const glass = useRef<HTMLSpanElement>(null);
+  const lens = useRef<HTMLSpanElement>(null);
+  // The search in the hero has gone up, out of sight.
+  const [past, setPast] = useState(false);
 
   useEffect(() => {
     if (!loading) rememberVisitor(user?.role);
@@ -187,9 +191,9 @@ export function Navbar() {
     ...(user?.role === "seller" || user?.role === "admin" ? [] : [{ href: "/become-a-seller", label: "Become a Seller" }]),
   ];
   const home = path === "/";
-  // Products has a big search box of its own. So has the home page, and there this one comes with the pill.
+  // Products has a big search box of its own. So has the home page, and there this one comes once that is out of sight.
   const quickSearch = path !== "/explore";
-  const withPill = home && "invisible opacity-0 [transition:opacity_120ms,visibility_0s_120ms] floats:visible floats:opacity-100 floats:[transition:opacity_200ms_80ms]";
+  const early = home && !past;
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   const closePhone = () => setPhone((now) => now && { ...now, open: false });
   const stopFinding = (back?: boolean) => {
@@ -201,18 +205,27 @@ export function Navbar() {
   useLayoutEffect(() => {
     header.current?.toggleAttribute("data-floats", finding || scrollY > 12);
   }, [finding]);
-  // The / key opens the search.
+  useEffect(() => {
+    const own = home && document.querySelector(HERO_SEARCH);
+    if (!own) return;
+    // Further down than the window counts as in sight too: only what has gone up is past.
+    const watch = new IntersectionObserver(([entry]) => setPast(!entry!.isIntersecting), { rootMargin: "0px 0px 99999px" });
+    watch.observe(own);
+    return () => watch.disconnect();
+  }, [home]);
+  // The / key opens the search, or goes to the one in the hero.
   useEffect(() => {
     if (!quickSearch) return;
     const onKey = (event: KeyboardEvent) => {
       const { target } = event;
       if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) || document.querySelector("[role=dialog]")) return;
       event.preventDefault();
-      setSearched(path);
+      if (early) document.querySelector<HTMLInputElement>(`${HERO_SEARCH} input`)?.focus();
+      else setSearched(path);
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
-  }, [quickSearch, path]);
+  }, [quickSearch, early, path]);
 
   return (
     <>
@@ -267,12 +280,11 @@ export function Navbar() {
                   aria-keyshortcuts="/"
                   onPointerEnter={warmSearch}
                   onClick={() => flushSync(() => setSearched(path))}
-                  className={cn("group/find flex h-11 min-w-11 items-center justify-center gap-2 rounded-full text-[1.05rem] font-medium transition-colors hover:bg-ink/8 lg:mr-1.5 lg:px-3.5", withPill)}
+                  className={cn("group/find grid size-11 place-items-center rounded-full transition-[opacity,scale,visibility] duration-200 lg:mr-2", early && "invisible scale-60 opacity-0")}
                 >
-                  <span ref={glass} className="block size-6.5 transition-transform duration-300 ease-[cubic-bezier(0.3,1.7,0.5,1)] group-hover/find:scale-108 group-hover/find:-rotate-12">
-                    <Glass className="size-full" />
+                  <span ref={lens}>
+                    <Lens className="size-8.5 lg:size-9" />
                   </span>
-                  <span className="max-lg:hidden">Search</span>
                 </button>
               )}
               {/* Until the login is known, the last visit says what is most likely shown here (`.for-…` in globals.css). */}
@@ -307,7 +319,7 @@ export function Navbar() {
               </button>
             </div>
           </div>
-          {quickSearch && <SearchBar key={path} open={finding} from={glass} onClose={stopFinding} className={place} />}
+          {quickSearch && <SearchBar key={path} open={finding} from={lens} onClose={stopFinding} className={place} />}
         </div>
         {phone && <PhoneMenu {...phone} links={links} isActive={isActive} onClose={closePhone} />}
       </header>

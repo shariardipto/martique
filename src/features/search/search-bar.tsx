@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { animate } from "motion/mini";
 import dynamic from "next/dynamic";
 import { useDeferredValue, useEffect, useEffectEvent, useLayoutEffect, useRef, type RefObject } from "react";
-import { Glass } from "@/components/art/glass";
+import { Lens } from "@/components/shared/lens";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { answersTo, useSearchBox } from "./use-search-box";
@@ -22,12 +22,12 @@ export function useWarmSearch() {
   };
 }
 
-/** What follows once the glass has gone past. */
+/** What follows once the lens has gone past. */
 const follows = "motion-safe:opacity-0 motion-safe:finds:opacity-100 motion-safe:finds:transition-opacity motion-safe:finds:delay-120 motion-safe:finds:duration-200";
 
 interface SearchBarProps {
   open: boolean;
-  /** The magnifying glass on the button. From there it slides into the field. */
+  /** The lens on the button. From there it slides into the field. */
   from: RefObject<HTMLElement | null>;
   /** `back`: the focus goes back to the button. */
   onClose: (back?: boolean) => void;
@@ -38,7 +38,7 @@ interface SearchBarProps {
 /** The search of the menu. The whole pill becomes the field, and the answers lie on a sheet under it. The page behind waits under a veil. */
 export function SearchBar({ open, from, onClose, className }: SearchBarProps) {
   const box = useRef<HTMLFormElement>(null);
-  const glass = useRef<HTMLSpanElement>(null);
+  const lens = useRef<HTMLSpanElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const { text, clear, leave, field, answers, submit } = useSearchBox({ on: open, onLeave: onClose });
   // The sheet with all its pictures comes a moment later, so that the field is there at once on a slow phone too.
@@ -49,8 +49,8 @@ export function SearchBar({ open, from, onClose, className }: SearchBarProps) {
     input.current!.focus({ preventScroll: true });
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !from.current) return;
     const start = from.current.getBoundingClientRect();
-    const end = glass.current!.getBoundingClientRect();
-    animate(glass.current!, { transform: [`translate(${start.left - end.left}px, ${start.top - end.top}px) scale(${start.width / end.width})`, "none"] }, { duration: 0.5, ease: [0.3, 0.9, 0.3, 1] });
+    const end = lens.current!.getBoundingClientRect();
+    animate(lens.current!, { transform: [`translate(${start.left - end.left}px, ${start.top - end.top}px) scale(${start.width / end.width})`, "none"] }, { duration: 0.5, ease: [0.3, 0.9, 0.3, 1] });
   }, [open, from]);
 
   const besides = useEffectEvent((event: MouseEvent) => (event.target as Element).closest("[data-veil]") && leave());
@@ -90,9 +90,9 @@ export function SearchBar({ open, from, onClose, className }: SearchBarProps) {
         onClose(true);
       }}
     >
-      <label className="flex h-full cursor-text items-center gap-3 pr-2 pl-3.5 lg:gap-4 lg:pr-2.25 lg:pl-5">
-        <span ref={glass} className="block size-7.5 shrink-0 will-change-transform lg:size-8.5">
-          <Glass className="size-full" />
+      <label className="flex h-full cursor-text items-center gap-3 pr-2 pl-2.5 lg:gap-4 lg:pr-2.25 lg:pl-3">
+        <span ref={lens} className="shrink-0 will-change-transform">
+          <Lens className="size-8.5 lg:size-9" />
         </span>
         <input
           ref={input}
