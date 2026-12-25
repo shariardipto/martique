@@ -119,60 +119,63 @@ export function Lines({ products }: { products: ProductDetail[] }) {
       </div>
 
       <div className="sticker mt-6 rounded-[1.6rem] bg-[#fffaf0] sm:mt-8 sm:rounded-[2rem]">
-        <table style={{ "--count": products.length } as CSSProperties} className="w-full table-fixed border-separate border-spacing-0 text-left max-sm:block">
-          <thead className="sticky top-18 z-10 max-sm:block">
-            <tr className={cn(row, "max-sm:rounded-t-[1.4rem] max-sm:border-b-[3px] max-sm:border-outline max-sm:bg-[#ffe2a0]")}>
-              <td className="w-[19%] rounded-tl-[1.8rem] border-b-[3px] border-outline bg-[#ffe2a0] max-sm:hidden" />
-              {products.map((product) => (
-                <th key={product.id} scope="col" className="py-2.5 align-middle font-normal sm:border-b-[3px] sm:border-outline sm:bg-[#ffe2a0] sm:px-4 sm:py-3 sm:last:rounded-tr-[1.8rem]">
-                  <Link href={`/products/${product.slug}`} className="flex gap-3 max-lg:flex-col max-lg:gap-1.5 lg:items-center">
-                    <Image src={product.thumbnail} alt="" width={76} height={57} className="aspect-[4/3] w-13 shrink-0 rounded-lg border-[2.5px] border-outline object-cover sm:w-17" />
-                    <span className="brush-room line-clamp-3 text-[clamp(0.74rem,3.4vw,0.95rem)] leading-tight font-bold sm:line-clamp-2 sm:text-lg sm:leading-tight">
-                      <span className="brush-hover">{product.name}</span>
-                    </span>
-                  </Link>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="max-sm:block">
-            {shown.map(({ name, show, best }, i) => {
-              const place = best && places(asks[best.ask]!, products);
-              // Only one can be the best one.
-              const alone = place && place.filter((one) => one === 1).length === 1;
-              const line = i > 0 && "sm:border-t-2 sm:border-outline/12";
-              return (
-                <tr key={name} className={cn(row, i > 0 && "max-sm:border-t-2 max-sm:border-outline/12")}>
-                  <th scope="row" className={cn("align-top font-medium text-dim max-sm:col-span-full max-sm:pt-3 max-sm:pb-1 max-sm:text-sm sm:py-4.5 sm:pl-6", line)}>
-                    {name}
-                  </th>
-                  {products.map((product, at) => (
-                    <td key={product.id} className={cn(cell, line)}>
-                      <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-                        <span className="min-w-0 max-w-full">{show(product, products)}</span>
-                        {alone && place[at] === 1 && <span className="rounded-full border-2 border-outline bg-[#ffc85c] px-2 text-[0.75rem] leading-[1.35rem] font-bold sm:px-2.5 sm:text-sm sm:leading-6">{best.label}</span>}
-                      </span>
-                    </td>
-                  ))}
-                </tr>
-              );
-            })}
-            <tr className={cn(row, "max-sm:border-t-2 max-sm:border-outline/12")}>
-              <td className="border-t-2 border-outline/12 max-sm:hidden" />
-              {products.map((product) => (
-                <td key={product.id} className="py-4 pl-1 sm:border-t-2 sm:border-outline/12 sm:px-4 sm:py-5">
-                  <Button asChild className="max-sm:h-10 max-sm:w-full max-sm:px-0">
-                    <Link href={`/products/${product.slug}`} aria-label={`View details of ${product.name}`}>
-                      <span>
-                        View<span className="max-sm:hidden"> details</span>
+        {/* While the names stay on top, their yellow reaches up behind the floating menu, so no lines pass by there. The clip keeps it inside the card. */}
+        <div className="[clip-path:inset(0_round_1.41rem)] sm:[clip-path:inset(0_round_1.81rem)]">
+          <table style={{ "--count": products.length } as CSSProperties} className="w-full table-fixed border-separate border-spacing-0 text-left max-sm:block">
+            <thead className="sticky top-18 z-10 before:absolute before:inset-0 before:-top-18 before:-z-1 before:bg-[#ffe2a0] max-sm:block">
+              <tr className={cn(row, "max-sm:rounded-t-[1.4rem] max-sm:border-b-[3px] max-sm:border-outline max-sm:bg-[#ffe2a0]")}>
+                <td className="w-[19%] rounded-tl-[1.8rem] border-b-[3px] border-outline bg-[#ffe2a0] max-sm:hidden" />
+                {products.map((product) => (
+                  <th key={product.id} scope="col" className="py-2.5 align-middle font-normal sm:border-b-[3px] sm:border-outline sm:bg-[#ffe2a0] sm:px-4 sm:py-3 sm:last:rounded-tr-[1.8rem]">
+                    <Link href={`/products/${product.slug}`} className="flex gap-3 max-lg:flex-col max-lg:gap-1.5 lg:items-center">
+                      <Image src={product.thumbnail} alt="" width={76} height={57} className="aspect-[4/3] w-13 shrink-0 rounded-lg border-[2.5px] border-outline object-cover sm:w-17" />
+                      <span className="brush-room line-clamp-3 text-[clamp(0.74rem,3.4vw,0.95rem)] leading-tight font-bold sm:line-clamp-2 sm:text-lg sm:leading-tight">
+                        <span className="brush-hover">{product.name}</span>
                       </span>
                     </Link>
-                  </Button>
-                </td>
-              ))}
-            </tr>
-          </tbody>
-        </table>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="max-sm:block">
+              {shown.map(({ name, show, best }, i) => {
+                const place = best && places(asks[best.ask]!, products);
+                // Only one can be the best one.
+                const alone = place && place.filter((one) => one === 1).length === 1;
+                const line = i > 0 && "sm:border-t-2 sm:border-outline/12";
+                return (
+                  <tr key={name} className={cn(row, i > 0 && "max-sm:border-t-2 max-sm:border-outline/12")}>
+                    <th scope="row" className={cn("align-top font-medium text-dim max-sm:col-span-full max-sm:pt-3 max-sm:pb-1 max-sm:text-sm sm:py-4.5 sm:pl-6", line)}>
+                      {name}
+                    </th>
+                    {products.map((product, at) => (
+                      <td key={product.id} className={cn(cell, line)}>
+                        <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                          <span className="min-w-0 max-w-full">{show(product, products)}</span>
+                          {alone && place[at] === 1 && <span className="rounded-full border-2 border-outline bg-[#ffc85c] px-2 text-[0.75rem] leading-[1.35rem] font-bold sm:px-2.5 sm:text-sm sm:leading-6">{best.label}</span>}
+                        </span>
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
+              <tr className={cn(row, "max-sm:border-t-2 max-sm:border-outline/12")}>
+                <td className="border-t-2 border-outline/12 max-sm:hidden" />
+                {products.map((product) => (
+                  <td key={product.id} className="py-4 pl-1 sm:border-t-2 sm:border-outline/12 sm:px-4 sm:py-5">
+                    <Button asChild className="max-sm:h-10 max-sm:w-full max-sm:px-0">
+                      <Link href={`/products/${product.slug}`} aria-label={`View details of ${product.name}`}>
+                        <span>
+                          View<span className="max-sm:hidden"> details</span>
+                        </span>
+                      </Link>
+                    </Button>
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

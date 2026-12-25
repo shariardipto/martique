@@ -4,6 +4,8 @@
 /* The site has one look, so the components' dark styles stay off. */
 @custom-variant dark (&:is(.dark *));
 @custom-variant on (&:is([data-turn="on"] *));
+/* The page is scrolled, and the menu on top has become a floating pill. */
+@custom-variant floats (&:is([data-floats] header *));
 /* Inside the till, while the pointer or the focus is on its "Buy now" key. */
 @custom-variant buy (&:is(.till:has([data-buy]:is(:hover, :focus-visible, :active)) *));
 /* The door of the shop, with the login or register form in it: somebody types, is at the password, shows the password, made a mistake, is in. */
@@ -191,6 +193,11 @@ input[type="search"]::-webkit-search-cancel-button {
   background: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat;
   cursor: pointer;
+}
+
+/* It takes no room while there is nothing to empty. */
+input[type="search"]:placeholder-shown::-webkit-search-cancel-button {
+  display: none;
 }
 
 /* Both prices are in the page. The region decides which one is shown, before first paint. */
