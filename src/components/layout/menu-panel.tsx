@@ -8,7 +8,7 @@ import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import type { Role } from "@/lib/auth/server";
 import { useLogout } from "@/lib/auth/use-user";
-import { roleNames, UserAvatar } from "./user-menu";
+import { roleNames, UserAvatar } from "./user-avatar";
 
 /** The middle of the button, counted from the right edge, where the menu is. */
 function middleOf(button?: HTMLElement | null) {

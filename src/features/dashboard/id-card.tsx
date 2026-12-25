@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { LogoMark } from "@/components/brand/logo";
-import { UserAvatar } from "@/components/layout/user-menu";
+import { UserAvatar } from "@/components/layout/user-avatar";
 import { cn } from "@/lib/utils";
 
 interface IdCardProps {

@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { ImageButton } from "@/components/form/image-button";
-import { initialsOf } from "@/components/layout/user-menu";
+import { initialsOf } from "@/components/layout/user-avatar";
 import { authClient } from "@/lib/auth/client";
 import { avatars, avatarUrl, photoOf } from "@/lib/avatars";
 import { messageOf } from "@/lib/forms";

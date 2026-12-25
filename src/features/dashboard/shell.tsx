@@ -1,13 +1,14 @@
 "use client";
 
 import { ArrowLeft, LogOut, Menu } from "lucide-react";
-import { motion } from "motion/react";
+import { animate } from "motion/mini";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
 import { MenuAccount, MenuPanel } from "@/components/layout/menu-panel";
-import { roleNames, UserAvatar, UserMenu } from "@/components/layout/user-menu";
+import { roleNames, UserAvatar } from "@/components/layout/user-avatar";
+import UserMenu from "@/components/layout/user-menu";
 import { Lens } from "@/components/shared/lens";
 import { Button } from "@/components/ui/button";
 import type { Role } from "@/lib/auth/server";
@@ -42,6 +43,22 @@ interface SideMenuProps {
   onPick?: () => void;
 }
 
+/** How far down the menu the last page was. */
+const last: Partial<Record<SideMenuProps["place"], number>> = {};
+
+/** The mark of the page you are on. It slides there from the page before. */
+function Here({ place }: Pick<SideMenuProps, "place">) {
+  const mark = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const { current } = mark;
+    const now = current!.getBoundingClientRect().top - current!.closest("nav")!.getBoundingClientRect().top;
+    const way = (last[place] ?? now) - now;
+    last[place] = now;
+    if (way && !matchMedia("(prefers-reduced-motion: reduce)").matches) animate(current!, { transform: [`translateY(${way}px)`, "none"] }, { duration: 0.36, ease: [0.3, 1.2, 0.5, 1] });
+  }, [place]);
+  return <span ref={mark} aria-hidden className="absolute inset-0 rounded-lg border-[2.5px] border-outline bg-pop shadow-[-4px_4px_0_var(--outline)]" />;
+}
+
 function SideMenu({ role, counts, place, onPick }: SideMenuProps) {
   const current = activeItem(role, usePathname());
   return (
@@ -58,14 +75,7 @@ function SideMenu({ role, counts, place, onPick }: SideMenuProps) {
                   aria-current={current?.href === href ? "page" : undefined}
                   className="group relative flex h-11 items-center gap-2.5 rounded-lg px-3 font-medium transition-colors hover:bg-ink/8 aria-[current=page]:font-semibold aria-[current=page]:text-char"
                 >
-                  {current?.href === href && (
-                    <motion.span
-                      layoutId={`${place}-here`}
-                      aria-hidden
-                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-lg border-[2.5px] border-outline bg-pop shadow-[-4px_4px_0_var(--outline)]"
-                    />
-                  )}
+                  {current?.href === href && <Here place={place} />}
                   <Icon className="relative size-5 shrink-0 transition-transform duration-200 group-hover:scale-115 group-hover:-rotate-8" aria-hidden />
                   <span className="relative min-w-0 flex-1 truncate">{label}</span>
                   <Count count={counts[href]} className="relative" />
@@ -146,7 +156,7 @@ export function DashboardShell({ person: first, children }: { person: Person; ch
       <a href="#content" className="sr-only z-50 bg-ink p-3 text-surface focus:not-sr-only focus:fixed">
         Skip to content
       </a>
-      <motion.aside layoutScroll className="night sticky top-0 hidden h-svh flex-col gap-6 overflow-y-auto bg-stage p-4 [scrollbar-width:thin] lg:flex print:hidden">
+      <aside className="night sticky top-0 hidden h-svh flex-col gap-6 overflow-y-auto bg-stage p-4 [scrollbar-width:thin] lg:flex print:hidden">
         <div className="px-3 pt-1.5">
           <Logo />
         </div>
@@ -154,7 +164,7 @@ export function DashboardShell({ person: first, children }: { person: Person; ch
         <div className="mt-auto">
           <PersonCard person={person} />
         </div>
-      </motion.aside>
+      </aside>
 
       <div className="min-w-0">
         <div className="night sticky top-0 z-30 flex h-16 items-center gap-2 bg-stage px-4 sm:px-8 print:hidden">

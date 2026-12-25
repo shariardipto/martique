@@ -1,10 +1,10 @@
 "use client";
 
 import { Trash2, type LucideIcon } from "lucide-react";
-import { motion } from "motion/react";
+import { animate } from "motion/mini";
 import Image from "next/image";
 import Link from "next/link";
-import type { MouseEvent, ReactNode } from "react";
+import { useLayoutEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { beltImage } from "@/components/art/patterns";
 import { Price } from "@/components/shared/price";
 import { huedStyle } from "@/features/products/product-card";
@@ -21,6 +21,32 @@ export const Belt = ({ className, children }: { className?: string; children?: R
     {children}
   </span>
 );
+
+/** Where something is on the page, wherever it is scrolled to. */
+const placeOf = (box: Element) => {
+  const { x, y } = box.getBoundingClientRect();
+  return { x: x + scrollX, y: y + scrollY };
+};
+/** Where all boxes stood before the last button was pressed. */
+let before = new Map<string, ReturnType<typeof placeOf>>();
+const rememberPlaces = () => {
+  before = new Map([...document.querySelectorAll<HTMLElement>("[data-box]")].map((box) => [box.dataset.box!, placeOf(box)]));
+  setTimeout((then) => before === then && before.clear(), 2000, before);
+};
+
+/** A box that has another place now glides there. That goes for the other belt too. */
+function useGlide(id: string) {
+  const box = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const was = before.get(id);
+    if (!was || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const now = placeOf(box.current!);
+    if (Math.abs(was.x - now.x) + Math.abs(was.y - now.y) < 2) return;
+    before.delete(id);
+    animate(box.current!, { transform: [`translate(${was.x - now.x}px, ${was.y - now.y}px)`, "none"] }, { duration: 0.5, ease: [0.3, 1.15, 0.5, 1] });
+  });
+  return box;
+}
 
 /** Runs `then` when the box has rolled off the belt. */
 function roll(box: Element, then: () => void) {
@@ -41,6 +67,7 @@ interface CartBoxProps {
 /** A low box with a product in it: the picture and a label stand in the box, and the buttons are on its front. */
 export function CartBox({ product, eager, action, onRemove, from }: CartBoxProps) {
   const href = `/products/${product.slug}`;
+  const box = useGlide(product.id);
   /** The keyboard stays where it was: on the same button of the box that takes this place. */
   const press = (event: MouseEvent<HTMLButtonElement>, run: (done: () => void) => void) => {
     const button = event.currentTarget;
@@ -61,7 +88,7 @@ export function CartBox({ product, eager, action, onRemove, from }: CartBoxProps
   };
 
   return (
-    <motion.article layout="position" layoutId={`box-${product.id}`} transition={{ duration: 0.5, ease: [0.3, 1.15, 0.5, 1] }} style={huedStyle(product.hue)} className="hued group relative flex h-full flex-col">
+    <article ref={box} data-box={product.id} style={huedStyle(product.hue)} className="hued group relative flex h-full flex-col">
       <div className="relative mx-3 flex flex-1 items-end sm:mx-4">
         <Link
           href={href}
@@ -87,7 +114,7 @@ export function CartBox({ product, eager, action, onRemove, from }: CartBoxProps
         <div data-front className="flex h-12 items-stretch justify-between">
           <button
             type="button"
-            onClick={(event) => press(event, (done) => (action.run(), done()))}
+            onClick={(event) => press(event, (done) => (rememberPlaces(), action.run(), done()))}
             className="flex items-center gap-2 rounded-bl-[0.3rem] px-4 font-semibold -outline-offset-4 outline-char transition-colors hover:bg-[#fffaf0] focus-visible:outline-3"
           >
             <action.Icon aria-hidden className="size-4.5" strokeWidth={2.4} />
@@ -100,7 +127,7 @@ export function CartBox({ product, eager, action, onRemove, from }: CartBoxProps
             title="Remove"
             onClick={(event) => {
               const box = event.currentTarget.closest("article")!;
-              press(event, (done) => roll(box, () => (onRemove(), done())));
+              press(event, (done) => roll(box, () => (rememberPlaces(), onRemove(), done())));
             }}
             className="grid w-14 place-items-center rounded-br-[0.3rem] border-l-[3px] border-outline bg-[#dcc59a] -outline-offset-4 outline-char transition-colors hover:bg-[#ff8f7a] focus-visible:outline-3"
           >
@@ -108,6 +135,6 @@ export function CartBox({ product, eager, action, onRemove, from }: CartBoxProps
           </button>
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }

@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Star } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { InkPot } from "@/components/art/street";
-import { UserAvatar } from "@/components/layout/user-menu";
+import { UserAvatar } from "@/components/layout/user-avatar";
 import { Stars } from "@/components/shared/rating";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";

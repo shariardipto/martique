@@ -13,13 +13,14 @@ import { dashboardOf, rememberVisitor, useUser } from "@/lib/auth/use-user";
 import { cn } from "@/lib/utils";
 import type { PhoneView } from "./phone-menu";
 import { Stroke, type NavItem } from "./stroke";
-import { UserMenu } from "./user-menu";
 
 // Fetched when somebody is about to use them, so the pages themselves stay light.
 const loadPanel = () => import("./products-panel");
 const loadPhoneMenu = () => import("./phone-menu");
+const loadUserMenu = () => import("./user-menu");
 const ProductsPanel = dynamic(loadPanel);
 const PhoneMenu = dynamic(loadPhoneMenu);
+const UserMenu = dynamic(loadUserMenu, { loading: () => <span className="block size-11 rounded-full bg-ink/12" /> });
 
 const link = "relative inline-flex items-center rounded-md px-3 py-1.5 text-[1.05rem] font-medium whitespace-nowrap xl:px-4";
 
@@ -160,7 +161,7 @@ export function Navbar() {
   }, [loading, user?.role]);
   // On phones the menu is one tap away, so it is fetched as soon as nothing else is going on.
   useEffect(() => {
-    if (matchMedia("(min-width: 64rem)").matches) return;
+    if (matchMedia("(min-width: 64rem)").matches) return document.documentElement.dataset.visitor === "guest" ? undefined : void loadUserMenu();
     const wait = setTimeout(loadPhoneMenu, 2500);
     return () => clearTimeout(wait);
   }, []);

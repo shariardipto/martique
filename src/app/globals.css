@@ -1,19 +1,22 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/*
+ * Written as "inside of", and not as &:is(… *): with that the browser takes any change nearby for a change of everything inside.
+ */
 /* The site has one look, so the components' dark styles stay off. */
-@custom-variant dark (&:is(.dark *));
-@custom-variant on (&:is([data-turn="on"] *));
+@custom-variant dark (.dark &);
+@custom-variant on ([data-turn="on"] &);
 /* The page is scrolled, and the menu on top has become a floating pill. The mark is on the menu itself: on <html> the browser would go through every element of the page. */
-@custom-variant floats (&:is([data-floats] *));
+@custom-variant floats ([data-floats] &);
 /* Inside the till, while the pointer or the focus is on its "Buy now" key. */
-@custom-variant buy (&:is(.till:has([data-buy]:is(:hover, :focus-visible, :active)) *));
+@custom-variant buy (.till:has([data-buy]:is(:hover, :focus-visible, :active)) &);
 /* The door of the shop, with the login or register form in it: somebody types, is at the password, shows the password, made a mistake, is in. */
-@custom-variant typing (&:is(.door:has(input:focus) *));
-@custom-variant shy (&:is(.door:has([data-secret]:focus-within) *));
-@custom-variant peek (&:is(.door:has([data-secret="shown"]:focus-within) *));
-@custom-variant wrong (&:is(.door:has([aria-invalid="true"]) *));
-@custom-variant inside (&:is(.door:has(form[data-done]) *));
+@custom-variant typing (.door:has(input:focus) &);
+@custom-variant shy (.door:has([data-secret]:focus-within) &);
+@custom-variant peek (.door:has([data-secret="shown"]:focus-within) &);
+@custom-variant wrong (.door:has([aria-invalid="true"]) &);
+@custom-variant inside (.door:has(form[data-done]) &);
 
 /*
  * Retro cartoon look: cream paper, charcoal night, thick outlines, one bright colour.
@@ -68,10 +71,10 @@
   --outline: oklch(0.17 0.006 var(--h));
 }
 
+/* The page changes its colour in one step. To let it glide, the browser would have to work out every element of the page again, thirty times over. */
 :root {
   --h: 45;
   --radius: 1rem;
-  transition: --h 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 /* A .hued element sets its own --h, so a product keeps its colour anywhere on the site. */
@@ -136,8 +139,13 @@
     min-width: 0;
   }
 
-  * {
-    @apply border-line outline-brand/40;
+  /*
+   * Only what can have a border, and not every shape of every drawing: each of them would have to read the colour again when it changes. The elements
+   * are listed because a rule for parts of class names makes every change of a class expensive.
+   */
+  :where(a, address, article, aside, b, blockquote, button, code, dd, details, dialog, div, dl, dt, em, fieldset, figcaption, figure, footer, form, h1, h2, h3, h4, header, hr, i, img, input, kbd),
+  :where(label, legend, li, main, nav, ol, output, p, picture, pre, s, section, select, small, span, strong, summary, svg, table, tbody, td, textarea, tfoot, th, thead, time, tr, ul) {
+    @apply border-line;
   }
   html {
     -webkit-tap-highlight-color: transparent;
@@ -286,9 +294,6 @@ a[aria-current="page"] .stroke-brush,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root {
-    transition: none;
-  }
   *,
   *::before,
   *::after {
@@ -308,7 +313,23 @@ main:has(> .night:last-child) ~ footer .edge {
   display: none;
 }
 
-/* Drawings nobody is looking at stand still (set in smooth-scroll.tsx and train.tsx). */
+/*
+ * Parts of a page that are not near the window are left out: the browser doesn't work out their styles, their places or their drawings.
+ * Which ones are near is said in rest-parts.ts. They are not left out any more then, so what sticks out of them can be seen.
+ * Only where the browser keeps your place when something above it gets its real height.
+ */
+@supports (overflow-anchor: auto) {
+  main > section:nth-child(n + 3),
+  main ~ footer {
+    /* 56rem is a guess. The browser remembers the real height as soon as it has seen the part once. */
+    contain-intrinsic-size: auto none auto 56rem;
+    html:not([data-whole]) &:not([data-near]) {
+      content-visibility: auto;
+    }
+  }
+}
+
+/* Drawings nobody is looking at stand still (set in rest-parts.ts and train.tsx). */
 [data-still],
 [data-parked] {
   animation-play-state: paused !important;
@@ -566,6 +587,17 @@ main:has(> .night:last-child) ~ footer .edge {
   }
 }
 /* Shows something only when the wait is long enough to need it. The delay is in the class. */
+/* The bars at the bottom of the window. */
+@keyframes bar-in {
+  from {
+    transform: translateY(130px);
+  }
+}
+@keyframes bar-out {
+  to {
+    transform: translateY(130px);
+  }
+}
 @keyframes at-last {
   from {
     opacity: 0;
@@ -979,13 +1011,14 @@ main:has(> .night:last-child) ~ footer .edge {
 .belt-row {
   animation: convey 4.4s linear infinite;
 }
+/* The dots go on by one place, over and over. The graphics card can do that alone. */
 @keyframes roll-on {
   to {
-    stroke-dashoffset: -160;
+    transform: translateX(var(--step));
   }
 }
 .belt-run {
-  animation: roll-on 4.4s linear infinite;
+  animation: roll-on var(--lap) linear infinite;
 }
 @keyframes lean {
   50% {
