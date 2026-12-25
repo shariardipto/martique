@@ -6,6 +6,7 @@ import { ProductArt } from "@/components/art/objects";
 import { Rider } from "@/components/art/rider";
 import { Cloud, SideStars, Stars } from "@/components/art/scenery";
 import { LayeredTitle } from "@/components/art/title";
+import { BeltDrive, Cogs } from "@/components/art/tools";
 import { SearchForm } from "@/components/shared/search-form";
 import { Button } from "@/components/ui/button";
 import { assetTypes, type ObjectKind } from "@/lib/catalog";
@@ -74,6 +75,8 @@ export function Hero({ prizes }: { prizes: Prize[] }) {
       {/* Computers: rainbow and factory, clouds and friends. The factory reaches into the next section. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 hidden aspect-[1440/1800] lg:block [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
         <Factory className="absolute inset-0 w-full" />
+        <BeltDrive style={at(254, 1322, 172)} />
+        <Cogs style={at(890, 1318, 130)} />
         <Cloud className="absolute" style={at(-52, 70, 330)} />
         <Cloud tone="orange" className="absolute" style={at(1196, 280, 300)} />
         <Planet className="absolute motion-safe:animate-[bob_8s_ease-in-out_infinite]" style={at(352, 74, 138)} />
@@ -93,9 +96,9 @@ export function Hero({ prizes }: { prizes: Prize[] }) {
       </div>
 
       {/* The words */}
-      <div className="relative z-10 mx-auto flex max-w-xl flex-col items-center px-5 pt-30 text-center sm:max-w-3xl lg:absolute lg:inset-x-0 lg:top-0 lg:max-w-none lg:px-0 lg:pt-[8.6vw]">
+      <div className="relative z-10 mx-auto flex max-w-xl flex-col items-center px-5 pt-30 text-center sm:max-w-3xl lg:absolute lg:inset-x-0 lg:top-0 lg:max-w-none lg:px-0 lg:pt-[7.8vw]">
         <p className="text-lg font-semibold sm:text-xl lg:text-[1.7vw]">By independent creators</p>
-        <LayeredTitle top="Martique" bottom="Digital Marketplace" size={[236, 92]} className="mt-2 w-[94%] lg:mt-0 lg:w-[53vw]" />
+        <LayeredTitle top="Martique" bottom="Digital Marketplace" size={[236, 92]} gap={44} className="mt-2 w-[94%] lg:mt-[-0.6vw] lg:w-[53vw]" />
         <SearchForm className="mt-9 w-full max-w-lg sm:mt-12 lg:mt-[1.2vw] lg:max-w-[max(32rem,35.5vw)]" />
         <Button asChild variant="outline" className="mt-6 h-16 px-9 text-xl lg:mt-[1.6vw] lg:h-[5.4vw] lg:px-[3vw] lg:text-[1.9vw]">
           <Link href="/explore">Explore products</Link>
@@ -106,6 +109,7 @@ export function Hero({ prizes }: { prizes: Prize[] }) {
       <div className="relative mt-7 aspect-[534/872] lg:hidden">
         <SmallFactory className="absolute inset-0 w-full" />
         <p className="absolute top-[2%] left-0 w-[62%] pl-5 text-lg font-medium max-[359px]:text-base sm:w-[58%] sm:pl-10 sm:text-xl">Templates, kits, code, books and art. Pay once, and it&apos;s yours to keep.</p>
+        <BeltDrive style={near(104, 666, 172)} />
         <Rider className="absolute top-[21.3%] left-[4%] w-[56%] sm:top-[13.6%]" />
         <Needle className="absolute motion-safe:animate-[needle_2.6s_ease-in-out_infinite]" style={near(434, 538, 36)} />
         <PaintStream className="absolute" style={near(22, 736, 24, 72)} />

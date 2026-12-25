@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { Art, CREAM, Face, Glove, INK, Limb, own, Pipe, SAND, Shoe, type ArtProps } from "./kit";
 import { FLOWN, PaintFlow } from "./paint-flow";
 import { Ribbon, type Point, type RibbonProps } from "./ribbon";
+import { PALE } from "./tools";
 
 /** The four paints, in the colours of the rainbow. They follow the hue of the page. */
 const PAINT = ["0.66 0.1 calc(var(--h) - 122)", "0.77 0.12 calc(var(--h) - 42)", "0.74 0.165 calc(var(--h) - 5)", "0.86 0.14 calc(var(--h) + 37)"].map((color) => `oklch(${color})`);
@@ -373,55 +374,6 @@ export const SurpriseSign = (props: ArtProps) => (
   </Art>
 );
 
-const Gear = ({ x, y, size = 1, turn = 0 }: { x: number; y: number; size?: number; turn?: number }) => (
-  <g transform={`translate(${x} ${y}) scale(${size})`}>
-    <g transform={`rotate(${turn})`}>
-      {[0, 36, 72, 108, 144, 180, 216, 252, 288, 324].map((angle) => (
-        <path key={angle} transform={`rotate(${angle})`} d="M-8-30l2-11q.5-3 3-3h6q2.5 0 3 3l2 11z" />
-      ))}
-      <circle r={33} />
-    </g>
-    <circle r={32} stroke="none" />
-    <circle r={18} />
-    <circle r={12} fill={SAND} />
-  </g>
-);
-
-type Wheel = [x: number, y: number, r: number];
-
-/** A belt that touches two wheels. */
-const Belt = ({ from: [x1, y1, r1], to: [x2, y2, r2] }: { from: Wheel; to: Wheel }) => {
-  const middle = Math.atan2(y2 - y1, x2 - x1);
-  const open = Math.acos((r1 - r2) / Math.hypot(x2 - x1, y2 - y1));
-  const side = (turn: number) => {
-    const [cos, sin] = [Math.cos(middle + turn), Math.sin(middle + turn)];
-    return `M${(x1 + r1 * cos).toFixed(1)} ${(y1 + r1 * sin).toFixed(1)}L${(x2 + r2 * cos).toFixed(1)} ${(y2 + r2 * sin).toFixed(1)}`;
-  };
-  return <path d={side(open) + side(-open)} fill="none" />;
-};
-
-/** Pale tools behind it all. */
-const Backdrop = () => (
-  <g fill="#eee2cf" stroke="#d2c5b0">
-    <Belt from={[300, 1404, 28]} to={[396, 1360, 20]} />
-    <Gear x={300} y={1404} size={0.86} />
-    <circle cx={396} cy={1360} r={20} />
-    <circle cx={396} cy={1360} r={9} fill={SAND} />
-    <Gear x={972} y={1366} size={0.95} turn={8} />
-    <Gear x={910} y={1406} size={0.6} />
-    <Gear x={984} y={1696} size={0.84} />
-    <Gear x={927} y={1741} size={0.55} />
-    <g transform="translate(346 1676) rotate(24)">
-      <path d="M-56-44H-9M9-44h47" fill="none" />
-      <circle cx={-61} cy={-44} r={5} />
-      <circle cx={61} cy={-44} r={5} />
-      <path d="M-8-52H8v16H-8zM0-36l24 46-14 30h-20l-14-30zM-12 46h24v13h-24zM0-36V4" />
-      <circle cy={11} r={8} fill={SAND} />
-    </g>
-    <path d="M1086 1396l3 11 11 3-11 4-3 11-4-11-11-4 11-3zM500 1372l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="none" />
-  </g>
-);
-
 /* ---------- The scenes ---------- */
 
 const FIELD = "M-10 1088C150 1082 300 1086 430 1050c84-24 96-62 40-92-54-30-10-66 130-70 300-10 620 22 850 2V1373H-10z";
@@ -450,7 +402,7 @@ export const Factory = ({ className }: ArtProps) => (
   <div className={className}>
     <Art box="0 0 1440 1800" className="block w-full">
       <path d={FIELD} fill={SAND} stroke="none" />
-      <Backdrop />
+      <path d="M1086 1396l3 11 11 3-11 4-3 11-4-11-11-4 11-3zM500 1372l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" stroke={PALE.stroke} />
       {ribbons.map((ribbon) => (
         <Ribbon key={ribbon.id} {...ribbon} />
       ))}
@@ -508,13 +460,7 @@ export const SmallFactory = ({ className }: ArtProps) => (
   <div className={className}>
     <Art box="0 0 534 872" className="block w-full">
     <path d="M-14 393C80 347 173 347 267 373S453 400 548 360V876H-14z" fill={SAND} stroke="none" />
-    <g fill="#eee2cf" stroke="#d2c5b0">
-      <Belt from={[150, 748, 28]} to={[240, 712, 18]} />
-      <Gear x={150} y={748} size={0.86} />
-      <circle cx={240} cy={712} r={18} />
-      <circle cx={240} cy={712} r={8} fill={SAND} />
-      <path d="M196 806l3 10 10 3-10 3-3 10-3-10-10-3 10-3z" fill="none" />
-    </g>
+      <path d="M196 806l3 10 10 3-10 3-3 10-3-10-10-3 10-3z" stroke={PALE.stroke} />
       <Ribbon {...smallRibbons[0]!} />
     </Art>
     <PaintFlow ribbons={smallRibbons} wide={534} area={smallArea} />

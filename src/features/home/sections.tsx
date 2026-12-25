@@ -12,6 +12,7 @@ import { BubblePipe, PeekPipe } from "@/components/art/creators";
 import { Bubbles, Chest, Edge, Fish, Shells, SideStars, Stars, Submarine, Weed } from "@/components/art/scenery";
 import { Evening, LabelStand, MelonStand, SafeStand, ToasterStand } from "@/components/art/stands";
 import { LayeredTitle } from "@/components/art/title";
+import { Cogs, CurvePen } from "@/components/art/tools";
 import { formatMoney } from "@/components/shared/price";
 import { Reveal } from "@/components/shared/reveal";
 import { container, SectionHeading } from "@/components/shared/section";
@@ -52,6 +53,11 @@ export const MoreLink = ({ href, children }: { href: string; children: ReactNode
 export function Featured({ products }: { products: Product[] }) {
   return (
     <section id="featured" className="day relative scroll-mt-18 overflow-x-clip bg-paper pt-8 pb-28 lg:pt-0 lg:pb-6">
+      {/* In the units of the factory above, which ends 1370 down. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 hidden aspect-[1440/430] lg:block">
+        <CurvePen className="rotate-24" style={{ left: "18.9%", top: "57%", width: "10%" }} />
+        <Cogs style={{ left: "61.1%", top: "70.7%", width: "9.03%" }} />
+      </div>
       <Reveal className={cn(container, "relative")}>
         {/* The factory of the hero runs down on both sides of this title, so it grows with the window too. */}
         <SectionHeading
