@@ -74,7 +74,7 @@ export function LayeredTitle({ top, bottom, size, as: Heading = "h1", className 
       <svg viewBox={`0 0 1000 ${Math.round(line + size[1] * 1.74)}`} aria-hidden className="block w-full overflow-visible" {...letters}>
         {layers.map((color, i) => (
           <g key={color} data-layer style={{ transformOrigin: `500px ${line * 0.62}px`, transform: `translate(${5 * (i + 1)}px, ${9 * (i + 1)}px)` }}>
-            <text x={500} y={line} fontSize={size[0]} fill={color} strokeWidth={6}>
+            <text x={500} y={line} fontSize={size[0]} strokeWidth={6} style={{ fill: color, transition: "fill 600ms" }}>
               {top}
             </text>
           </g>

@@ -76,7 +76,9 @@ const bands: [turn: number, from: [number, number], to: [number, number]][] = [
   [34, [0.81, 0.155], [0.93, 0.07]],
 ];
 
-interface RibbonProps {
+const paint = ([light, strong]: [number, number], hue: number | string) => `oklch(${light} ${strong} ${hue})`;
+
+export interface RibbonProps {
   id: string;
   /** Straight lines and round bends. Every bend needs a radius of more than two bands. */
   track?: Corner[];
@@ -93,22 +95,58 @@ interface RibbonProps {
   fade?: [number, number, number, number];
 }
 
-export function Ribbon({ id, track = [], flow, width, shade, wait = 0, flip, fade }: RibbonProps) {
+/** The line that lies so many bands to the right of the middle. */
+const lineOf = ({ track = [], flow, width }: RibbonProps) => {
   const widths = [width].flat();
-  const share = (i: number) => (i - bands.length / 2) * (flip ? -1 : 1);
-  const line = (at: number, back?: boolean) => {
+  return (at: number, back?: boolean) => {
     if (!flow) return back ? edge([...track].reverse(), -at * widths[0]!) : edge(track, at * widths[0]!);
     const points = shore(flow, widths, at);
     return smooth(back ? points.reverse() : points);
   };
+};
+const shareOf = (i: number, flip?: boolean) => (i - bands.length / 2) * (flip ? -1 : 1);
+
+/** What a brush needs to paint the ribbon in another colour: the outline, the paint, the middle and the width of every band. */
+export function brushwork(ribbon: RibbonProps) {
+  const { flow, flip, width } = ribbon;
+  const line = lineOf(ribbon);
+  const widths = [width].flat();
+  return bands.map(([turn, from, to], i) => {
+    const [a, middle, b] = [i, i + 0.5, i + 1].map((at) => shareOf(at, flip)) as [number, number, number];
+    // How wide it is after so much of its length.
+    const stops: [at: number, wide: number][] = [[0, widths[0]!]];
+    if (flow) {
+      const [left, right, way] = [a, b, middle].map((at) => shore(flow, widths, at)) as [Point[], Point[], Point[]];
+      const far = (p: Point, q: Point) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+      let gone = 0;
+      way.forEach((point, n) => {
+        gone += n ? far(point, way[n - 1]!) : 0;
+        stops[n] = [gone, far(left[n]!, right[n]!)];
+      });
+      stops.forEach((stop) => (stop[0] /= gone));
+    }
+    return {
+      shape: `${line(a)}${line(b, true).replace("M", "L")}z`,
+      middle: line(middle),
+      wide: (at: number) => (stops.find(([end]) => end >= at) ?? stops.at(-1)!)[1],
+      colours: (hue: number) => [paint(from, hue + turn), paint(to, hue + turn)] as const,
+    };
+  });
+}
+
+export function Ribbon(ribbon: RibbonProps) {
+  const { id, width, shade, wait = 0, flip, fade } = ribbon;
+  const widths = [width].flat();
+  const line = lineOf(ribbon);
+  const share = (i: number) => shareOf(i, flip);
   const [x1, y1, x2, y2] = shade;
   return (
-    <g strokeWidth={3}>
+    <g id={id} strokeWidth={3}>
       <defs>
         {bands.map(([turn, from, to], i) => (
           <linearGradient key={turn} id={`${id}${i}`} gradientUnits="userSpaceOnUse" {...{ x1, y1, x2, y2 }}>
-            <stop style={{ stopColor: `oklch(${from[0]} ${from[1]} calc(var(--h) + ${turn}))` }} />
-            <stop offset="1" style={{ stopColor: `oklch(${to[0]} ${to[1]} calc(var(--h) + ${turn}))` }} />
+            <stop style={{ stopColor: paint(from, `calc(var(--h) + ${turn})`) }} />
+            <stop offset="1" style={{ stopColor: paint(to, `calc(var(--h) + ${turn})`) }} />
           </linearGradient>
         ))}
         {fade && (

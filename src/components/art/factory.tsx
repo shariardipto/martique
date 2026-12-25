@@ -10,10 +10,14 @@ import { useId, type CSSProperties } from "react";
 import { STROKE } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 import { Art, CREAM, Face, Glove, INK, Limb, own, Pipe, SAND, Shoe, type ArtProps } from "./kit";
-import { Ribbon, type Point } from "./ribbon";
+import { FLOWN, PaintFlow } from "./paint-flow";
+import { Ribbon, type Point, type RibbonProps } from "./ribbon";
 
 /** The four paints, in the colours of the rainbow. They follow the hue of the page. */
 const PAINT = ["0.66 0.1 calc(var(--h) - 122)", "0.77 0.12 calc(var(--h) - 42)", "0.74 0.165 calc(var(--h) - 5)", "0.86 0.14 calc(var(--h) + 37)"].map((color) => `oklch(${color})`);
+
+/** One of the paints. A new colour reaches it after so many seconds. */
+const painted = (color: string | undefined, after = 0): CSSProperties => ({ fill: color, transition: `fill 450ms ${after}s` });
 
 /* ---------- Parts ---------- */
 
@@ -117,7 +121,7 @@ const Mixer = ({ levels, busy }: { levels: number[]; busy: boolean }) => (
         <g key={color}>
           <path d={`M${-49 + i * 20}-101v42`} stroke="#5b5659" strokeWidth={4} />
           <g style={slide(levels[i]!)}>
-            <rect x={-57 + i * 20} y={-86} width={16} height={11} rx={4} style={{ fill: color }} stroke="none" />
+            <rect x={-57 + i * 20} y={-86} width={16} height={11} rx={4} style={painted(color)} stroke="none" />
           </g>
         </g>
       ))}
@@ -223,15 +227,15 @@ export const Chimney = (props: ArtProps) => (
 
 /* Four paints side by side with waves between them. One wave is 120 long, and there are four of them. */
 const wave = (y: number, back?: boolean) => (back ? `L480 ${y}q-30 6-60 0${"t-60 0".repeat(7)}` : `M0 ${y}q30-6 60 0${"t60 0".repeat(7)}`);
-const Paint = ({ top, band }: { top: number; band: number }) =>
-  PAINT.map((color, i) => <path key={color} d={`${wave(top + i * band)}${wave(top + (i + 1) * band, true)}z`} style={{ fill: color }} strokeWidth={2.4} />);
+const Paint = ({ top, band, after }: { top: number; band: number; after?: number }) =>
+  PAINT.map((color, i) => <path key={color} d={`${wave(top + i * band)}${wave(top + (i + 1) * band, true)}z`} style={painted(color, after)} strokeWidth={2.4} />);
 
 /** A piece of glass pipe: you see the paint run to the left. The pipe is at half its height. */
 export const PaintTube = ({ className, style }: ArtProps) => (
   <div aria-hidden className={cn("pointer-events-none", className)} style={style}>
     <div className="absolute inset-x-[2.6%] inset-y-[10%] overflow-hidden rounded-[0.6em] bg-[#dfeaf2]">
       <svg viewBox="0 0 480 52" className="absolute inset-y-0 left-0 h-full w-auto max-w-none motion-safe:animate-[ticker_16s_linear_infinite]" fill="none" stroke={INK}>
-        <Paint top={9} band={11} />
+        <Paint top={9} band={11} after={FLOWN} />
       </svg>
     </div>
     <Art box="0 0 236 64" className="relative block w-full">
@@ -248,7 +252,7 @@ export const PaintStream = ({ className, style }: ArtProps) => (
   <div aria-hidden className={cn("pointer-events-none overflow-hidden", className)} style={style}>
     <svg viewBox="0 0 28 480" className="absolute top-0 left-0 w-full motion-safe:animate-[pour_9s_linear_infinite]" fill="none" stroke={INK}>
       <g transform="translate(28 0) rotate(90)">
-        <Paint top={3} band={5.5} />
+        <Paint top={3} band={5.5} after={FLOWN} />
       </g>
     </svg>
   </div>
@@ -260,9 +264,9 @@ const Bucket = ({ x, y }: { x: number; y: number }) => (
     <path d="M-31-58c-10-34 72-34 62 0" />
     <path d="M-34-58H34L27-4q-1 4-5 4h-44q-4 0-5-4z" fill="url(#steel)" />
     <path d="M-25-46l4 32" stroke="#fff" strokeWidth={4.5} strokeOpacity={0.8} />
-    <ellipse cy={-58} rx={34} ry={8} style={{ fill: PAINT[2] }} />
-    <path d="M-30-54v13a5 5 0 0 0 10 0v-9zM8-50v20a5.500 5.500 0 0 0 11 0v-22z" style={{ fill: PAINT[1] }} strokeWidth={2.4} />
-    <path d="M-20-50v7a4.500 4.500 0 0 0 9 0v-7z" style={{ fill: PAINT[0] }} strokeWidth={2.4} />
+    <ellipse cy={-58} rx={34} ry={8} style={painted(PAINT[2], FLOWN)} />
+    <path d="M-30-54v13a5 5 0 0 0 10 0v-9zM8-50v20a5.500 5.500 0 0 0 11 0v-22z" style={painted(PAINT[1], FLOWN)} strokeWidth={2.4} />
+    <path d="M-20-50v7a4.500 4.500 0 0 0 9 0v-7z" style={painted(PAINT[0], FLOWN)} strokeWidth={2.4} />
   </g>
 );
 
@@ -435,44 +439,55 @@ const down: Point[] = [
   [1090, 1116], [1130, 1140], [1190, 1140],
 ];
 
+const ribbons: RibbonProps[] = [
+  { id: "sky-b", flip: true, width: 23, wait: 0.35, shade: [900, 0, 1440, 200], track: [[800, -140], [1075, 345, 92], [1245, -85, 84], [1560, 240]] },
+  { id: "sky-a", flow: down, width: [50, 47, 44, 40, 37, 30, 25, 14, 7], shade: [60, 300, 1100, 1000], fade: [1120, 1130, 1190, 1140] },
+];
+const area: [number, number, number, number] = [0, 0, 1440, 1160];
+
 /** On computers. The pictures on top of it are placed in the same units (features/home/hero.tsx). */
 export const Factory = ({ className }: ArtProps) => (
-  <Art box="0 0 1440 1800" className={className}>
-    <path d={FIELD} fill={SAND} stroke="none" />
-    <Backdrop />
-    <Ribbon id="sky-b" flip width={23} wait={0.35} shade={[900, 0, 1440, 200]} track={[[800, -140], [1075, 345, 92], [1245, -85, 84], [1560, 240]]} />
-    <Ribbon id="sky-a" flow={down} width={[50, 47, 44, 40, 37, 30, 25, 14, 7]} shade={[60, 300, 1100, 1000]} fade={[1120, 1130, 1190, 1140]} />
+  <div className={className}>
+    <Art box="0 0 1440 1800" className="block w-full">
+      <path d={FIELD} fill={SAND} stroke="none" />
+      <Backdrop />
+      {ribbons.map((ribbon) => (
+        <Ribbon key={ribbon.id} {...ribbon} />
+      ))}
+    </Art>
+    <PaintFlow ribbons={ribbons} wide={1440} area={area} />
+    <Art box="0 0 1440 1800" className="absolute inset-0 w-full">
+      <g transform="translate(152 1284)">
+        <Sprouts />
+      </g>
+      {/* One pipe: round the bend behind the funnel, along the floor of the factory, and down to the tap. */}
+      <Pipe d="M1258 1262V1330" />
+      <Pipe d="M1294 1140H1326a59 59 0 0 1 0 118H186a44 44 0 0 0-44 44V1546" />
+      <Funnel x={1190} y={1140} />
+      <Joint x={1258} y={1258} />
+      <Ring x={1258} y={1328} upright size={40} />
 
-    <g transform="translate(152 1284)">
-      <Sprouts />
-    </g>
-    {/* One pipe: round the bend behind the funnel, along the floor of the factory, and down to the tap. */}
-    <Pipe d="M1258 1262V1330" />
-    <Pipe d="M1294 1140H1326a59 59 0 0 1 0 118H186a44 44 0 0 0-44 44V1546" />
-    <Funnel x={1190} y={1140} />
-    <Joint x={1258} y={1258} />
-    <Ring x={1258} y={1328} upright size={40} />
+      {/* the boiler with its chimney */}
+      <path d="M684 1158v90h24v-80l-5-5 5-5z" fill="url(#steel)" />
+      <Ring x={696} y={1206} upright size={38} />
+      <Joint x={696} y={1258} half={38} />
+      <circle cx={696} cy={1258} r={27} fill="url(#cream)" />
+      <circle cx={696} cy={1258} r={18} fill="url(#orange)" />
 
-    {/* the boiler with its chimney */}
-    <path d="M684 1158v90h24v-80l-5-5 5-5z" fill="url(#steel)" />
-    <Ring x={696} y={1206} upright size={38} />
-    <Joint x={696} y={1258} half={38} />
-    <circle cx={696} cy={1258} r={27} fill="url(#cream)" />
-    <circle cx={696} cy={1258} r={18} fill="url(#orange)" />
+      {/* down to the machine that packs the featured products */}
+      <Bulge x={142} y={1356} upright />
+      <Joint x={142} y={1452} upright />
+      <Ring x={142} y={1546} upright size={44} />
+      <Pipe d="M142 1712v12a22 22 0 0 1-22 22H64a24 24 0 0 0-24 24V1801" />
+      <g transform="translate(142 1648) scale(.7)" strokeWidth={4.3}>
+        <Funnel x={0} y={0} turn={90} />
+      </g>
+      <Ring x={40} y={1800} upright size={40} />
 
-    {/* down to the machine that packs the featured products */}
-    <Bulge x={142} y={1356} upright />
-    <Joint x={142} y={1452} upright />
-    <Ring x={142} y={1546} upright size={44} />
-    <Pipe d="M142 1712v12a22 22 0 0 1-22 22H64a24 24 0 0 0-24 24V1801" />
-    <g transform="translate(142 1648) scale(.7)" strokeWidth={4.3}>
-      <Funnel x={0} y={0} turn={90} />
-    </g>
-    <Ring x={40} y={1800} upright size={40} />
-
-    {/* the floor of the ball machine */}
-    <path d="M1040 1686H1406M1424 1686h18M1004 1686h16" />
-  </Art>
+      {/* the floor of the ball machine */}
+      <path d="M1040 1686H1406M1424 1686h18M1004 1686h16" />
+    </Art>
+  </div>
 );
 
 const downSmall: Point[] = [
@@ -485,9 +500,13 @@ const downSmall: Point[] = [
   [452, 336], [452, 366], [452, 400],
 ];
 
+const smallRibbons: RibbonProps[] = [{ id: "sky-c", flow: downSmall, width: [27, 26, 25, 23, 19, 13, 6], shade: [0, -130, 530, 400], fade: [452, 350, 452, 400] }];
+const smallArea: [number, number, number, number] = [0, -230, 534, 635];
+
 /** The same factory for phones and tablets. */
 export const SmallFactory = ({ className }: ArtProps) => (
-  <Art box="0 0 534 872" className={className}>
+  <div className={className}>
+    <Art box="0 0 534 872" className="block w-full">
     <path d="M-14 393C80 347 173 347 267 373S453 400 548 360V876H-14z" fill={SAND} stroke="none" />
     <g fill="#eee2cf" stroke="#d2c5b0">
       <Belt from={[150, 748, 28]} to={[240, 712, 18]} />
@@ -496,18 +515,22 @@ export const SmallFactory = ({ className }: ArtProps) => (
       <circle cx={240} cy={712} r={8} fill={SAND} />
       <path d="M196 806l3 10 10 3-10 3-3 10-3-10-10-3 10-3z" fill="none" />
     </g>
-    <Ribbon id="sky-c" flow={downSmall} width={[27, 26, 25, 23, 19, 13, 6]} shade={[0, -130, 530, 400]} fade={[452, 350, 452, 400]} />
-    <Pipe d="M452 496V672" />
-    <Pipe d="M452 620H78a44 44 0 0 0-44 44V732" />
-    <Joint x={452} y={620} half={26} />
-    <g transform="translate(452 404) scale(.92)">
-      <Funnel x={0} y={0} turn={90} />
-    </g>
-    <circle cx={452} cy={556} r={24} fill="url(#cream)" />
-    <circle cx={452} cy={556} r={16} fill="url(#orange)" />
-    <Ring x={452} y={670} upright size={34} />
-    <Ring x={34} y={732} upright size={40} />
-    <Bucket x={40} y={866} />
-    <path d="M2 867H512M524 867h20" />
-  </Art>
+      <Ribbon {...smallRibbons[0]!} />
+    </Art>
+    <PaintFlow ribbons={smallRibbons} wide={534} area={smallArea} />
+    <Art box="0 0 534 872" className="absolute inset-0 w-full">
+      <Pipe d="M452 496V672" />
+      <Pipe d="M452 620H78a44 44 0 0 0-44 44V732" />
+      <Joint x={452} y={620} half={26} />
+      <g transform="translate(452 404) scale(.92)">
+        <Funnel x={0} y={0} turn={90} />
+      </g>
+      <circle cx={452} cy={556} r={24} fill="url(#cream)" />
+      <circle cx={452} cy={556} r={16} fill="url(#orange)" />
+      <Ring x={452} y={670} upright size={34} />
+      <Ring x={34} y={732} upright size={40} />
+      <Bucket x={40} y={866} />
+      <path d="M2 867H512M524 867h20" />
+    </Art>
+  </div>
 );
