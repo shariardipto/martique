@@ -109,20 +109,21 @@ export function Footer() {
         <Crew className="mt-22 lg:mt-4" />
         <div className="relative bg-stage-deep">
           <Lawn className="absolute top-0 left-1/2 w-[46rem] -translate-x-1/2 sm:w-[64rem] lg:w-full lg:max-w-[90rem]" />
-          <div className={cn(container, "relative flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pt-16 pb-7 text-sm lg:pt-24")}>
-            <div className="flex w-full flex-wrap items-center gap-x-6 gap-y-3 font-medium">
+          {/* Computers have room for one row: the links, the way up, and the copyright at the end. */}
+          <div className={cn(container, "relative flex flex-wrap items-center gap-x-6 gap-y-4 pt-16 pb-7 text-sm lg:grid lg:grid-cols-[1fr_auto_1fr] lg:pt-22")}>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 font-medium">
               <Link href="/privacy" className="py-1.5 brush-hover">
                 Privacy Policy
               </Link>
               <Link href="/terms" className="py-1.5 brush-hover">
                 Terms & Conditions
               </Link>
-              <a href="#top" className="group/top ml-auto inline-flex items-center gap-2 rounded-full border-2 border-ink/60 p-2.5 transition-colors hover:bg-ink hover:text-surface sm:py-1.5 sm:pr-4 sm:pl-3">
-                <ArrowUp aria-hidden className="size-4 transition-transform duration-300 group-hover/top:-translate-y-1" />
-                <span className="max-sm:sr-only">Back to top</span>
-              </a>
             </div>
-            <p>© {new Date().getFullYear()} Martique. All rights reserved.<br />Powered by <a href="https://thecodeworkstudio.com" className="text-amber-500 brush-hover">The Code Work Studio.</a></p>
+            <a href="#top" className="group/top inline-flex items-center gap-2 rounded-full border-2 border-ink/60 p-2.5 font-medium transition-colors hover:bg-ink hover:text-surface max-lg:ml-auto sm:py-1.5 sm:pr-4 sm:pl-3">
+              <ArrowUp aria-hidden className="size-4 transition-transform duration-300 group-hover/top:-translate-y-1" />
+              <span className="max-sm:sr-only">Back to top</span>
+            </a>
+            <p className="max-lg:w-full lg:text-right">© {new Date().getFullYear()} Martique. All rights reserved.<br />Powered by <a href="https://thecodeworkstudio.com" className="text-amber-500 brush-hover">The Code Work Studio.</a></p>
           </div>
         </div>
       </div>
