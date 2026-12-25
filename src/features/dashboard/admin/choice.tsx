@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useAction } from "../actions";
-import { DataTable, type Column, type TableFilter } from "../data-table";
+import { DataTable, RowActions, type Column, type TableFilter } from "../data-table";
 import { Async } from "../parts";
 import { useUnsaved } from "../use-unsaved";
 import { refreshHome } from "./refresh-home";
@@ -218,18 +218,19 @@ function Editor<T extends Item>({ saved, queryKey, ...props }: ChoiceProps<T> & 
               ...list.columns(picked),
               {
                 head: "Actions",
-                wide: "actions",
+                card: "actions",
                 cell: (row) => {
                   const why = full ? "All places are taken" : list.blocked?.(row);
-                  return slugs.includes(row.slug) ? (
-                    <Button size="sm" className="w-28" aria-label={`Take ${row.name} off the home page`} onClick={() => pick(picked.filter(({ slug }) => slug !== row.slug))}>
+                  const button = slugs.includes(row.slug) ? (
+                    <Button size="sm" className="@list:w-28" aria-label={`Take ${row.name} off the home page`} onClick={() => pick(picked.filter(({ slug }) => slug !== row.slug))}>
                       <Check /> Picked
                     </Button>
                   ) : (
-                    <Button size="sm" variant="outline" className="w-28" disabled={Boolean(why)} title={why} aria-label={`Put ${row.name} on the home page`} onClick={() => pick([...picked, row])}>
+                    <Button size="sm" variant="outline" className="@list:w-28" disabled={Boolean(why)} title={why} aria-label={`Put ${row.name} on the home page`} onClick={() => pick([...picked, row])}>
                       <Plus /> Pick
                     </Button>
                   );
+                  return <RowActions>{button}</RowActions>;
                 },
               },
             ]}

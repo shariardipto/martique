@@ -21,7 +21,7 @@ export function Rating({ average, count, className }: { average: number; count: 
 /** Five stars for one review. */
 export function Stars({ value, className }: { value: number; className?: string }) {
   return (
-    <span role="img" aria-label={`${value} out of 5 stars`} className={cn("inline-flex gap-0.5", className)}>
+    <span role="img" aria-label={`${value} out of 5 stars`} className={cn("inline-flex gap-0.5 align-middle", className)}>
       {[1, 2, 3, 4, 5].map((n) => (
         <Star key={n} className={cn("size-4.5", n <= value ? "fill-brand text-brand" : "text-ink/25")} />
       ))}

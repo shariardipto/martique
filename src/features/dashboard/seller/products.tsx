@@ -12,9 +12,9 @@ import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import type { StaffProduct } from "@/lib/types";
 import { Ask } from "../actions";
-import { DataTable } from "../data-table";
+import { DataTable, RowActions } from "../data-table";
 import { Async, PageHeader } from "../parts";
-import { ProductCell, productStatuses, ProductSummary, stacked } from "../product-parts";
+import { ProductCell, productStatuses, ProductSummary } from "../product-parts";
 import { mayLeave } from "../use-unsaved";
 import { ProductForm } from "./product-form";
 
@@ -24,7 +24,7 @@ function RemoveButton({ product }: { product: StaffProduct }) {
   return (
     <Ask
       trigger={
-        <Button size="sm" variant="ghost" className="text-danger">
+        <Button size="sm" variant="away">
           {sold ? "Archive" : "Delete"}
         </Button>
       }
@@ -69,30 +69,32 @@ export function MyProducts() {
           ),
         }}
         columns={[
-          { head: "Product", wide: "plain", cell: (product) => <ProductCell product={product} note={product.category.name} href={`/dashboard/seller/products/${product.id}`} /> },
-          { head: "Price", cell: (product) => <Price price={product.price} className={stacked} /> },
+          { head: "Product", card: "title", cell: (product) => <ProductCell product={product} note={product.category.name} href={`/dashboard/seller/products/${product.id}`} /> },
+          { head: "Price", cell: (product) => <Price price={product.price} className="*:flex-col *:gap-0" /> },
           { head: "Sales", cell: (product) => product.totalSales },
           { head: "Rating", cell: (product) => (product.rating.count ? <Rating {...product.rating} /> : <span className="text-sm whitespace-nowrap text-dim">None yet</span>) },
           {
             head: "Status",
+            card: "mark",
             cell: (product) => (
               <div className="max-w-60">
                 <StatusBadge status={product.status} />
-                {product.rejectionReason && <p className="mt-1.5 text-sm text-danger">{product.rejectionReason}</p>}
+                {product.rejectionReason && <p className="mt-1.5 text-sm text-danger @max-list:hidden">{product.rejectionReason}</p>}
               </div>
             ),
           },
-          { head: "Created", cell: (product) => <span className="whitespace-nowrap">{formatDate(product.createdAt)}</span> },
+          { head: "Created", card: "when", cell: (product) => <span className="whitespace-nowrap">{formatDate(product.createdAt)}</span> },
+          { head: "Reason", card: "text", only: "card", cell: (product) => product.rejectionReason && <p className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">{product.rejectionReason}</p> },
           {
             head: "Actions",
-            wide: "actions",
+            card: "actions",
             cell: (product) => (
-              <span className="flex gap-2">
+              <RowActions>
                 <Button asChild size="sm" variant="outline">
                   <Link href={`/dashboard/seller/products/${product.id}`}>View</Link>
                 </Button>
                 <RemoveButton product={product} />
-              </span>
+              </RowActions>
             ),
           },
         ]}

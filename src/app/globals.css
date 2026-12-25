@@ -87,6 +87,9 @@
 
   --font-groovy: var(--font-caprasimo), var(--font-taka), Georgia, serif;
 
+  /* From here a list of the dashboard is a table. With less room every row is a card. */
+  --container-list: 60rem;
+
   --color-char: var(--char);
   --color-cream: var(--cream);
   --color-paper: var(--paper);

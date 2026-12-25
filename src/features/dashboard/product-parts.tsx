@@ -22,12 +22,16 @@ export const productStatuses = {
 };
 
 /** In a table the old price is below the new one. */
-export const stacked = "*:@4xl:flex-col *:@4xl:gap-0";
+export const stacked = "*:@list:flex-col *:@list:gap-0";
+
+export const Thumbnail = ({ src }: { src: string }) => (
+  <Image src={src} alt="" width={96} height={72} className="aspect-[4/3] w-18 shrink-0 rounded-md border-[2.5px] border-outline object-cover" />
+);
 
 export function ProductCell({ product, note, href }: { product: Pick<StaffProduct, "name" | "thumbnail">; note?: string; href?: string }) {
   return (
-    <div className="flex min-w-0 items-center gap-3.5 @4xl:min-w-48">
-      <Image src={product.thumbnail} alt="" width={96} height={72} className="aspect-[4/3] w-18 shrink-0 rounded-md border-[2.5px] border-outline object-cover" />
+    <div className="flex min-w-0 items-center gap-3.5 @list:min-w-48">
+      <Thumbnail src={product.thumbnail} />
       <div className="min-w-0">
         <p className="brush-room line-clamp-2 leading-snug font-semibold">
           {href ? (

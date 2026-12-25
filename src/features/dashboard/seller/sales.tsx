@@ -25,9 +25,9 @@ interface Sale {
 }
 
 const columns: Column<Sale>[] = [
-  { head: "Product", wide: "plain", cell: (sale) => <ProductCell product={sale.product} /> },
-  { head: "Order ID", cell: (sale) => <span className="font-semibold whitespace-nowrap">{sale.orderNo}</span> },
-  { head: "Date", cell: (sale) => <span className="whitespace-nowrap">{formatDate(sale.paidAt)}</span> },
+  { head: "Product", card: "title", cell: (sale) => <ProductCell product={sale.product} /> },
+  { head: "Order ID", card: "mark", cell: (sale) => <span className="font-semibold whitespace-nowrap @max-list:text-[0.8125rem] @max-list:leading-7">{sale.orderNo}</span> },
+  { head: "Date", card: "when", cell: (sale) => <span className="whitespace-nowrap">{formatDate(sale.paidAt)}</span> },
   { head: "Quantity", cell: (sale) => sale.quantity },
   { head: "Gross sale", cell: (sale) => <Money amount={sale.gross} /> },
   { head: "Commission", cell: (sale) => <Money amount={sale.commission} /> },

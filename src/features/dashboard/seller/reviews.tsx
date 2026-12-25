@@ -6,6 +6,7 @@ import { Stars } from "@/components/shared/rating";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import type { Page, Review, StaffProduct } from "@/lib/types";
+import { PersonCell } from "../admin/users";
 import { DataTable } from "../data-table";
 import { PageHeader } from "../parts";
 
@@ -33,11 +34,11 @@ export function SellerReviews() {
         ]}
         empty={{ title: "No reviews yet", text: "Buyers can review a product after they've paid for it." }}
         columns={[
-          { head: "Product", cell: (review) => <span className="font-semibold">{review.product.name}</span> },
-          { head: "Buyer", cell: (review) => review.buyer.name },
-          { head: "Rating", cell: (review) => <Stars value={review.rating} /> },
-          { head: "Comment", wide: true, cell: (review) => <p className="max-w-lg">{review.comment}</p> },
-          { head: "Date", cell: (review) => <span className="whitespace-nowrap">{formatDate(review.createdAt)}</span> },
+          { head: "Product", only: "table", cell: (review) => <span className="font-semibold">{review.product.name}</span> },
+          { head: "Buyer", card: "title", cell: (review) => <PersonCell person={review.buyer} note={review.product.name} apart /> },
+          { head: "Rating", card: "mark", cell: (review) => <Stars value={review.rating} /> },
+          { head: "Comment", card: "text", cell: (review) => <p className="max-w-lg">{review.comment}</p> },
+          { head: "Date", card: "when", cell: (review) => <span className="whitespace-nowrap">{formatDate(review.createdAt)}</span> },
         ]}
       />
     </>

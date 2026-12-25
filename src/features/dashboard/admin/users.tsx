@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, Package, Receipt, Wallet } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Crowd } from "@/components/art/office";
 import { UserAvatar } from "@/components/layout/user-avatar";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -12,20 +13,29 @@ import { api } from "@/lib/api";
 import { useUser } from "@/lib/auth/use-user";
 import { formatDate } from "@/lib/format";
 import type { Amount, Profile } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import { Ask, useAction } from "../actions";
-import { DataTable } from "../data-table";
+import { DataTable, RowActions } from "../data-table";
 import { IdCard } from "../id-card";
 import { Async, Facts, Money, PageHeader, Panel, Tags } from "../parts";
 
 type Person = Pick<Profile, "id" | "name" | "email" | "image" | "role" | "status" | "createdAt">;
 
-export function PersonCell({ person }: { person: { name: string; email: string; image?: string | null } }) {
+interface PersonCellProps {
+  person: { name: string; image?: string | null };
+  /** The second line: the address, or what they wrote about. */
+  note: ReactNode;
+  /** The table has the second line in a column of its own. */
+  apart?: boolean;
+}
+
+export function PersonCell({ person, note, apart }: PersonCellProps) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <UserAvatar name={person.name} image={person.image} />
+      <UserAvatar name={person.name} image={person.image} className="size-10 shrink-0 border-2 border-outline" />
       <div className="min-w-0">
         <p className="truncate font-semibold">{person.name}</p>
-        <p className="truncate text-sm text-dim">{person.email}</p>
+        <p className={cn("truncate text-sm text-dim", apart && "@list:hidden")}>{note}</p>
       </div>
     </div>
   );
@@ -40,7 +50,7 @@ function RoleSelect({ person }: { person: Person }) {
       disabled={change.isPending || user?.id === person.id}
       onValueChange={(role) => change.mutate({ path: `/admin/users/${person.id}`, body: { action: "role", role } })}
     >
-      <SelectTrigger size="sm" aria-label={`Role of ${person.name}`} className="w-28">
+      <SelectTrigger size="sm" aria-label={`Role of ${person.name}`} className="w-28 @max-list:data-[size=sm]:h-10">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -60,7 +70,7 @@ function BlockButton({ person, solid }: { person: Person; solid?: boolean }) {
   return (
     <Ask
       trigger={
-        <Button size={solid ? "default" : "sm"} variant={solid ? (blocked ? "default" : "destructive") : "ghost"} className={solid ? undefined : blocked ? "text-success" : "text-danger"}>
+        <Button size={solid ? "default" : "sm"} variant={blocked ? (solid ? "default" : "outline") : solid ? "destructive" : "away"}>
           {blocked ? "Unblock" : "Block"}
         </Button>
       }
@@ -93,21 +103,21 @@ export function Users() {
         ]}
         empty={{ title: "No users yet", text: "People who register will be listed here." }}
         columns={[
-          { head: "Name", wide: true, cell: (person) => <span className="flex items-center gap-3 font-semibold"><UserAvatar name={person.name} image={person.image} className="size-9 border-2 border-outline" /> {person.name}</span> },
-          { head: "Email", wide: true, cell: (person) => <span className="break-all">{person.email}</span> },
+          { head: "Name", card: "title", cell: (person) => <PersonCell person={person} note={person.email} apart /> },
+          { head: "Email", only: "table", cell: (person) => <span className="block min-w-28 text-sm wrap-anywhere">{person.email}</span> },
           { head: "Role", cell: (person) => <RoleSelect person={person} /> },
-          { head: "Status", cell: (person) => <StatusBadge status={person.status} /> },
-          { head: "Registered", cell: (person) => <span className="whitespace-nowrap">{formatDate(person.createdAt)}</span> },
+          { head: "Status", card: "mark", cell: (person) => <StatusBadge status={person.status} /> },
+          { head: "Registered", card: "when", cell: (person) => <span className="whitespace-nowrap">{formatDate(person.createdAt)}</span> },
           {
             head: "Actions",
-            wide: "actions",
+            card: "actions",
             cell: (person) => (
-              <span className="flex gap-2">
+              <RowActions>
                 <Button asChild size="sm" variant="outline">
                   <Link href={`/dashboard/admin/users/${person.id}`}>View details</Link>
                 </Button>
                 <BlockButton person={person} />
-              </span>
+              </RowActions>
             ),
           },
         ]}

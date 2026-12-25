@@ -8,6 +8,7 @@ import { CartonBack, CartonFlap } from "@/components/art/line";
 import { CartonOfStars } from "@/components/art/office";
 import { cleatImage, railImage } from "@/components/art/patterns";
 import { Price } from "@/components/shared/price";
+import { Rating } from "@/components/shared/rating";
 import { Button } from "@/components/ui/button";
 import { huedStyle } from "@/features/products/product-card";
 import { api } from "@/lib/api";
@@ -132,10 +133,10 @@ export function FeaturedProducts() {
           filters: [{ name: "category", label: "Category", list: true, all: "All categories", options: categories.map(({ slug, name }) => ({ value: slug, label: name })) }],
           empty: { title: "Nothing on sale yet", text: "Approve a product first. Then you can put it on the home page." },
           columns: () => [
-            { head: "Product", wide: "plain", cell: (row) => <ProductCell product={row} note={row.category.name} href={`/dashboard/admin/products/${row.id}`} /> },
+            { head: "Product", card: "title", cell: (row) => <ProductCell product={row} note={row.category.name} href={`/dashboard/admin/products/${row.id}`} /> },
             { head: "Seller", cell: (row) => row.seller.name },
             { head: "Price", cell: (row) => <Price price={row.price} className={stacked} /> },
-            { head: "Rating", cell: (row) => (row.rating.count ? `${row.rating.average.toFixed(1)} of 5 (${row.rating.count})` : "None yet") },
+            { head: "Rating", cell: (row) => (row.rating.count ? <Rating {...row.rating} /> : "None yet") },
             { head: "Sales", cell: (row) => row.totalSales },
           ],
         }}

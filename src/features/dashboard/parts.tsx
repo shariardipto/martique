@@ -59,7 +59,7 @@ export function PageHeader({ title, text, action, art, back }: PageHeaderProps) 
               <h1 className={cn("text-[2rem] leading-[1.08] break-words sm:text-[2.6rem]", art && "max-sm:pr-26")}>{title}</h1>
               {text && <div className={cn("mt-2 max-w-xl text-dim", art && "max-sm:pr-24")}>{text}</div>}
             </div>
-            {action && <div className="flex flex-wrap items-center gap-3 [&_.text-danger]:text-[#ffb09c]">{action}</div>}
+            {action && <div className="flex flex-wrap items-center gap-3 [&_.text-danger]:border-[#ffb09c]/60 [&_.text-danger]:text-[#ffb09c]">{action}</div>}
           </div>
           {art && (
             <div className="shrink-0 motion-safe:animate-[appear_520ms_cubic-bezier(0.3,1.5,0.5,1)] max-md:hidden *:h-34 *:w-auto max-sm:absolute max-sm:-top-1 max-sm:right-0 max-sm:block max-sm:animate-none max-sm:*:h-20">{art}</div>

@@ -17,6 +17,8 @@ const buttonVariants = cva(
         ghost: "text-ink hover:bg-ink/8",
         secondary: "bg-soft text-ink hover:bg-line",
         destructive: `bg-danger text-white ${edge}`,
+        /** Asks before it takes something away: there, but quieter than the others. */
+        away: "border-[2.5px] border-danger/30 text-danger hover:border-danger/70 hover:bg-danger/10",
         link: "text-brand brush-hover",
       },
       size: {
@@ -42,7 +44,7 @@ function Button({
   ...props
 }: ComponentProps<"button"> & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
   const Component = asChild ? Slot.Root : "button";
-  return <Component data-slot="button" className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+  return <Component data-slot="button" data-size={size} className={cn(buttonVariants({ variant, size }), className)} {...props} />;
 }
 
 export { Button, buttonVariants };

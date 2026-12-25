@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Search, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
 import { Button } from "@/components/ui/button";
@@ -19,8 +19,15 @@ export interface Column<T> {
   head: string;
   cell: (row: T) => ReactNode;
   className?: string;
-  /** On a card it takes the full width. `plain`: also without its name above it. `actions`: the buttons, at the end on the right. */
-  wide?: boolean | "plain" | "actions";
+  /**
+   * Its place on a card. On top `when` on the left and `mark` on the right, then the `title`. Then the facts side by side, each with its name: that's every
+   * column without a place. Then `text` over the full width, and the `actions` at the bottom.
+   */
+  card?: "when" | "mark" | "title" | "text" | "actions";
+  /** A fact that needs more room than the one next to it. */
+  broad?: boolean;
+  /** Only in the table, or only on the card. */
+  only?: "table" | "card";
 }
 
 export interface TableFilter {
@@ -49,6 +56,52 @@ interface DataTableProps<T> {
 
 const ALL = "all";
 
+/* A card is a grid of twelve columns. Its rows are shared with the card next to it, so the same things are at the same height. */
+const looks = {
+  when: "@max-list:before:content-[attr(data-label)_'_'] @max-[19rem]:before:hidden @max-list:pt-3 @max-list:pl-4 @max-list:text-[0.8125rem] @max-list:leading-7 @max-list:text-dim",
+  mark: "@max-list:flex @max-list:min-h-10 @max-list:items-center @max-list:justify-self-end @max-list:pt-3 @max-list:pr-4",
+  title: "@max-list:px-4 @max-list:pt-2.5 @max-list:pb-3.5",
+  text: "@max-list:px-4 @max-list:pb-3.5",
+  actions: "@max-list:self-end @max-list:px-4 @max-list:pb-4",
+  fact: "@max-list:border-line/70 @max-list:bg-soft/55 @max-list:px-3 @max-list:py-2.5 @max-list:before:mb-0.5 @max-list:before:block @max-list:before:text-xs @max-list:before:font-medium @max-list:before:text-dim @max-list:before:content-[attr(data-label)]",
+};
+
+/** Where every column goes on a card, and how many rows that takes. */
+function layOut<T>(columns: Column<T>[]) {
+  const on = columns.filter(({ only }) => only !== "table");
+  const spots = new Map<Column<T>, { style: CSSProperties; look: string }>();
+  let row = 1;
+  const top = on.filter(({ card }) => card === "when" || card === "mark");
+  for (const column of top) spots.set(column, { style: { gridArea: column.card === "when" ? "1 / 1 / 2 / 9" : "1 / 5 / 2 / 13" }, look: looks[column.card as "when"] });
+  if (top.length) row += 1;
+  /** `space`: what is above the first of them. */
+  const full = (place: "title" | "text" | "actions", space?: string | false) => {
+    on.filter(({ card }) => card === place).forEach((column, index) => spots.set(column, { style: { gridArea: `${row} / 1 / ${++row} / 13` }, look: cn(looks[place], !index && space) }));
+  };
+  full("title", !top.length && "@max-list:pt-4");
+  const facts = on.filter(({ card }) => !card);
+  const across = facts.length === 4 ? 2 : Math.min(3, facts.length);
+  facts.forEach((column, index) => {
+    const at = index % across;
+    const wide = (fact?: Column<T>) => (across === 2 && facts.some(({ broad }) => broad) ? (fact?.broad ? 8 : 4) : 12 / across);
+    const start = 1 + facts.slice(index - at, index).reduce((sum, fact) => sum + wide(fact), 0);
+    spots.set(column, {
+      style: { gridArea: `${row} / ${start} / ${row + 1} / ${start + wide(column)}` },
+      look: cn(looks.fact, "@max-list:border-t-2", index >= facts.length - across && "@max-list:border-b-2", at ? "@max-list:border-l-2 @max-list:pr-1.5" : "@max-list:pl-4", across === 1 && "@max-list:flex @max-list:items-center @max-list:justify-between @max-list:pr-4 @max-list:before:mb-0 @max-list:before:text-sm"),
+    });
+    if (at === across - 1 || index === facts.length - 1) row += 1;
+  });
+  full("text", facts.length > 0 && "@max-list:pt-3");
+  // Not every row has a text. The column of the text has to be right before the buttons for this.
+  full("actions", facts.length > 0 && (on.some(({ card }) => card === "text") ? "@max-list:[td:empty+&]:pt-3.5" : "@max-list:pt-3.5"));
+  return { spots, rows: row - 1 };
+}
+
+/** The buttons of a row. The ones with only a picture are at the end, under each other in a table. On a card the ones with words fill the line together. */
+export const RowActions = ({ children }: { children: ReactNode }) => (
+  <span className="flex items-center gap-2 @list:[&>:nth-child(1_of_[data-size=icon-sm])]:ml-auto @max-list:flex-wrap @max-list:gap-x-2.5 @max-list:pl-1 @max-list:*:data-[size=icon-sm]:-mx-1 @max-list:*:data-[size=icon-sm]:size-10 @max-list:*:data-[size=sm]:h-10 @max-list:*:data-[size=sm]:flex-auto @max-list:*:data-[size=sm]:px-2">{children}</span>
+);
+
 /** The filters of a list are in the address, so a link can open "pending products", and going back finds the list as it was. */
 function useAddress(names: string[]) {
   const params = useSearchParams();
@@ -67,7 +120,7 @@ function useAddress(names: string[]) {
 
 function Keys({ filter: { label, all, options }, value, onPick }: { filter: TableFilter; value: string; onPick: (value: string) => void }) {
   return (
-    <div role="group" aria-label={label} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] @4xl:mx-0 @4xl:px-0">
+    <div role="group" aria-label={label} className="-mx-4 flex gap-1.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] @list:mx-0 @list:px-0">
       {[{ value: "", label: all }, ...options].map((option) => (
         <button
           key={option.value}
@@ -124,6 +177,8 @@ export function DataTable<T>({ path, columns, rowKey, rowHref, search, filters =
     change(Object.fromEntries(Object.keys(query).map((name) => [name, ""])));
   };
 
+  const { spots, rows } = layOut(columns);
+
   const openRow = (event: MouseEvent<HTMLElement>, row: T) => {
     if (!rowHref || (event.target as HTMLElement).closest("a, button, input, [role=dialog], [role=combobox]") || !event.currentTarget.contains(event.target as Node) || window.getSelection()?.toString()) return;
     router.push(rowHref(row));
@@ -132,9 +187,9 @@ export function DataTable<T>({ path, columns, rowKey, rowHref, search, filters =
   return (
     <section ref={top} className="@container scroll-mt-24 rounded-xl bg-surface sticker">
       {(search || filters.length > 0 || tools) && (
-        <div className="flex flex-col gap-3 border-b-[3px] border-outline p-4 @4xl:flex-row @4xl:flex-wrap @4xl:items-center">
+        <div className="flex flex-col gap-3 border-b-[3px] border-outline p-4 @list:flex-row @list:flex-wrap @list:items-center">
           {search && (
-            <label className="relative @4xl:w-64 @6xl:w-72">
+            <label className="relative @list:w-64 @6xl:w-72">
               <span className="sr-only">Search: {search}</span>
               <Search className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-dim" aria-hidden />
               <Input type="search" value={typed} maxLength={80} onChange={(event) => setTyped(event.target.value)} placeholder={search} className="rounded-full border-[2.5px] bg-[#fffaf0] pr-3 pl-11 text-[0.95rem] max-sm:text-base" />
@@ -159,7 +214,7 @@ export function DataTable<T>({ path, columns, rowKey, rowHref, search, filters =
               <Keys key={filter.name} filter={filter} value={query[filter.name]!} onPick={(value) => change({ [filter.name]: value })} />
             ),
           )}
-          {tools && <div className="@4xl:ml-auto">{tools}</div>}
+          {tools && <div className="@list:ml-auto">{tools}</div>}
         </div>
       )}
 
@@ -170,9 +225,9 @@ export function DataTable<T>({ path, columns, rowKey, rowHref, search, filters =
           </Button>
         </EmptyState>
       ) : isPending ? (
-        <div role="status" aria-label="Loading" className="grid gap-3 p-4">
-          {Array.from({ length: 7 }, (_, i) => (
-            <Skeleton key={i} className="h-13 rounded-lg" />
+        <div role="status" aria-label="Loading" className="grid gap-4 p-4 @2xl:grid-cols-2 @list:grid-cols-1 @list:gap-3">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} className="h-48 rounded-lg @list:h-13" />
           ))}
         </div>
       ) : data!.data.length === 0 ? (
@@ -188,39 +243,42 @@ export function DataTable<T>({ path, columns, rowKey, rowHref, search, filters =
           </EmptyState>
         )
       ) : (
-        <div className={cn("transition-opacity @4xl:overflow-x-auto", isPlaceholderData && "opacity-50")} aria-busy={isPlaceholderData}>
-          <table className="w-full text-left text-[0.95rem] @max-4xl:block">
-            <thead className="@max-4xl:sr-only">
+        <div className={cn("transition-opacity @list:overflow-x-auto", isPlaceholderData && "opacity-50")} aria-busy={isPlaceholderData}>
+          <table className="w-full text-left text-[0.95rem] @max-list:block">
+            <thead className="@max-list:sr-only">
               <tr className="bg-soft/70">
-                {columns.map(({ head, className }) => (
-                  <th key={head} scope="col" className={cn("px-3 py-2.5 text-sm font-semibold whitespace-nowrap text-dim first:pl-5 last:pr-5", className)}>
+                {columns.map(({ head, className, only }) => (
+                  <th key={head} scope="col" className={cn(only === "card" && "@list:hidden", only === "table" && "@max-list:hidden", "px-3 py-2.5 text-sm font-semibold whitespace-nowrap text-dim first:pl-5 last:pr-5", className)}>
                     {head}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="@max-4xl:grid @max-4xl:gap-4 @max-4xl:p-4 @max-4xl:@2xl:grid-cols-2">
+            <tbody className="@max-list:grid @max-list:gap-x-4 @max-list:p-4 @max-list:pb-0 @max-list:@2xl:grid-cols-2">
               {data!.data.map((row) => (
                 <tr
                   key={rowKey(row)}
                   onClick={(event) => openRow(event, row)}
+                  style={{ gridRow: `span ${rows}` }}
                   className={cn(
-                    "transition-colors @4xl:border-t-2 @4xl:border-line/60 @4xl:hover:bg-[#fff1cf] @max-4xl:flex @max-4xl:flex-wrap @max-4xl:content-start @max-4xl:gap-x-4 @max-4xl:gap-y-3 @max-4xl:rounded-lg @max-4xl:border-[2.5px] @max-4xl:border-outline/85 @max-4xl:bg-[#fffaf0] @max-4xl:p-4",
-                    rowHref && "cursor-pointer",
+                    "transition-colors @list:border-t-2 @list:border-line/60 @list:hover:bg-[#fff1cf] @max-list:mb-4 @max-list:grid @max-list:grid-cols-12 @max-list:grid-rows-subgrid @max-list:overflow-hidden @max-list:rounded-lg @max-list:border-[2.5px] @max-list:border-outline @max-list:bg-[#fffaf0]",
+                    rowHref && "cursor-pointer @max-list:hover:bg-[#fff4d9]",
                   )}
                 >
-                  {columns.map(({ head, cell, className, wide }) => (
+                  {columns.map((column) => (
                     <td
-                      key={head}
-                      data-label={typeof wide === "string" ? undefined : head}
+                      key={column.head}
+                      data-label={column.card === "when" ? column.head.replace("Date", "") : column.card ? undefined : column.head}
+                      style={spots.get(column)?.style}
                       className={cn(
-                        "align-middle empty:hidden @4xl:px-3 @4xl:py-3 @4xl:first:pl-5 @4xl:last:pr-5 @4xl:empty:table-cell @max-4xl:min-w-0",
-                        wide === "actions" ? "@max-4xl:ml-auto @max-4xl:self-end" : wide ? "@max-4xl:w-full" : "@max-4xl:w-[calc(50%-0.55rem)]",
-                        typeof wide !== "string" && "@max-4xl:before:mb-0.5 @max-4xl:before:block @max-4xl:before:text-xs @max-4xl:before:font-medium @max-4xl:before:text-dim @max-4xl:before:content-[attr(data-label)]",
-                        className,
+                        "align-middle @list:px-3 @list:py-3 @list:first:pl-5 @list:last:pr-5 @max-list:min-w-0 @max-list:empty:hidden",
+                        column.only === "table" && "@max-list:hidden",
+                        column.only === "card" && "@list:hidden",
+                        spots.get(column)?.look,
+                        column.className,
                       )}
                     >
-                      {cell(row)}
+                      {column.cell(row)}
                     </td>
                   ))}
                 </tr>

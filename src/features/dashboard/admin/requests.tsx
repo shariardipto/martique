@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
 import type { Decision } from "@/lib/types";
 import { Ask, useAction } from "../actions";
-import { DataTable } from "../data-table";
+import { DataTable, RowActions, type Column } from "../data-table";
 import { PageHeader } from "../parts";
 import { PersonCell } from "./users";
 
@@ -28,31 +28,35 @@ interface DecideProps {
   approved: string;
   rejected: string;
   effect: string;
+  /** What was decided before. Nobody is rejected twice. */
+  before?: string;
 }
 
 /** Approve with one click, or reject with a reason the other person will read. */
-export function Decide({ path, name, approved, rejected, effect }: DecideProps) {
+export function Decide({ path, name, approved, rejected, effect, before }: DecideProps) {
   const approve = useAction(approved);
   return (
-    <span className="flex gap-1">
+    <>
       <Button size="sm" disabled={approve.isPending} onClick={() => approve.mutate({ path, body: { decision: "approve" } })}>
         Approve
       </Button>
-      <Ask
-        trigger={
-          <Button size="sm" variant="ghost" className="text-danger">
-            Reject
-          </Button>
-        }
-        title={`Reject ${name}?`}
-        text={effect}
-        reason="Reason"
-        confirm="Reject"
-        done={rejected}
-        danger
-        request={(reason) => ({ path, body: { decision: "reject", reason } })}
-      />
-    </span>
+      {before !== "rejected" && (
+        <Ask
+          trigger={
+            <Button size="sm" variant="away">
+              Reject
+            </Button>
+          }
+          title={`Reject ${name}?`}
+          text={effect}
+          reason="Reason"
+          confirm="Reject"
+          done={rejected}
+          danger
+          request={(reason) => ({ path, body: { decision: "reject", reason } })}
+        />
+      )}
+    </>
   );
 }
 
@@ -73,6 +77,24 @@ interface Request {
   submittedAt: string;
 }
 
+/** A table has the reason below the status, a card has it below the request. */
+const Reason = ({ children }: { children?: string }) => children && <p className="mt-2.5 rounded-md bg-danger-soft px-3 py-2 text-sm text-danger @list:hidden">{children}</p>;
+
+/** When they asked, and what the answer was. */
+const answer: Column<Request>[] = [
+  { head: "Sent", card: "when", cell: (row) => <span className="whitespace-nowrap">{formatDate(row.submittedAt)}</span> },
+  {
+    head: "Status",
+    card: "mark",
+    cell: (row) => (
+      <div className="max-w-52">
+        <StatusBadge status={row.status} />
+        {row.reason && <p className="mt-1.5 text-sm text-dim @max-list:hidden">{row.reason}</p>}
+      </div>
+    ),
+  },
+];
+
 export function Applications() {
   return (
     <>
@@ -84,10 +106,10 @@ export function Applications() {
         filters={[statuses]}
         empty={{ title: "No applications", text: "When someone applies to sell, you'll decide here." }}
         columns={[
-          { head: "Applicant", wide: "plain", cell: (row) => <PersonCell person={row} /> },
+          { head: "Applicant", card: "title", cell: (row) => <PersonCell person={row} note={row.email} /> },
           {
             head: "Store",
-            wide: true,
+            card: "text",
             cell: (row) => (
               <div className="max-w-md">
                 <p className="font-semibold">{row.storeName}</p>
@@ -96,25 +118,19 @@ export function Applications() {
                   {row.focus && `Sells: ${row.focus}. `}
                   {row.portfolioUrl && <ProofLink href={row.portfolioUrl}>See portfolio</ProofLink>}
                 </p>
+                <Reason>{row.reason}</Reason>
               </div>
             ),
           },
-          { head: "Sent", cell: (row) => <span className="whitespace-nowrap">{formatDate(row.submittedAt)}</span> },
-          {
-            head: "Status",
-            cell: (row) => (
-              <div className="max-w-52">
-                <StatusBadge status={row.status} />
-                {row.reason && <p className="mt-1.5 text-sm text-dim">{row.reason}</p>}
-              </div>
-            ),
-          },
+          ...answer,
           {
             head: "Actions",
-            wide: "actions",
+            card: "actions",
             cell: (row) =>
               row.status === "pending" && (
-                <Decide path={`/admin/applications/${row.id}`} name={row.storeName} approved="Seller approved" rejected="Application rejected" effect="They can read your reason and apply again." />
+                <RowActions>
+                  <Decide path={`/admin/applications/${row.id}`} name={row.storeName} approved="Seller approved" rejected="Application rejected" effect="They can read your reason and apply again." />
+                </RowActions>
               ),
           },
         ]}
@@ -134,10 +150,10 @@ export function Verifications() {
         filters={[statuses]}
         empty={{ title: "No requests", text: "Sellers can ask for the badge from their profile." }}
         columns={[
-          { head: "Seller", wide: "plain", cell: (row) => <PersonCell person={{ ...row, name: row.storeName }} /> },
+          { head: "Seller", card: "title", cell: (row) => <PersonCell person={{ ...row, name: row.storeName }} note={row.email} /> },
           {
             head: "Information",
-            wide: true,
+            card: "text",
             cell: (row) => (
               <div className="max-w-md">
                 <p>
@@ -145,17 +161,19 @@ export function Verifications() {
                 </p>
                 <ProofLink href={row.proofUrl}>Open proof</ProofLink>
                 {row.note && <p className="mt-1 text-dim">{row.note}</p>}
+                <Reason>{row.reason}</Reason>
               </div>
             ),
           },
-          { head: "Sent", cell: (row) => <span className="whitespace-nowrap">{formatDate(row.submittedAt)}</span> },
-          { head: "Status", cell: (row) => <StatusBadge status={row.status} /> },
+          ...answer,
           {
             head: "Actions",
-            wide: "actions",
+            card: "actions",
             cell: (row) =>
               row.status === "pending" && (
-                <Decide path={`/admin/verifications/${row.id}`} name={row.storeName} approved="Badge given" rejected="Request rejected" effect="They can read your reason and ask again." />
+                <RowActions>
+                  <Decide path={`/admin/verifications/${row.id}`} name={row.storeName} approved="Badge given" rejected="Request rejected" effect="They can read your reason and ask again." />
+                </RowActions>
               ),
           },
         ]}

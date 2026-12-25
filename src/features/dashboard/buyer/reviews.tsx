@@ -14,7 +14,7 @@ import { useUser } from "@/lib/auth/use-user";
 import { formatDate } from "@/lib/format";
 import type { Review } from "@/lib/types";
 import { Ask } from "../actions";
-import { DataTable } from "../data-table";
+import { DataTable, RowActions } from "../data-table";
 import { PageHeader, Panel } from "../parts";
 
 interface Eligible {
@@ -73,16 +73,17 @@ export function MyReviews() {
         columns={[
           {
             head: "Product",
+            card: "title",
             cell: (review) => (
               <Link href={`/products/${review.product.slug}`} className="font-semibold brush-hover">
                 {review.product.name}
               </Link>
             ),
           },
-          { head: "Rating", cell: (review) => <Stars value={review.rating} /> },
+          { head: "Rating", card: "mark", cell: (review) => <Stars value={review.rating} /> },
           {
             head: "Comment",
-            wide: true,
+            card: "text",
             cell: (review) => (
               <div className="max-w-md">
                 <p>{review.comment}</p>
@@ -95,13 +96,13 @@ export function MyReviews() {
               </div>
             ),
           },
-          { head: "Date", cell: (review) => <span className="whitespace-nowrap">{formatDate(review.updatedAt)}</span> },
+          { head: "Date", card: "when", cell: (review) => <span className="whitespace-nowrap">{formatDate(review.updatedAt)}</span> },
           {
             head: "Actions",
-            wide: "actions",
+            card: "actions",
             cell: (review) =>
               review.removed ? null : (
-                <span className="flex gap-2">
+                <RowActions>
                   <ReviewDialog product={review.product} review={review}>
                     <Button size="sm" variant="outline">
                       Edit
@@ -109,7 +110,7 @@ export function MyReviews() {
                   </ReviewDialog>
                   <Ask
                     trigger={
-                      <Button size="sm" variant="ghost" className="text-danger">
+                      <Button size="sm" variant="away">
                         Delete
                       </Button>
                     }
@@ -120,7 +121,7 @@ export function MyReviews() {
                     danger
                     request={() => ({ path: `/reviews/${review.id}`, method: "DELETE" })}
                   />
-                </span>
+                </RowActions>
               ),
           },
         ]}

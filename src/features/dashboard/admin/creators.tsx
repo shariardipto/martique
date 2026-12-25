@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 import { BubbleRing } from "@/components/art/creators";
 import { BitBlows } from "@/components/art/office";
+import { Rating } from "@/components/shared/rating";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { CreatorPicture } from "@/features/sellers/creator-picture";
@@ -86,7 +87,7 @@ export function FeaturedCreators() {
             return [
               {
                 head: "Shop",
-                wide: "plain",
+                card: "title",
                 cell: (row) => (
                   <span className="flex min-w-0 items-center gap-3">
                     <Face creator={row} face={faceOf(row)} className="size-11 border-[2.5px] border-outline after:hidden" />
@@ -99,7 +100,7 @@ export function FeaturedCreators() {
               },
               { head: "Products", cell: (row) => row.productCount || <span className="text-dim">None on sale</span> },
               { head: "Sales", cell: (row) => row.totalSales },
-              { head: "Rating", cell: (row) => (row.ratingCount ? `${row.rating.toFixed(1)} of 5 (${row.ratingCount})` : "None yet") },
+              { head: "Rating", cell: (row) => (row.ratingCount ? <Rating average={row.rating} count={row.ratingCount} /> : "None yet") },
             ];
           },
         }}
