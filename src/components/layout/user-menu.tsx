@@ -39,8 +39,8 @@ export const roleNames: Record<Role, string> = { buyer: "Buyer", seller: "Seller
 
 const row = "h-10.5 cursor-pointer gap-3 rounded-[0.7rem] border-[2.5px] border-transparent px-2.5 text-base font-medium focus:border-outline focus:bg-[#ffc85c] focus:text-char [&_svg:not([class*='size-'])]:size-5";
 
-/** The avatar, with the dashboard pages used most under it. */
-export function UserMenu() {
+/** The avatar, with the dashboard pages used most under it. `drop`: how far under it. */
+export function UserMenu({ drop = 14 }: { drop?: number }) {
   const { user } = useUser();
   const logout = useLogout();
   if (!user) return null;
@@ -50,12 +50,12 @@ export function UserMenu() {
         <UserAvatar
           name={user.name}
           image={user.image}
-          className="transition-shadow group-hover/me:shadow-[0_0_0_3px_var(--pop)] group-focus-visible/me:shadow-[0_0_0_3px_var(--pop)] group-data-[state=open]/me:shadow-[0_0_0_3px_var(--pop)]"
+          className="size-11 border-[2.5px] border-[var(--edge,var(--outline))] shadow-[var(--rest,-4px_4px_0_var(--outline))] transition-[translate,box-shadow] duration-150 group-hover/me:translate-x-0.5 group-hover/me:-translate-y-0.5 group-hover/me:shadow-[var(--rise,-6px_6px_0_var(--outline))] group-focus-visible/me:shadow-[0_0_0_3px_var(--pop)] group-data-[state=open]/me:-translate-x-0.5 group-data-[state=open]/me:translate-y-0.5 group-data-[state=open]/me:shadow-[0_0_0_3px_var(--pop)]"
         />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        sideOffset={14}
+        sideOffset={drop}
         collisionPadding={12}
         className="sticker w-66 rounded-[1.3rem] bg-[#fffaf0] p-2 ring-0 data-[state=open]:animate-[drop-in_180ms_ease-out]"
       >

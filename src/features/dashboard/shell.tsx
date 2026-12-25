@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, LogOut, Menu, Search } from "lucide-react";
+import { ArrowLeft, LogOut, Menu } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
 import { MenuAccount, MenuPanel } from "@/components/layout/menu-panel";
 import { roleNames, UserAvatar, UserMenu } from "@/components/layout/user-menu";
+import { Lens } from "@/components/shared/lens";
 import { Button } from "@/components/ui/button";
 import type { Role } from "@/lib/auth/server";
 import { useLogout, useUser } from "@/lib/auth/use-user";
@@ -166,11 +167,11 @@ export function DashboardShell({ person: first, children }: { person: Person; ch
               type="button"
               aria-label="Go to a page or product"
               onClick={() => setSearching(true)}
-              className="flex h-10 items-center gap-2.5 rounded-full bg-[#fffaf0] text-char transition-shadow hover:shadow-[0_0_0_3px_var(--pop)] max-sm:w-10 max-sm:justify-center sm:w-56 sm:pr-2 sm:pl-4"
+              className="group/find flex h-11 items-center gap-2.5 rounded-full border-[2.5px] border-outline bg-[#fffaf0] text-char shadow-[-4px_4px_0_var(--outline)] transition-[translate,box-shadow] duration-150 hover:translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[-6px_6px_0_var(--outline)] active:-translate-x-1 active:translate-y-1 active:shadow-none max-sm:w-11 max-sm:justify-center sm:w-56 sm:pr-2 sm:pl-1"
             >
-              <Search className="size-4.5" aria-hidden />
-              <span className="text-char/70 max-sm:hidden">Go to</span>
-              <kbd className="ml-auto rounded-full bg-char/8 px-2.5 py-1 font-sans text-xs font-medium max-sm:hidden">Ctrl K</kbd>
+              <Lens />
+              <span className="text-[0.95rem] font-medium text-char/70 max-sm:hidden">Go to</span>
+              <kbd className="ml-auto rounded-[0.45rem] border-2 border-b-[3px] border-char/25 px-1.5 py-0.5 font-sans text-xs font-semibold text-char/70 max-sm:hidden">Ctrl K</kbd>
             </button>
             <UserMenu />
           </div>
