@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Profile" };
 export default function Page() {
   return (
     <>
-      <PageHeader art={<CameraSmiles />} title="Profile" text="Your name and photo are shown next to your reviews." />
+      <PageHeader art={<CameraSmiles />} title="Profile" text="Your name and picture are shown next to your reviews." />
       <ProfilePanels />
     </>
   );

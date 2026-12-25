@@ -4,12 +4,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { TextAreaField, TextField } from "@/components/form/fields";
-import { ImageButton } from "@/components/form/image-button";
-import { UserAvatar } from "@/components/layout/user-menu";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { useProfile } from "@/features/sellers/seller-application";
@@ -19,10 +17,10 @@ import { formatDate } from "@/lib/format";
 import type { Profile } from "@/lib/types";
 import { IdCard } from "./id-card";
 import { Async, Facts, Panel } from "./parts";
+import { PicturePanel } from "./picture-panel";
 
 const schema = z.object({
   name: registerSchema.shape.name,
-  image: registerSchema.shape.image.unwrap(),
   phone: profileSchema.shape.phone.unwrap().unwrap(),
   bio: profileSchema.shape.bio.unwrap().unwrap(),
 });
@@ -31,13 +29,12 @@ function Form({ profile }: { profile: Profile }) {
   const queries = useQueryClient();
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
-    defaultValues: { name: profile.name, image: profile.image ?? "", phone: profile.phone, bio: profile.bio },
+    defaultValues: { name: profile.name, phone: profile.phone, bio: profile.bio },
   });
-  const { name, image } = useWatch({ control: form.control });
   const { isSubmitting, isDirty } = form.formState;
 
   const submit = form.handleSubmit(async (values) => {
-    const { error } = await authClient.updateUser({ ...values, image: values.image || null });
+    const { error } = await authClient.updateUser(values);
     if (error) return void toast.error(error.message || "We couldn't save your profile. Please try again.");
     toast.success("Profile saved");
     form.reset(values);
@@ -46,17 +43,6 @@ function Form({ profile }: { profile: Profile }) {
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-5">
-      <div className="flex flex-wrap items-center gap-5">
-        <UserAvatar name={name || profile.name} image={image} className="size-20 border-[3px] border-outline text-2xl" />
-        <div className="flex flex-wrap gap-2">
-          <ImageButton label="Change photo" onUploaded={(url) => form.setValue("image", url, { shouldDirty: true })} />
-          {image && (
-            <Button type="button" variant="ghost" onClick={() => form.setValue("image", "", { shouldDirty: true })}>
-              Remove
-            </Button>
-          )}
-        </div>
-      </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField form={form} name="name" label="Name" autoComplete="name" />
         <TextField form={form} name="phone" label="Phone" type="tel" autoComplete="tel" optional placeholder="+880" />
@@ -76,11 +62,14 @@ export function ProfilePanels() {
     <Async query={profile}>
       {(data) => (
         <div className="grid items-start gap-6 xl:grid-cols-[1.5fr_1fr]">
-          <Panel title="Your details">
-            <Form key={data.id} profile={data} />
-          </Panel>
-          <div className="grid gap-6 max-xl:-order-1">
-            <IdCard name={data.name} image={data.image} email={data.email} role={data.role}>
+          <div className="grid gap-6 max-xl:contents">
+            <PicturePanel key={`picture-${data.id}`} profile={data} />
+            <Panel title="Your details">
+              <Form key={data.id} profile={data} />
+            </Panel>
+          </div>
+          <div className="grid gap-6 max-xl:contents">
+            <IdCard name={data.name} image={data.image} email={data.email} role={data.role} className="max-xl:-order-1">
               <Facts
                 list={[
                   ["Status", <StatusBadge key="status" status={data.status} />],

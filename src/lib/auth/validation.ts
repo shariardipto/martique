@@ -1,8 +1,12 @@
 import { z } from "zod";
+import { isAvatar } from "@/lib/avatars";
 
 const imageUrl = z
   .url("Enter a full image link, starting with https://")
   .refine((value) => value.startsWith("https://"), "The image link must start with https://");
+
+/** One of our avatars, an uploaded photo, or nothing. */
+const picture = z.union([z.literal(""), z.string().refine(isAvatar), imageUrl]);
 
 export const passwordRules = [
   { label: "6+ characters", test: (value: string) => value.length >= 6 },
@@ -24,7 +28,7 @@ const email = z.email("Enter a valid email address").trim().toLowerCase();
 export const registerSchema = z.object({
   name,
   email,
-  image: z.union([z.literal(""), imageUrl]).optional(),
+  image: picture.optional(),
   password: newPassword,
 });
 
@@ -40,7 +44,7 @@ export const newPasswordSchema = z.object({ newPassword });
 
 export const profileSchema = z.object({
   name: name.optional(),
-  image: z.union([z.literal(""), imageUrl]).nullish(),
+  image: picture.nullish(),
   phone: z
     .string()
     .trim()
