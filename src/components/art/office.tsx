@@ -202,6 +202,30 @@ export const Crowd = (props: ArtProps) => (
   </Art>
 );
 
+/** Featured products: an open carton is proud of what comes out of it. */
+export const CartonOfStars = (props: ArtProps) => (
+  <Art box={FLOOR} {...props}>
+    <Limb d="M60 132q-28 0-30-30" color="#e9d3a6" />
+    <Limb d="M180 132q28 0 30-30" color="#e9d3a6" />
+    <Glove x={29} y={92} turn={-14} />
+    <Glove x={211} y={92} turn={14} flip />
+    <path d="M58 92l16-22h92l16 22z" fill="#c9b592" />
+    <rect x={70} y={44} width={38} height={62} rx={6} transform="rotate(-14 89 75)" fill="url(#blue)" />
+    <path d="M80 62l18-4M82 72l18-4" strokeWidth={2.600} />
+    <circle cx={160} cy={72} r={18} fill="url(#pink)" />
+    <circle cx={160} cy={72} r={5} fill={CREAM} />
+    <g style={own("bob 5s ease-in-out infinite")}>
+      <path d={starPath(122, 44, 36)} fill="url(#yellow)" />
+      <Face x={122} y={44} size={0.56} />
+    </g>
+    <path d="M58 92L74 70 50 56 32 78z" fill="#f1e4ca" />
+    <path d="M182 92l-16-22 24-14 18 22z" fill="#e6d6b7" />
+    <path d="M58 92h124v104H58z" fill="#efe2c8" />
+    <path d="M106 92h28v17l-7-4-7 4-7-4-7 4z" fill="#dcc79d" />
+    <Face x={120} y={136} mouth="open" look={[0, -4]} />
+  </Art>
+);
+
 /** Featured creators: Bit blows bubbles, and somebody looks out of the biggest one. */
 export const BitBlows = (props: ArtProps) => (
   <Art box={FLOOR} {...props}>

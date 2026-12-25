@@ -33,6 +33,7 @@ export interface TableFilter {
 }
 
 interface DataTableProps<T> {
+  /** May have a question of its own already: "/products?sort=popular". */
   path: string;
   columns: Column<T>[];
   rowKey: (row: T) => string;
@@ -110,7 +111,7 @@ export function DataTable<T>({ path, columns, rowKey, rowHref, search, filters =
 
   const params = new URLSearchParams({ limit: "10", page: String(page) });
   for (const [name, value] of Object.entries(query)) if (value) params.set(name, value);
-  const address = `${path}?${params}`;
+  const address = `${path}${path.includes("?") ? "&" : "?"}${params}`;
   const { data, isPending, isError, error, isPlaceholderData, refetch } = useQuery({
     queryKey: ["list", address],
     placeholderData: keepPreviousData,

@@ -51,12 +51,12 @@ export const MoreLink = ({ href, children }: { href: string; children: ReactNode
 
 export function Featured({ products }: { products: Product[] }) {
   return (
-    <section className="day relative overflow-x-clip bg-paper pt-8 pb-28 lg:pt-0 lg:pb-6">
+    <section id="featured" className="day relative scroll-mt-18 overflow-x-clip bg-paper pt-8 pb-28 lg:pt-0 lg:pb-6">
       <Reveal className={cn(container, "relative")}>
         {/* The factory of the hero runs down on both sides of this title, so it grows with the window too. */}
         <SectionHeading
           title="Featured products"
-          text={products.length ? "The highest rated work, fresh off the belt." : "The first products are on their way. Come back soon!"}
+          text={products.length ? "Favourites from the shop, fresh off the belt." : "The first products are on their way. Come back soon!"}
           action={<MoreLink href="/explore">See all products</MoreLink>}
           className="mb-6 sm:mb-8 lg:mb-0 lg:min-h-[28.5vw] lg:max-w-none lg:justify-center lg:[&_h2]:text-[5.4vw]"
         />
