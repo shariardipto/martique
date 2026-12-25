@@ -8,7 +8,6 @@ import { Rosette } from "@/components/art/office";
 import { SideStars, Stars } from "@/components/art/scenery";
 import { Bricks, Glass, LittlePlant, Roofs, ShopCounter, ShopInside, Shutter, StreetLamp, Stripes } from "@/components/art/street";
 import { Seen } from "@/components/shared/seen";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Portrait } from "@/features/products/maker";
 import { photoOf } from "@/lib/avatars";
 import { assetTypes } from "@/lib/catalog";
@@ -44,20 +43,17 @@ function ShopWindow({ store, look, goods }: { store: Store; look: number; goods:
         <ShopCounter open={store.productCount > 0} className="absolute inset-0 size-full" />
         {goods.length < 6 && <LittlePlant className="absolute bottom-[29.4%] left-[82.5%] w-[12%]" />}
         {goods.map((product, i) => (
-          <Tooltip key={product.id}>
-            <TooltipTrigger asChild>
-              <Link
-                href={`/products/${product.slug}`}
-                aria-hidden
-                tabIndex={-1}
-                className="absolute w-[15.6%] origin-bottom transition-transform duration-300 ease-[cubic-bezier(0.3,1.7,0.5,1)] hover:-translate-y-[6%] hover:scale-112"
-                style={{ left: `${47.6 + (i % 3) * 16.6}%`, bottom: i < 3 ? "60.4%" : "29.4%" } as CSSProperties}
-              >
-                <Good product={product} className="aspect-[220/190] w-full" />
-              </Link>
-            </TooltipTrigger>
-            <TooltipContent>{product.name}</TooltipContent>
-          </Tooltip>
+          <Link
+            key={product.id}
+            href={`/products/${product.slug}`}
+            data-hint={product.name}
+            aria-hidden
+            tabIndex={-1}
+            className="absolute w-[15.6%] origin-bottom transition-transform duration-300 ease-[cubic-bezier(0.3,1.7,0.5,1)] hover:-translate-y-[6%] hover:scale-112"
+            style={{ left: `${47.6 + (i % 3) * 16.6}%`, bottom: i < 3 ? "60.4%" : "29.4%" } as CSSProperties}
+          >
+            <Good product={product} className="aspect-[220/190] w-full" />
+          </Link>
         ))}
         <Glass className="absolute inset-0 size-full" />
         <Shutter className="absolute inset-0 size-full" />

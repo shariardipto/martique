@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 import { Price } from "@/components/shared/price";
 import { TillFrame } from "@/components/shared/till-frame";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { share } from "@/lib/share";
 import type { ProductDetail } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -17,14 +16,9 @@ const roundKey = "h-12 w-12 max-sm:flex-1 border-[2.5px] border-outline bg-[#fff
 
 function ShareButton({ name }: { name: string }) {
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={`Share: ${name}`} className={roundKey} onClick={() => share(name)}>
-          <Share2 />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>Share</TooltipContent>
-    </Tooltip>
+    <Button variant="ghost" size="icon" aria-label={`Share: ${name}`} data-hint="Share" className={roundKey} onClick={() => share(name)}>
+      <Share2 />
+    </Button>
   );
 }
 
