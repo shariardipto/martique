@@ -78,7 +78,14 @@ export function Mixing({ className, style }: { className?: string; style?: CSSPr
         role="status"
         className="pointer-events-none absolute bottom-[86%] left-[43%] origin-bottom-left animate-[pop-in_380ms_cubic-bezier(.3,1.6,.5,1)] rounded-2xl rounded-bl-none border-[2.5px] border-char bg-[#fffaf0] px-3 py-1 text-[max(0.85rem,1cqw)] font-semibold max-[359px]:px-2 max-[359px]:text-xs whitespace-nowrap text-char"
       >
-        {mix ? mix[1] : "Pull my lever!"}
+        {mix ? (
+          mix[1]
+        ) : (
+          <>
+            <span className="pointer-coarse:hidden">Click</span>
+            <span className="hidden pointer-coarse:inline">Tap</span> my lever!
+          </>
+        )}
       </p>
     </div>
   );

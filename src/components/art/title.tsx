@@ -21,12 +21,14 @@ interface LayeredTitleProps {
   bottom: string;
   /** Font sizes, in a picture that is 1000 wide. */
   size: [top: number, bottom: number];
+  /** Extra room between the two, in the same units. */
+  gap?: number;
   as?: "h1" | "h2";
   className?: string;
 }
 
 /** A word with a rainbow behind it. The rainbow leans towards the pointer. */
-export function LayeredTitle({ top, bottom, size, as: Heading = "h1", className }: LayeredTitleProps) {
+export function LayeredTitle({ top, bottom, size, gap = 0, as: Heading = "h1", className }: LayeredTitleProps) {
   const box = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -64,14 +66,15 @@ export function LayeredTitle({ top, bottom, size, as: Heading = "h1", className 
   }, []);
 
   const line = size[0] * 0.92;
-  const curve = `M-60 ${line + size[1] * 1.74}Q500 ${line + size[1] * 0.84} 1060 ${line + size[1] * 1.74}`;
+  const ends = line + gap + size[1] * 1.74;
+  const curve = `M-60 ${ends}Q500 ${ends - size[1] * 0.9} 1060 ${ends}`;
   const id = `curve-${top.replace(/\W/g, "")}`;
   return (
     <Heading ref={box} className={cn("leading-none", className)}>
       <span className="sr-only">
         {top} {bottom}
       </span>
-      <svg viewBox={`0 0 1000 ${Math.round(line + size[1] * 1.74)}`} aria-hidden className="block w-full overflow-visible" {...letters}>
+      <svg viewBox={`0 0 1000 ${Math.round(ends)}`} aria-hidden className="block w-full overflow-visible" {...letters}>
         {layers.map((color, i) => (
           <g key={color} data-layer style={{ transformOrigin: `500px ${line * 0.62}px`, transform: `translate(${5 * (i + 1)}px, ${9 * (i + 1)}px)` }}>
             <text x={500} y={line} fontSize={size[0]} strokeWidth={6} style={{ fill: color, transition: "fill 600ms" }}>

@@ -110,8 +110,7 @@ export function Footer() {
         <div className="relative bg-stage-deep">
           <Lawn className="absolute top-0 left-1/2 w-[46rem] -translate-x-1/2 sm:w-[64rem] lg:w-full lg:max-w-[90rem]" />
           <div className={cn(container, "relative flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pt-16 pb-7 text-sm lg:pt-24")}>
-            <p>© {new Date().getFullYear()} Martique. All rights reserved.<br />Powered by <a href="https://thecodeworkstudio.com" className="text-amber-500 brush-hover">The Code Work Studio.</a></p>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 font-medium max-sm:w-full">
+            <div className="flex w-full flex-wrap items-center gap-x-6 gap-y-3 font-medium">
               <Link href="/privacy" className="py-1.5 brush-hover">
                 Privacy Policy
               </Link>
@@ -123,6 +122,7 @@ export function Footer() {
                 <span className="max-sm:sr-only">Back to top</span>
               </a>
             </div>
+            <p>© {new Date().getFullYear()} Martique. All rights reserved.<br />Powered by <a href="https://thecodeworkstudio.com" className="text-amber-500 brush-hover">The Code Work Studio.</a></p>
           </div>
         </div>
       </div>
