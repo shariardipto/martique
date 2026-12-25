@@ -5,8 +5,8 @@ import { onHue } from "@/theme/hue";
 import { brushwork, type RibbonProps } from "./ribbon";
 
 /** New paint needs this long from one end of a ribbon to the other, in seconds. The lines start one after the other. */
-const FLOW = 1.7;
-const LATE = 0.07;
+const FLOW = 1.3;
+const LATE = 0.055;
 /** After this, what lies behind the ribbon gets the new colour too. */
 export const FLOWN = FLOW - 0.2;
 
