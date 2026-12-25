@@ -43,26 +43,38 @@ interface SideMenuProps {
   onPick?: () => void;
 }
 
-/** How far down the menu the last page was. */
+/** Where the mark was a moment ago, seen from the top of the menu. */
 const last: Partial<Record<SideMenuProps["place"], number>> = {};
 
-/** The mark of the page you are on. It slides there from the page before. */
+/** A soft spring: a little too far, and back. */
+const spring = (time: number) => {
+  const t = time * 0.55;
+  return time === 1 ? 1 : 1 - Math.exp(-16 * t) * (Math.cos(12.8 * t) + 1.25 * Math.sin(12.8 * t));
+};
+
+/** The mark of the page you are on. It glides there from the page before, behind the words. */
 function Here({ place }: Pick<SideMenuProps, "place">) {
   const mark = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
-    const { current } = mark;
-    const now = current!.getBoundingClientRect().top - current!.closest("nav")!.getBoundingClientRect().top;
-    const way = (last[place] ?? now) - now;
-    last[place] = now;
-    if (way && !matchMedia("(prefers-reduced-motion: reduce)").matches) animate(current!, { transform: [`translateY(${way}px)`, "none"] }, { duration: 0.36, ease: [0.3, 1.2, 0.5, 1] });
+    const here = mark.current!;
+    const menu = here.closest("nav")!;
+    const row = here.parentElement!;
+    const way = (last[place] ?? row.offsetTop) - row.offsetTop;
+    const glide = way && !matchMedia("(prefers-reduced-motion: reduce)").matches ? animate(here, { transform: [`translateY(${way}px)`, "translateY(0px)"] }, { duration: 0.55, ease: spring }) : null;
+    return () => {
+      // The next one starts right where this one is, also when it is still on its way.
+      last[place] = here.getBoundingClientRect().top - menu.getBoundingClientRect().top;
+      queueMicrotask(() => delete last[place]);
+      glide?.cancel();
+    };
   }, [place]);
-  return <span ref={mark} aria-hidden className="absolute inset-0 rounded-lg border-[2.5px] border-outline bg-pop shadow-[-4px_4px_0_var(--outline)]" />;
+  return <span ref={mark} aria-hidden className="absolute inset-0 -z-1 rounded-lg border-[2.5px] border-outline bg-pop shadow-[-4px_4px_0_var(--outline)]" />;
 }
 
 function SideMenu({ role, counts, place, onPick }: SideMenuProps) {
   const current = activeItem(role, usePathname());
   return (
-    <nav aria-label="Dashboard" className="grid gap-5">
+    <nav aria-label="Dashboard" className="relative isolate grid gap-5">
       {menus[role].map(({ title, items }, index) => (
         <div key={title ?? index}>
           {title && <h2 className="mb-1 px-3 text-sm font-semibold tracking-normal text-dim">{title}</h2>}
@@ -73,7 +85,7 @@ function SideMenu({ role, counts, place, onPick }: SideMenuProps) {
                   href={href}
                   onClick={onPick}
                   aria-current={current?.href === href ? "page" : undefined}
-                  className="group relative flex h-11 items-center gap-2.5 rounded-lg px-3 font-medium transition-colors hover:bg-ink/8 aria-[current=page]:font-semibold aria-[current=page]:text-char"
+                  className="group relative flex h-11 items-center gap-2.5 rounded-lg px-3 font-medium transition-colors hover:bg-ink/8 aria-[current=page]:bg-transparent aria-[current=page]:delay-90 aria-[current=page]:font-semibold aria-[current=page]:text-char"
                 >
                   {current?.href === href && <Here place={place} />}
                   <Icon className="relative size-5 shrink-0 transition-transform duration-200 group-hover:scale-115 group-hover:-rotate-8" aria-hidden />
