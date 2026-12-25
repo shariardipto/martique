@@ -18,6 +18,11 @@ const paintFor = (hue: number) => (Object.keys(paints) as Tone[]).reduce((best, 
 
 const WAGON = "w-60 sm:w-76";
 
+/** Where the train and the town are, and how fast they go. */
+type State = { x: number; way: number; speed: number; slid: number; slide: number; pause: number };
+/** Seconds between two points of a way that is worked out ahead. */
+const POINT = 0.04;
+
 /** Name and number of products, written on the plate of the drawing. */
 const Plate = ({ name, count }: { name: string; count?: number }) => (
   <span className="absolute top-[63.2%] left-[18.8%] flex h-[13.4%] w-[62.4%] flex-col items-center justify-center rounded-md px-1 text-center outline-offset-[0.6rem] outline-char group-focus-visible:outline-4">
@@ -41,7 +46,7 @@ const Car = ({ href, name, count, children }: { href: string; name: string; coun
 export function Train({ categories }: { categories: Category[] }) {
   const train = useRef<HTMLUListElement>(null);
   const town = useRef<HTMLDivElement>(null);
-  const ride = useRef({ x: 0, way: 0, speed: 0, aim: null as number | null, near: false, held: false, pulled: false, hand: 0, at: 0, hue: BRAND_HUE });
+  const ride = useRef({ x: 0, way: 0, speed: 0, slid: 0, slide: 0, pause: 0, aim: null as number | null, near: false, held: false, pulled: false, hand: 0, at: 0, hue: BRAND_HUE });
   const wagons: (Pick<Category, "slug" | "name" | "hue" | "object"> & { productCount?: number })[] = categories.length ? categories : assetTypes;
 
   const move = (by: number) => {
@@ -52,8 +57,12 @@ export function Train({ categories }: { categories: Category[] }) {
     if (ride.current.hue !== hue) setHue((ride.current.hue = hue));
   };
 
+  /** Something else happens now than driving on. */
+  const wake = useRef(() => {});
+
   useEffect(() => {
     const row = train.current!;
+    const back = town.current!;
     const scene = row.parentElement!;
     const now = ride.current;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -61,99 +70,192 @@ export function Train({ categories }: { categories: Category[] }) {
       car,
       wheels: [...car.querySelectorAll<SVGGElement>(".wheel")].map((wheel) => ({ wheel, r: Number(wheel.dataset.r) })),
       rod: car.querySelector<SVGGElement>(".rod"),
-      moving: movingIn(car),
+      moving: [] as Element[],
       parked: false,
       left: 0,
     }));
     let long = 0;
     let car = 0;
     let wide = 0;
+    let round = 1;
     let scale = 1;
     let drawn = NaN;
     let turned = NaN;
-    let pause = 0;
-    let slid = 0;
-    let slide = 0;
-    let round = 1;
-    const measure = () => {
-      long = row.offsetWidth;
-      car = cars[1]!.car.offsetWidth;
-      wide = scene.clientWidth;
-      round = town.current!.offsetWidth;
-      scale = car / 340;
-      drawn = turned = NaN;
-      for (const one of cars) one.left = one.car.offsetLeft;
+    let known = false;
+    let inView = false;
+    const turn = (way: number, r: number) => `rotate(${way / scale / r}rad)`;
+    const swing = (way: number) => `rotate(${way / scale / 28}rad) translate(12px) rotate(${-way / scale / 28}rad)`;
+    // Wagons outside the window rest: no turning wheels, no waving.
+    const park = (from: number, to = from) => {
+      for (const one of cars) {
+        const out = one.left + Math.min(from, to) > wide + 60 || one.left + Math.max(from, to) < -car - 60;
+        if (out === one.parked) continue;
+        one.parked = out;
+        for (const part of one.moving) part.toggleAttribute("data-parked", out);
+      }
     };
     // Behind the right edge, with the speed to roll in and brake.
     const arrive = () => Object.assign(now, { x: wide + 40, speed: wide * 1.2 });
     const draw = () => {
-      if (calm) now.x = Math.max(Math.min(0, wide - long - 16), Math.min(0, now.x));
-      else if (now.x < -long - 40) {
+      if (now.x < -long - 40 && !calm) {
         arrive();
-        pause = 1;
-      } else now.x = Math.min(now.x, wide + 40);
+        now.pause = 1;
+      }
+      back.style.translate = `${(now.slid %= round)}px`;
       if (now.x === drawn) return;
       drawn = now.x;
       row.style.translate = `${now.x}px`;
+      park(now.x);
       // Wheels are redrawn when they have visibly turned. At a slow drive that is every second frame.
-      const turn = !(Math.abs(now.way - turned) < 1.5);
-      if (turn) turned = now.way;
-      for (const one of cars) {
-        const { wheels, rod, moving, left } = one;
-        // Wagons outside the window rest: no turning wheels, no waving.
-        const out = left + now.x > wide + 60 || left + now.x < -car - 60;
-        if (out !== one.parked) {
-          one.parked = out;
-          for (const part of moving) part.toggleAttribute("data-parked", out);
-        }
-        if (out || !turn) continue;
-        for (const { wheel, r } of wheels) wheel.style.rotate = `${now.way / scale / r}rad`;
-        if (rod) rod.style.translate = `${12 * Math.cos(now.way / scale / 28)}px ${12 * Math.sin(now.way / scale / 28)}px`;
+      if (Math.abs(now.way - turned) < 1.5) return;
+      turned = now.way;
+      for (const { wheels, rod, parked } of cars) {
+        if (parked) continue;
+        for (const { wheel, r } of wheels) wheel.style.transform = turn(now.way, r);
+        if (rod) rod.style.transform = swing(now.way);
       }
     };
+
+    const pace = () => car * 0.012;
+    // It hurries while less than half of the bridge has a train on it, so nobody waits for an empty one.
+    const cruise = (x: number) => (calm || now.near ? 0 : car * (x > wide / 2 || x + long < wide / 2 ? 0.72 : 0.18));
+    const waits = () => calm || now.near || now.held || now.aim !== null;
+    /** What happens in so many seconds, unless a hand pulls. */
+    const go = (state: State, passed: number) => {
+      const from = state.x;
+      state.slide += ((waits() ? 0 : pace()) - state.slide) * (1 - Math.exp(-passed / 0.3));
+      state.slid += state.slide * passed;
+      if (now.aim !== null) {
+        state.speed = 0;
+        state.x += (now.aim - from) * (1 - Math.exp(-passed * 6));
+      } else if (state.pause > 0) state.pause -= passed;
+      else if (!now.held) {
+        state.speed += (cruise(from) - state.speed) * (1 - Math.exp(-passed / (now.near ? 0.15 : 0.7)));
+        state.x -= state.speed * passed;
+      }
+      state.x = calm ? Math.max(Math.min(0, wide - long - 16), Math.min(0, state.x)) : Math.min(state.x, wide + 40);
+      state.way += state.x - from;
+    };
+    const stands = ({ x, speed, slide }: State) => waits() && slide < 0.5 && (now.aim !== null ? Math.abs(now.aim - x) < 0.3 : now.held || Math.abs(speed) < 1);
+    const even = ({ x, speed, slide, pause }: State) => !waits() && pause <= 0 && Math.abs(speed - cruise(x)) < cruise(x) * 0.02 && slide > pace() * 0.96;
+
+    /*
+     * What the train does next is known as long as nobody touches it: it rolls in and brakes, stops for the mouse, or drives on evenly until the next
+     * wagon comes into the window or leaves it. That way is worked out at once, and the graphics card drives it alone. So the train
+     * glides however busy the page is, and the page has nothing to do.
+     */
+    const curves = CSS.supports("animation-timing-function", "linear(0, 1)");
+    let leg: { parts: Animation[]; points: State[]; every: number } | undefined;
+    let soon: ReturnType<typeof setTimeout> | undefined;
+    const halt = () => {
+      clearTimeout(soon);
+      if (!leg) return;
+      const { parts, points, every } = leg;
+      const at = Math.min(points.length - 1, Number(parts[0]!.currentTime ?? 0) / every);
+      const [a, b] = [points[Math.floor(at)]!, points[Math.ceil(at)]!];
+      for (const key of Object.keys(a) as (keyof State)[]) now[key] = a[key] + (b[key] - a[key]) * (at % 1);
+      leg = undefined;
+      drawn = turned = NaN;
+      draw();
+      for (const part of parts) part.cancel();
+    };
+    const drive = () => {
+      if (now.held) return false;
+      const { x, way, speed, slid, slide, pause } = now;
+      const points: State[] = [{ x, way, speed, slid, slide, pause }];
+      let every = POINT * 1000;
+      if (even(now)) {
+        const edges = cars.flatMap(({ left }) => [left + x - wide - 60, left + x + car + 60]);
+        const far = Math.min(...[...edges, x - wide / 2, x + long - wide / 2, x + long + 41, ((round - slid) / slide) * speed].filter((far) => far > 0.5));
+        every = (far / speed) * 1000;
+        points.push({ x: x - far, way: way - far, speed, slid: slid + (slide * far) / speed, slide, pause });
+      } else if (curves) {
+        let state = points[0]!;
+        while (points.length < 400 && !stands(state) && !even(state) && state.x > -long - 40 && state.slid < round) {
+          state = { ...state };
+          go(state, POINT);
+          points.push(state);
+        }
+      }
+      const duration = every * (points.length - 1);
+      if (duration < 150) return false;
+      park(Math.min(...points.map((point) => point.x)), Math.max(...points.map((point) => point.x)));
+      // Everything that rolls follows the same curve, measured in thousands of pixels.
+      const curve = (key: "way" | "slid") => (points.length === 2 ? "linear" : `linear(${points.map((point) => ((point[key] - points[0]![key]) / 1000).toFixed(5)).join()})`);
+      const unit = (key: "way" | "slid") => (points.length === 2 ? points[1]![key] - points[0]![key] : 1000);
+      const roll = { duration, fill: "forwards", easing: curve("way") } as const;
+      const by = unit("way");
+      const parts = [
+        row.animate({ translate: [`${x}px`, `${x + by}px`] }, roll),
+        back.animate({ translate: [`${slid}px`, `${slid + unit("slid")}px`] }, { ...roll, easing: curve("slid") }),
+        ...cars
+          .filter(({ parked }) => !parked)
+          .flatMap(({ wheels, rod }) => [
+            ...wheels.map(({ wheel, r }) => wheel.animate({ transform: [turn(way, r), turn(way + by, r)] }, roll)),
+            ...(rod ? [rod.animate({ transform: [swing(way), swing(way + by)] }, roll)] : []),
+          ]),
+      ];
+      parts[0]!.onfinish = () => wake.current();
+      // While it goes on driving, the next way takes over a moment before this one ends.
+      if (duration > 400 && !stands(points.at(-1)!)) soon = setTimeout(() => wake.current(), duration - 120);
+      leg = { parts, points, every };
+      return true;
+    };
+
     let frame = 0;
     let last = 0;
     const step = (time: number) => {
-      const passed = Math.min(time - last, 50) / 1000;
+      go(now, Math.max(0, Math.min(time - last, 50)) / 1000);
       last = time;
-      const waits = calm || now.near || now.held || now.aim !== null;
-      slide += ((waits ? 0 : car * 0.012) - slide) * (1 - Math.exp(-passed / 0.3));
-      slid = (slid + slide * passed) % round;
-      town.current!.style.translate = `${slid}px`;
-      if (now.aim !== null) {
-        now.speed = 0;
-        move((now.aim - now.x) * (1 - Math.exp(-passed * 6)));
-      } else if (pause > 0) pause -= passed;
-      else if (!now.held) {
-        // It hurries while less than half of the bridge has a train on it, so nobody waits for an empty one.
-        const hurry = now.x > wide / 2 || now.x + long < wide / 2;
-        const cruise = calm || now.near ? 0 : car * (hurry ? 0.72 : 0.18);
-        now.speed += (cruise - now.speed) * (1 - Math.exp(-passed / (now.near ? 0.15 : 0.7)));
-        move(-now.speed * passed);
-      }
       draw();
+      frame = stands(now) || drive() ? 0 : requestAnimationFrame(step);
+    };
+    const start = () => {
+      halt();
+      if (frame || !inView || !known) return;
+      last = performance.now();
       frame = requestAnimationFrame(step);
     };
-    measure();
-    // For people who get here from above, the train is still to come.
-    if (!calm && scene.getBoundingClientRect().top > innerHeight) {
-      arrive();
-      draw();
-    }
+    wake.current = start;
+
+    const measure = () => {
+      halt();
+      long = row.offsetWidth;
+      car = cars[1]!.car.offsetWidth;
+      wide = scene.clientWidth;
+      round = back.offsetWidth;
+      scale = car / 340;
+      drawn = turned = NaN;
+      for (const one of cars) one.left = one.car.offsetLeft;
+      if (!known) {
+        known = true;
+        movingIn(cars.map((one) => one.car)).forEach((moving, i) => (cars[i]!.moving = moving));
+        // For people who get here from above, the train is still to come.
+        if (!calm && scene.getBoundingClientRect().top > innerHeight) {
+          arrive();
+          draw();
+        }
+      }
+      start();
+    };
     const watch = new IntersectionObserver(
       ([seen]) => {
+        inView = seen!.isIntersecting;
+        halt();
         cancelAnimationFrame(frame);
-        if (!seen!.isIntersecting) return;
-        last = performance.now();
-        frame = requestAnimationFrame(step);
+        frame = 0;
+        start();
       },
       { rootMargin: "0px 0px -20% 0px" },
     );
     watch.observe(scene);
+    // This also tells when it gets its first size: while it is far below the window, the browser leaves it out (see rest-parts.ts).
     const size = new ResizeObserver(measure);
     size.observe(row);
     size.observe(scene);
     return () => {
+      halt();
+      inView = false;
       cancelAnimationFrame(frame);
       watch.disconnect();
       size.disconnect();
@@ -162,13 +264,18 @@ export function Train({ categories }: { categories: Category[] }) {
   }, []);
 
   const press = (e: PointerEvent) => {
-    if (e.button === 0) Object.assign(ride.current, { held: true, pulled: false, hand: e.clientX, at: e.timeStamp });
+    if (e.button !== 0) return;
+    Object.assign(ride.current, { held: true, pulled: false, hand: e.clientX, at: e.timeStamp });
+    wake.current();
   };
   const pull = (e: PointerEvent) => {
     const now = ride.current;
     if (e.pointerType === "mouse") {
       const hue = (e.target as Element).closest<HTMLElement>("li")?.dataset.hue;
-      now.near = true;
+      if (!now.near) {
+        now.near = true;
+        wake.current();
+      }
       if (hue) colour(Number(hue));
     }
     if (!now.held) return;
@@ -181,9 +288,11 @@ export function Train({ categories }: { categories: Category[] }) {
     move(by);
     now.speed = Math.max(-2500, Math.min(2500, (-by / Math.max(4, e.timeStamp - now.at)) * 1000));
     Object.assign(now, { hand: e.clientX, at: e.timeStamp });
+    wake.current();
   };
   const release = () => {
     ride.current.held = false;
+    wake.current();
     // The click that ends a pull comes right after this, and must not open a wagon.
     setTimeout(() => (ride.current.pulled = false));
   };
@@ -197,10 +306,12 @@ export function Train({ categories }: { categories: Category[] }) {
     const wagon = e.target.closest("li");
     if (!wagon || !e.target.matches(":focus-visible")) return;
     ride.current.aim = (innerWidth - wagon.offsetWidth) / 2 - wagon.offsetLeft;
+    wake.current();
     colour(Number(wagon.dataset.hue));
   };
   const blur = () => {
     ride.current.aim = null;
+    wake.current();
     colour(BRAND_HUE);
   };
 
