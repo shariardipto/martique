@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Package, Receipt, Wallet } from "lucide-react";
+import { CalendarDays, Package, Receipt, ShieldCheck, ShoppingBag, Store, Wallet } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Crowd } from "@/components/art/office";
@@ -41,6 +41,14 @@ export function PersonCell({ person, note, apart }: PersonCellProps) {
   );
 }
 
+/** With too little room it breaks before the @, not somewhere in a word. */
+const EmailText = ({ children }: { children: string }) => (
+  <span className="block text-sm wrap-break-word">
+    {children.split("@")[0]}
+    <wbr />@{children.split("@")[1]}
+  </span>
+);
+
 function RoleSelect({ person }: { person: Person }) {
   const { user } = useUser();
   const change = useAction(`${person.name}'s role is changed`);
@@ -50,13 +58,19 @@ function RoleSelect({ person }: { person: Person }) {
       disabled={change.isPending || user?.id === person.id}
       onValueChange={(role) => change.mutate({ path: `/admin/users/${person.id}`, body: { action: "role", role } })}
     >
-      <SelectTrigger size="sm" aria-label={`Role of ${person.name}`} className="w-28 @max-list:data-[size=sm]:h-10">
+      <SelectTrigger size="sm" aria-label={`Role of ${person.name}`} className="w-28 border-[2.5px] font-medium data-[size=sm]:rounded-full @max-list:data-[size=sm]:h-10">
         <SelectValue />
       </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="buyer">Buyer</SelectItem>
-        <SelectItem value="seller">Seller</SelectItem>
-        <SelectItem value="admin">Admin</SelectItem>
+      <SelectContent align="end">
+        <SelectItem value="buyer" icon={<ShoppingBag />}>
+          Buyer
+        </SelectItem>
+        <SelectItem value="seller" icon={<Store />}>
+          Seller
+        </SelectItem>
+        <SelectItem value="admin" icon={<ShieldCheck />}>
+          Admin
+        </SelectItem>
       </SelectContent>
     </Select>
   );
@@ -104,7 +118,7 @@ export function Users() {
         empty={{ title: "No users yet", text: "People who register will be listed here." }}
         columns={[
           { head: "Name", card: "title", cell: (person) => <PersonCell person={person} note={person.email} apart /> },
-          { head: "Email", only: "table", cell: (person) => <span className="block min-w-28 text-sm wrap-anywhere">{person.email}</span> },
+          { head: "Email", only: "table", cell: (person) => <EmailText>{person.email}</EmailText> },
           { head: "Role", cell: (person) => <RoleSelect person={person} /> },
           { head: "Status", card: "mark", cell: (person) => <StatusBadge status={person.status} /> },
           { head: "Registered", card: "when", cell: (person) => <span className="whitespace-nowrap">{formatDate(person.createdAt)}</span> },

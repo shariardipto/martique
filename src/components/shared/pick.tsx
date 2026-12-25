@@ -24,9 +24,9 @@ export function Pick({ label, value, options, any, icon, className, onChange }: 
         {icon}
         <SelectValue />
       </SelectTrigger>
-      <SelectContent position="popper" align="end" className="rounded-xl border-[2.5px] border-outline p-1 shadow-[-4px_4px_0_var(--outline)] ring-0">
+      <SelectContent align="end">
         {[...(any ? [{ value: ANY, label: any }] : []), ...options].map((option) => (
-          <SelectItem key={option.value} value={option.value} className="py-2 pl-3 text-base">
+          <SelectItem key={option.value} value={option.value}>
             {option.label}
           </SelectItem>
         ))}
