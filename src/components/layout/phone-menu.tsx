@@ -1,13 +1,11 @@
 "use client";
 
-import { ChevronDown, Search } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Fold } from "@/components/art/people";
 import { Button } from "@/components/ui/button";
 import { huedStyle } from "@/features/products/product-card";
-import SearchSheet from "@/features/search/search-sheet";
-import { useSearchBox } from "@/features/search/use-search-box";
 import { useUser } from "@/lib/auth/use-user";
 import { cn } from "@/lib/utils";
 import { MenuAccount, MenuPanel } from "./menu-panel";
@@ -58,12 +56,9 @@ function Types({ id, open, onPick }: { id: string; open: boolean; onPick: () => 
   );
 }
 
-/** The menu of phones and tablets. The search on top answers in the same place. */
+/** The menu of phones and tablets. The search has its own button beside it. */
 export default function PhoneMenu({ open, opener, links, isActive, onClose }: PhoneMenuProps) {
   const { user } = useUser();
-  // The links stay until something is typed.
-  const [searching, setSearching] = useState(false);
-  const { field, answers, submit } = useSearchBox({ on: open && searching, onLeave: onClose, onType: setSearching });
   const shown = useShownType();
   // On the page of one type, the types are open already.
   const [types, setTypes] = useState<boolean>();
@@ -76,7 +71,7 @@ export default function PhoneMenu({ open, opener, links, isActive, onClose }: Ph
       title="Menu"
       opener={opener}
       foot={
-        searching ? null : user ? (
+        user ? (
           <MenuAccount person={user} onPick={onClose} />
         ) : (
           <div className="grid grid-cols-2 gap-3.5 pl-1">
@@ -90,63 +85,46 @@ export default function PhoneMenu({ open, opener, links, isActive, onClose }: Ph
         )
       }
     >
-      <form role="search" onSubmit={submit} className="day flex h-12 shrink-0 items-center gap-2.5 rounded-full bg-[#fffaf0] pr-2 pl-4.5 focus-within:shadow-[0_0_0_3px_var(--pop)]">
-        <Search className="size-5 shrink-0" aria-hidden />
-        <input
-          {...field}
-          placeholder="Product, software or anything"
-          className="min-w-0 flex-1 bg-transparent py-2 outline-none placeholder:text-dim max-sm:placeholder:text-[clamp(0.75rem,calc(6vw-0.45rem),1rem)]"
-        />
-      </form>
-
-      {searching ? (
-        <div className="day sticker mt-4 rounded-[1.3rem] bg-[#fffaf0] p-2 motion-safe:animate-[drop-in_200ms_ease-out]">
-          <SearchSheet {...answers} />
-        </div>
-      ) : (
-        <>
-          <nav aria-label="Main" className="mt-3 grid gap-8">
-            {[links, more].map((group, g) => (
-              <ul key={g}>
-                {group.map(({ href, label }, i) => {
-                  const products = href === "/explore";
-                  return (
-                    <li key={href} style={{ animationDelay: `${110 + (g * links.length + i) * 40}ms` }} className="border-b-2 border-ink/12 motion-safe:animate-[link-in_420ms_cubic-bezier(0.2,0.9,0.3,1.2)_both]">
-                      <div className="flex items-center">
-                        <Link href={href} onClick={onClose} aria-current={isActive(href) ? "page" : undefined} className="flex h-[clamp(3.1rem,6.6svh,3.75rem)] flex-1 items-center font-groovy text-[clamp(1.4rem,6.4vw,1.65rem)] leading-none whitespace-nowrap">
-                          <span className="relative">
-                            {label}
-                            <Stroke className="-bottom-2 h-2" />
-                          </span>
-                        </Link>
-                        {products && (
-                          <button
-                            type="button"
-                            aria-label="Product types"
-                            aria-expanded={typesOpen}
-                            aria-controls="phone-types"
-                            onClick={() => setTypes(!typesOpen)}
-                            className="-mr-1 grid size-11 place-items-center rounded-full"
-                          >
-                            <span className={cn("grid size-9 place-items-center rounded-full transition-colors", typesOpen ? "bg-ink text-stage" : "bg-ink/12")}>
-                              <ChevronDown className={cn("size-5 transition-transform duration-300", typesOpen && "-rotate-180")} strokeWidth={2.4} aria-hidden />
-                            </span>
-                          </button>
-                        )}
-                      </div>
-                      {products && <Types id="phone-types" open={typesOpen} onPick={onClose} />}
-                    </li>
-                  );
-                })}
-              </ul>
-            ))}
-          </nav>
-          {/* Stands on the line at the bottom, if there is room left. */}
-          <div className="pointer-events-none -mb-6 flex min-h-0 flex-1 items-end justify-end [container-type:size]">
-            <Fold className="hidden w-24 [@container(min-height:7rem)]:block" />
-          </div>
-        </>
-      )}
+      <nav aria-label="Main" className="-mt-1 grid gap-8">
+        {[links, more].map((group, g) => (
+          <ul key={g}>
+            {group.map(({ href, label }, i) => {
+              const products = href === "/explore";
+              return (
+                <li key={href} style={{ animationDelay: `${110 + (g * links.length + i) * 40}ms` }} className="border-b-2 border-ink/12 motion-safe:animate-[link-in_420ms_cubic-bezier(0.2,0.9,0.3,1.2)_both]">
+                  <div className="flex items-center">
+                    <Link href={href} onClick={onClose} aria-current={isActive(href) ? "page" : undefined} className="flex h-[clamp(3.1rem,6.6svh,3.75rem)] flex-1 items-center font-groovy text-[clamp(1.4rem,6.4vw,1.65rem)] leading-none whitespace-nowrap">
+                      <span className="relative">
+                        {label}
+                        <Stroke className="-bottom-2 h-2" />
+                      </span>
+                    </Link>
+                    {products && (
+                      <button
+                        type="button"
+                        aria-label="Product types"
+                        aria-expanded={typesOpen}
+                        aria-controls="phone-types"
+                        onClick={() => setTypes(!typesOpen)}
+                        className="-mr-1 grid size-11 place-items-center rounded-full"
+                      >
+                        <span className={cn("grid size-9 place-items-center rounded-full transition-colors", typesOpen ? "bg-ink text-stage" : "bg-ink/12")}>
+                          <ChevronDown className={cn("size-5 transition-transform duration-300", typesOpen && "-rotate-180")} strokeWidth={2.4} aria-hidden />
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                  {products && <Types id="phone-types" open={typesOpen} onPick={onClose} />}
+                </li>
+              );
+            })}
+          </ul>
+        ))}
+      </nav>
+      {/* Stands on the line at the bottom, if there is room left. */}
+      <div className="pointer-events-none -mb-6 flex min-h-0 flex-1 items-end justify-end [container-type:size]">
+        <Fold className="hidden w-24 [@container(min-height:7rem)]:block" />
+      </div>
     </MenuPanel>
   );
 }

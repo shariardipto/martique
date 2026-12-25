@@ -34,7 +34,7 @@ export const answersTo = (words: string) =>
   });
 
 /** What a search field in the menu needs: the text, the answers, and the keys to walk through them. `on`: the answers are being looked at. */
-export function useSearchBox({ on, onLeave, onType }: { on: boolean; onLeave: () => void; onType?: (typed: boolean) => void }) {
+export function useSearchBox({ on, onLeave }: { on: boolean; onLeave: () => void }) {
   const open = useGo();
   const id = useId();
   const [text, setText] = useState("");
@@ -58,7 +58,6 @@ export function useSearchBox({ on, onLeave, onType }: { on: boolean; onLeave: ()
   const write = (next: string) => {
     setText(next);
     setPicked(-1);
-    onType?.(next.trim() !== "");
   };
   // Closed, it is emptied once it is out of sight.
   const empty = useEffectEvent(() => write(""));
