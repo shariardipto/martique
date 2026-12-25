@@ -72,7 +72,7 @@ export const Engine = (props: ArtProps) => (
     <Wheel x={96} y={341} r={28} />
     <Wheel x={164} y={341} r={28} />
     <Wheel x={246} y={333} r={36} />
-    <g className="rod" style={{ translate: "12px 0" }}>
+    <g className="rod" style={{ transform: "translate(12px, 0px)" }}>
       <path d="M96 341h68" strokeWidth={13} />
       <path d="M96 341h68" stroke="#efe8db" strokeWidth={6.5} />
       <circle cx={96} cy={341} r={4} fill={INK} stroke="none" />

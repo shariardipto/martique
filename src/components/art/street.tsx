@@ -67,7 +67,7 @@ export const ShopCounter = ({ open, className }: ArtProps & { open: boolean }) =
 
 /** It rolls up when the visitor arrives. */
 export const Shutter = ({ className }: ArtProps) => (
-  <Art box="0 0 640 400" fit="none" line={3.4} className={cn("transition-transform duration-[1100ms] ease-in-out on:-translate-y-[95.5%]", className)}>
+  <Art moves box="0 0 640 400" fit="none" line={3.4} className={cn("transition-transform duration-[1100ms] ease-in-out on:-translate-y-[95.5%]", className)}>
     <path d="M-10-10h660v420H-10z" fill="url(#steel)" />
     <path d={Array.from({ length: 11 }, (_, i) => `M-10 ${26 + i * 32}h660`).join("")} strokeOpacity={0.55} />
     <path d="M276 366h88v13h-88z" fill={INK} />

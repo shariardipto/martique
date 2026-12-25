@@ -49,7 +49,8 @@ export function BestSellers({ products }: { products: Product[] }) {
   const { x, y, w } = slots[on]!;
   const [dx, dy] = [x - 640, y + w / 2 - 92];
   const far = Math.sqrt(dx * dx + dy * dy);
-  const skin = { "--h": shown[on]!.hue, transition: "--h 600ms" } as CSSProperties;
+  // In a few steps. The eye takes it for a glide, and the browser draws the arms ten times and not forty.
+  const skin = { "--h": shown[on]!.hue, transition: "--h 500ms steps(10)" } as CSSProperties;
 
   return (
     <div className="relative z-10 [--u:calc(min(100vw,28rem)/390)] lg:[--u:calc(min(100vw-4rem,80rem)/1280)]">

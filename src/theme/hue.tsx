@@ -5,14 +5,11 @@ import { BRAND_HUE, popBrush } from "./brush";
 
 export { BRAND_HUE };
 
-let current = BRAND_HUE;
-
-/** Turns the whole site to a hue, going the short way round the colour wheel. */
+/** Gives the whole site another colour. */
 export function setHue(hue: number) {
-  current += ((((hue - current) % 360) + 540) % 360) - 180;
   const { style } = document.documentElement;
-  style.setProperty("--h", String(current));
-  style.setProperty("--brush", popBrush(current));
+  style.setProperty("--h", String(hue));
+  style.setProperty("--brush", popBrush(hue));
 }
 
 /** Put this in a page to give the whole site its colour, navbar and footer included. */

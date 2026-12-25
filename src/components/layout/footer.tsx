@@ -51,7 +51,7 @@ const Group = ({ title, children }: { title: string; children: ReactNode }) => (
 
 export function Footer() {
   return (
-    <footer className="night relative -mt-px overflow-hidden" style={{ transition: "--h 600ms" }}>
+    <footer className="night relative -mt-px overflow-hidden">
       <div className="edge" style={{ background: `linear-gradient(${SAND} 90%, var(--stage) 90%)` }}>
         <Edge under="var(--stage)" shape="drop" />
       </div>

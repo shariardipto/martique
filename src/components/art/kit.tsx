@@ -51,14 +51,18 @@ export interface ArtProps {
   style?: CSSProperties;
 }
 
-export function Art({ box, line = 3, fit, className, style, children }: ArtProps & { box: string; line?: number; fit?: string; children: ReactNode }) {
-  return (
+/**
+ * `moves`: the whole drawing slides, turns or grows by classes. It then gets a box around it that does the moving, because the graphics card can
+ * move a box by itself, but not a drawing: that one would be drawn again for every step.
+ */
+export function Art({ box, line = 3, fit, moves, className, style, children }: ArtProps & { box: string; line?: number; fit?: string; moves?: boolean; children: ReactNode }) {
+  const drawing = (
     <svg
       viewBox={box}
       preserveAspectRatio={fit}
       aria-hidden
-      className={cn("pointer-events-none", fit ? "overflow-hidden" : "overflow-visible", className)}
-      style={style}
+      className={cn("pointer-events-none", fit ? "overflow-hidden" : "overflow-visible", moves ? "block size-full" : className)}
+      style={moves ? undefined : style}
       fill="none"
       stroke={INK}
       strokeWidth={line}
@@ -67,6 +71,12 @@ export function Art({ box, line = 3, fit, className, style, children }: ArtProps
     >
       {children}
     </svg>
+  );
+  if (!moves) return drawing;
+  return (
+    <span aria-hidden className={cn("pointer-events-none block", className)} style={style}>
+      {drawing}
+    </span>
   );
 }
 

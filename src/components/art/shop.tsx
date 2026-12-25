@@ -13,7 +13,7 @@ const SPRING = "ease-[cubic-bezier(0.3,1.7,0.5,1)]";
 
 /** A picture on top of the others that moves as a whole: see art/stands.tsx. */
 const Part = ({ x, y, className, children }: ArtProps & { x: number; y: number; children: ReactNode }) => (
-  <Art box={BOX} className={cn("absolute inset-0 size-full transition duration-500", className)} style={{ transformOrigin: `${x / 6.4}% ${y / 6.4}%` }}>
+  <Art moves box={BOX} className={cn("absolute inset-0 size-full transition duration-500", className)} style={{ transformOrigin: `${x / 6.4}% ${y / 6.4}%` }}>
     {children}
   </Art>
 );
@@ -130,7 +130,7 @@ export function LittleShop({ name, parts, className }: ArtProps & { name: string
       </div>
       {/* Shutter, only to be seen inside the window */}
       <div {...turn(parts?.shutter)} className="absolute top-[40.9%] left-[23.4%] h-[25.4%] w-[39.5%] overflow-hidden">
-        <Art box="0 0 252 162" fit="none" className="size-full transition-transform duration-[900ms] ease-in-out on:-translate-y-[84%]">
+        <Art moves box="0 0 252 162" fit="none" className="size-full transition-transform duration-[900ms] ease-in-out on:-translate-y-[84%]">
           <path d="M-4-4h260v166H-4z" fill="url(#steel)" />
           <path d="M0 18h252M0 38h252M0 58h252M0 78h252M0 98h252M0 118h252M0 138h252" strokeWidth={2.5} strokeOpacity={0.6} />
           <path d="M104 146h44v9h-44z" fill={INK} />

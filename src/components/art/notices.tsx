@@ -227,7 +227,7 @@ export const FallenShelf = ({ fixing, className }: ArtProps & { fixing: boolean 
         <BitCase look={[4, -1]} mouth={fixing ? "open" : "oh"} />
       </g>
     </Art>
-    <Art box={FALL} className={cn(layer, "origin-[20.5%_70%] transition-[rotate] duration-300", fixing ? "animate-[knock_420ms_ease-in-out_infinite]" : "rotate-[58deg]")}>
+    <Art moves box={FALL} className={cn(layer, "origin-[20.5%_70%] transition-[rotate] duration-300", fixing ? "animate-[knock_420ms_ease-in-out_infinite]" : "rotate-[58deg]")}>
       <Limb d="M168 220q26 2 38-28" color="#8f8bc8" />
       <path d="M200 206l22-78" strokeWidth={15} />
       <path d="M200 206l22-78" strokeWidth={9} stroke="#e9b878" />

@@ -5,6 +5,7 @@
  * Each hill is a drawing of 1440 by 450 with the next colour as its ground. Pipes at x = 28 and x = 1412 join them.
  */
 
+import type { CSSProperties } from "react";
 import type { ObjectKind } from "@/lib/catalog";
 import { Funnel, Gauge, Plume, Ring } from "./factory";
 import { Art, CREAM, Face, Glove, Grass, INK, Limb, own, Pipe, SAND, Shoe, Star, type ArtProps } from "./kit";
@@ -180,7 +181,7 @@ export const PayScene = (props: ArtProps) => (
       </g>
     ))}
     <rect x={150} y={296} width={1140} height={24} rx={12} fill="url(#slate)" />
-    <path d="M166 308H1276" stroke={CREAM} strokeWidth={5} strokeDasharray="0.1 22" className="belt-run" />
+    <path d="M166 308H1254" stroke={CREAM} strokeWidth={5} strokeDasharray="0.1 22.757" className="belt-run" style={{ "--step": "22.857px", "--lap": "629ms" } as CSSProperties} />
     <Row from={140} count={3} gap={160}>
       <g transform="translate(-50 -88) scale(.48)" strokeWidth={5}>
         <ProductShape kind="book" />
@@ -224,7 +225,7 @@ export const PayScene = (props: ArtProps) => (
       <path key={x} d={`M${x} 278v24`} strokeWidth={6} />
     ))}
     <rect x={688} y={274} width={64} height={32} rx={8} fill={INK} />
-    <path d="M700 290h40" stroke="#cbdc5d" strokeWidth={6} strokeDasharray="0.1 13" className="belt-run" />
+    <path d="M700 290h27" stroke="#cbdc5d" strokeWidth={6} strokeDasharray="0.1 13" className="belt-run" style={{ "--step": "13.1px", "--lap": "360ms" } as CSSProperties} />
     <rect x={672} y={112} width={96} height={16} rx={8} fill={INK} />
     <clipPath id="till">
       <path d="M640-60h160V121H640z" />

@@ -50,7 +50,7 @@ const Friend = ({ x, up, wide, wait, pin, children }: { x: number; up: number; w
 
 /** A hand on top of a letter, in front of it. */
 const Hand = ({ x, up, wait, children }: { x: number; up: number; wait: string; children: ReactNode }) => (
-  <Art box="-30 -30 60 60" className={cn("absolute origin-bottom scale-0 transition-transform duration-300 on:scale-140 lg:on:scale-100", SPRING, wait)} style={at(x - 26, up - 26, 52)}>
+  <Art moves box="-30 -30 60 60" className={cn("absolute origin-bottom scale-0 transition-transform duration-300 on:scale-140 lg:on:scale-100", SPRING, wait)} style={at(x - 26, up - 26, 52)}>
     {children}
   </Art>
 );
@@ -63,13 +63,12 @@ export function Crew({ className }: { className?: string }) {
     const box = stage.current!;
     const seen = new IntersectionObserver(([entry]) => (box.dataset.turn = entry!.isIntersecting ? "on" : ""), { threshold: 0.3 });
     seen.observe(box);
-    // Pointing at a shelf in the footer gives the name the colour of that shelf, the short way round the colour wheel.
+    // Pointing at a shelf in the footer gives the name the colour of that shelf.
     const footer = box.closest("footer")!;
     const colour = ({ target }: Event) => {
       const hue = (target as Element).closest<HTMLElement>("[data-hue]")?.dataset.hue;
-      if (!hue) return footer.style.removeProperty("--h");
-      const page = Number(getComputedStyle(document.documentElement).getPropertyValue("--h"));
-      footer.style.setProperty("--h", String(page + ((((Number(hue) - page) % 360) + 540) % 360) - 180));
+      if (hue) footer.style.setProperty("--h", hue);
+      else footer.style.removeProperty("--h");
     };
     const events = ["pointerover", "focusin", "pointerleave", "focusout"];
     const clear = () => footer.style.removeProperty("--h");
@@ -121,7 +120,7 @@ export function Crew({ className }: { className?: string }) {
         </Art>
       </Friend>
       {/* The light of Glow */}
-      <Art box="-130 -130 260 260" className="absolute scale-50 opacity-0 transition-[scale,opacity] duration-700 on:scale-100 on:opacity-100 on:delay-1000" style={at(710, 104, 200)}>
+      <Art moves box="-130 -130 260 260" className="absolute scale-50 opacity-0 transition-[scale,opacity] duration-700 on:scale-100 on:opacity-100 on:delay-1000" style={at(710, 104, 200)}>
         <circle r={126} fill="#ffc85c" fillOpacity={0.09} stroke="none" />
         <circle r={92} fill="#ffc85c" fillOpacity={0.13} stroke="none" />
       </Art>
@@ -141,7 +140,7 @@ export function Crew({ className }: { className?: string }) {
           >
             <g className="font-groovy" style={{ paintOrder: "stroke" }}>
               {layers.map((color, depth) => (
-                <text key={color} x={(depth + 1) * 5} y={216 - (depth + 1) * 10} fill={color} strokeWidth={7}>
+                <text key={color} x={(depth + 1) * 5} y={216 - (depth + 1) * 10} fill={color} strokeWidth={7} className="transition-[fill] duration-400 ease-[steps(8)]">
                   {letter}
                 </text>
               )).reverse()}
