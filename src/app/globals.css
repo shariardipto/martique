@@ -245,6 +245,79 @@ main:has(> .night:last-child) ~ footer .edge {
   animation-play-state: paused !important;
 }
 
+/*
+ * "Featured products": scrolling moves the belts, so they stand still while you read. Cartons ride in from the machine on the left, or out of
+ * the lift on the right, and then the product comes up out of its carton. Browsers that can't do this show everything in its place.
+ */
+@keyframes lower {
+  to {
+    transform: translateY(calc(var(--u) * 120));
+  }
+}
+@keyframes roll-in {
+  from {
+    transform: translateX(var(--way));
+  }
+}
+@keyframes rise-out {
+  from {
+    transform: translateY(44%);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .line {
+      view-timeline: --line block;
+    }
+    .line-one,
+    .line-two,
+    .line-swipe {
+      animation: roll-in cubic-bezier(0.3, 0.5, 0.4, 1) both;
+      animation-timeline: --line;
+      animation-play-state: running !important;
+    }
+    .boxed-one,
+    .boxed-two {
+      animation: rise-out cubic-bezier(0.3, 1.4, 0.5, 1) both;
+      animation-timeline: --line;
+      animation-play-state: running !important;
+    }
+    @media (max-width: 63.99rem) {
+      .line-swipe {
+        --way: calc(var(--u) * -420);
+        animation-range: entry-crossing 16% entry-crossing 102%;
+      }
+      .line-one,
+      .line-two {
+        animation: none;
+      }
+      .boxed-one,
+      .boxed-two {
+        animation-range: entry-crossing 86% entry-crossing 122%;
+      }
+    }
+    @media (min-width: 64rem) {
+      .line-swipe {
+        animation: none;
+      }
+      .line-one {
+        --way: -46vw;
+        animation-range: entry-crossing 0% entry-crossing 48%;
+      }
+      .line-two {
+        --way: 46vw;
+        animation-range: entry-crossing 44% entry-crossing 92%;
+      }
+      .boxed-one {
+        animation-range: entry-crossing 44% entry-crossing 62%;
+      }
+      .boxed-two {
+        animation-range: entry-crossing 88% entry-crossing 106%;
+      }
+    }
+  }
+}
+
 /* Cards and panels: a thick line around, and a solid shadow to the lower left. */
 .sticker {
   border: 3px solid var(--outline);

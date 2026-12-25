@@ -182,8 +182,8 @@ const Valve = ({ x, y }: { x: number; y: number }) => (
   </g>
 );
 
-/** Rainbow paint that runs out of a tap at x, y. */
-const Drips = ({ x, y }: { x: number; y: number }) => (
+/** Rainbow paint that runs out of a tap at x, y. `caught`: something stands below it, so no drops fall. */
+const Drips = ({ x, y, caught }: { x: number; y: number; caught?: boolean }) => (
   <g transform={`translate(${x} ${y})`}>
     {(
       [
@@ -202,7 +202,7 @@ const Drips = ({ x, y }: { x: number; y: number }) => (
         ["url(#pink)", -2, 0],
         ["url(#violet)", -10, 1.6],
       ] as const
-    ).map(([color, at, wait]) => (
+    ).map(([color, at, wait]) => !caught && (
       <path key={color} d={`M${at} 118c-5 8-7 11-7 15a7 7 0 0 0 14 0c0-4-2-7-7-15z`} fill={color} style={{ animation: `drop 3.2s ${wait}s ease-in infinite both` }} />
     ))}
   </g>
@@ -410,7 +410,14 @@ export const Factory = ({ className }: ArtProps) => (
     <g transform="translate(486 1258)">
       <Mixer />
     </g>
-    <Drips x={326} y={1606} />
+    <Drips x={326} y={1606} caught />
+    {/* The paint goes on to the machine that packs the featured products. */}
+    <Pipe d="M326 1730v2a22 22 0 0 1-22 22H64a24 24 0 0 0-24 24V1806" />
+    <Ring x={180} y={1754} size={36} />
+    <g transform="translate(326 1674) scale(.6)" strokeWidth={5}>
+      <Funnel x={0} y={0} turn={90} />
+    </g>
+    <Ring x={40} y={1802} upright size={40} />
     <Ring x={326} y={1604} upright size={36} />
     <Valve x={234} y={1534} />
 

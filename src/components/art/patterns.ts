@@ -5,6 +5,16 @@ export const beltImage = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' width='88' height='66' fill='none' stroke='#2e2c2f' stroke-width='3'><path d='M0 5h88M0 61h88' stroke-width='5' stroke-dasharray='5 6'/><path d='M-3 9h94v48h-94z' fill='#d3cabb'/><path d='M0 17h88M0 49h88' stroke-width='2' stroke='#b4aa99'/><circle cx='44' cy='33' r='16' fill='#f6ebd8'/><circle cx='44' cy='33' r='8' fill='#2e2c2f' stroke='none'/><path d='M44 21v4M44 41v4M32 33h4M52 33h4' stroke-width='2.500'/></svg>`,
 )}")`;
 
+const picture = (width: number, height: number, drawing: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}' fill='none' stroke='#2e2c2f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'>${drawing}</svg>`)}")`;
+
+/** The frame of the packing line: a rail with rollers. The moving belt goes on top of it. */
+export const railImage = picture(88, 58, "<path d='M0 54h88' stroke-width='5' stroke-dasharray='5 6' stroke-linecap='butt'/><path d='M-4 9.5h96v41h-96z' fill='#d3cabb'/><path d='M0 16.5h88' stroke-width='2' stroke='#f3ecdf'/><circle cx='44' cy='30' r='12.5' fill='#f6ebd8'/><circle cx='44' cy='30' r='4.5' fill='#2e2c2f' stroke='none'/><path d='M0 23v.1M0 37v.1M88 23v.1M88 37v.1' stroke-width='5'/>");
+/** The belt itself: a black band with cleats. */
+export const cleatImage = picture(22, 10, "<path d='M0 8h22' stroke-width='5' stroke-linecap='butt'/><path d='M5 3h8' stroke-width='6' stroke-linecap='butt'/>");
+/** A small parcel behind the glass of the lift. */
+export const parcelImage = picture(52, 120, "<path d='M9 52h34v30H9z' fill='#ffc65c'/><path d='M9 52h34l-5-8H14z' fill='#fff8ec'/><path d='M22 44h8v14l-4-3-4 3z' fill='#f191b3' stroke-width='2.4'/><path d='M4 85h44' stroke-width='4'/><path d='M4 85V0M48 85V0M4 120V88M48 120V88' stroke='#b9c6d2' stroke-width='2'/>");
+
 /** One slice of a wooden shelf with its bracket, as high as the belt. */
 export const shelfImage = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' width='264' height='66' fill='none' stroke='#2e2c2f' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'><path d='M118 24h28v32q0 5-5 5h-18q-5 0-5-5z' fill='#cbc2b3'/><path d='M132 34v.1M132 50v.1' stroke-width='5'/><path d='M-4 1.500h272v23H-4z' fill='#e9b878'/><path d='M22 9h46M84 9h12M40 16.500h70M176 9h58M160 16.500h34M210 16.500h30' stroke-width='2' stroke='#c08f52'/></svg>`,
