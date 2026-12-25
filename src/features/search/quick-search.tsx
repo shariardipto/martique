@@ -12,7 +12,7 @@ const typingIn = (target: EventTarget | null) => target instanceof HTMLElement &
 export function QuickSearch({ grows, className }: { grows: boolean; className?: string }) {
   const [open, setOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const { text, field, list, submit } = useSearchBox({
+  const { text, field, list, submit, showAll } = useSearchBox({
     on: open,
     onLeave: () => {
       setOpen(false);
@@ -22,7 +22,9 @@ export function QuickSearch({ grows, className }: { grows: boolean; className?: 
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || typingIn(event.target) || !input.current?.offsetParent) return;
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || typingIn(event.target)) return;
+      // Not on phones, and on the home page only while the menu floats.
+      if (!input.current?.offsetParent || getComputedStyle(input.current).visibility === "hidden") return;
       event.preventDefault();
       input.current.focus();
     };
@@ -55,7 +57,7 @@ export function QuickSearch({ grows, className }: { grows: boolean; className?: 
         <Lens on={open} />
         <input ref={input} {...field} placeholder="Search products" className="min-w-0 flex-1 bg-transparent py-2 text-[0.95rem] font-medium outline-none placeholder:text-dim" />
         {text.trim() ? (
-          <button type="submit" aria-label="Show all results" className="grid size-7.5 shrink-0 place-items-center rounded-full bg-char text-[#fffaf0] transition-colors hover:bg-pop hover:text-char max-xl:hidden">
+          <button type="button" aria-label="Show all results" onClick={showAll} className="grid size-7.5 shrink-0 place-items-center rounded-full bg-char text-[#fffaf0] transition-colors hover:bg-pop hover:text-char max-xl:hidden">
             <ArrowRight className="size-4" strokeWidth={2.8} aria-hidden />
           </button>
         ) : (

@@ -60,6 +60,11 @@ export function useSearchBox({ on, onLeave, onType }: { on: boolean; onLeave: ()
     setPicked(-1);
     onLeave();
   };
+  const go = (href?: string) => {
+    const typed = text.trim();
+    router.push(href ?? (typed ? `/explore?q=${encodeURIComponent(typed)}` : "/explore"));
+    leave();
+  };
 
   return {
     text,
@@ -88,12 +93,13 @@ export function useSearchBox({ on, onLeave, onType }: { on: boolean; onLeave: ()
         setPicked(((at + 1 + step + hrefs.length + 1) % (hrefs.length + 1)) - 1);
       },
     },
+    /** The Enter key: to the chosen row, or to everything that fits the text. */
     submit: (event: FormEvent) => {
       event.preventDefault();
-      const typed = text.trim();
-      router.push(on && at >= 0 ? hrefs[at]! : typed ? `/explore?q=${encodeURIComponent(typed)}` : "/explore");
-      leave();
+      go(on && at >= 0 ? hrefs[at] : undefined);
     },
+    /** To everything that fits the text, also while a row is chosen. */
+    showAll: () => go(),
   };
 }
 
