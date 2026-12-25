@@ -4,11 +4,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { animate } from "motion/mini";
 import dynamic from "next/dynamic";
-import { useDeferredValue, useEffect, useEffectEvent, useLayoutEffect, useRef, type RefObject } from "react";
+import { useDeferredValue, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Lens } from "@/components/shared/lens";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { answersTo, useSearchBox } from "./use-search-box";
+import { answersTo, GONE, useSearchBox } from "./use-search-box";
 
 export const loadSheet = () => import("./search-sheet");
 const SearchSheet = dynamic(loadSheet, { loading: () => <div className="h-72" /> });
@@ -23,11 +23,22 @@ export function useWarmSearch() {
 }
 
 /** What follows once the lens has gone past. */
-const follows = "motion-safe:opacity-0 motion-safe:finds:opacity-100 motion-safe:finds:transition-opacity motion-safe:finds:delay-120 motion-safe:finds:duration-200";
+const follows = "opacity-0 finds:opacity-100 motion-safe:transition-opacity motion-safe:duration-140 motion-safe:finds:delay-120 motion-safe:finds:duration-200";
+
+const middle = ({ left, top, width, height }: DOMRect) => [left + width / 2, top + height / 2] as const;
+
+/** The lens is there twice, on the button and in the field, and only one of them is seen. This one starts where the other one is, and slides to its own place. */
+function slideFrom(other: HTMLElement, lens: HTMLElement) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const [start, end] = [other.getBoundingClientRect(), lens.getBoundingClientRect()];
+  if (!start.width || !end.width) return;
+  const [[x, y], [toX, toY]] = [middle(start), middle(end)];
+  animate(lens, { transform: [`translate(${x - toX}px, ${y - toY}px) scale(${start.width / end.width})`, "none"] }, { duration: 0.5, ease: [0.3, 0.9, 0.3, 1] });
+}
 
 interface SearchBarProps {
   open: boolean;
-  /** The lens on the button. From there it slides into the field. */
+  /** The lens on the button. From there it slides into the field, and back again. */
   from: RefObject<HTMLElement | null>;
   /** `back`: the focus goes back to the button. */
   onClose: (back?: boolean) => void;
@@ -40,20 +51,27 @@ export function SearchBar({ open, from, onClose, className }: SearchBarProps) {
   const box = useRef<HTMLFormElement>(null);
   const lens = useRef<HTMLSpanElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const { text, clear, leave, field, answers, submit } = useSearchBox({ on: open, onLeave: onClose });
+  const { text, clear, field, answers, submit } = useSearchBox({ on: open, onLeave: onClose });
   // The sheet with all its pictures comes a moment later, so that the field is there at once on a slow phone too.
   const ready = useDeferredValue(open);
+  // Closed, the sheet stays until it has faded.
+  const [seen, setSeen] = useState(false);
+  if (open && ready && !seen) setSeen(true);
+  useEffect(() => {
+    if (open) return;
+    const wait = setTimeout(() => setSeen(false), GONE);
+    return () => clearTimeout(wait);
+  }, [open]);
+  const was = useRef(false);
 
   useLayoutEffect(() => {
-    if (!open) return;
-    input.current!.focus({ preventScroll: true });
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !from.current) return;
-    const start = from.current.getBoundingClientRect();
-    const end = lens.current!.getBoundingClientRect();
-    animate(lens.current!, { transform: [`translate(${start.left - end.left}px, ${start.top - end.top}px) scale(${start.width / end.width})`, "none"] }, { duration: 0.5, ease: [0.3, 0.9, 0.3, 1] });
+    if (open === was.current) return;
+    was.current = open;
+    if (open) input.current!.focus({ preventScroll: true });
+    if (from.current) slideFrom(...(open ? ([from.current, lens.current!] as const) : ([lens.current!, from.current] as const)));
   }, [open, from]);
 
-  const besides = useEffectEvent((event: MouseEvent) => (event.target as Element).closest("[data-veil]") && leave());
+  const besides = useEffectEvent((event: MouseEvent) => (event.target as Element).closest("[data-veil]") && onClose());
   // The page behind keeps still. Only a sheet that is higher than the window scrolls. A click on the page closes the search.
   useEffect(() => {
     if (!open) return;
@@ -79,19 +97,18 @@ export function SearchBar({ open, from, onClose, className }: SearchBarProps) {
       ref={box}
       role="search"
       aria-label="Search"
-      inert={!open}
-      className={cn("day text-ink opacity-0 transition-opacity duration-110 finds:pointer-events-auto finds:opacity-100", className)}
+      className={cn("day text-ink", className)}
       onSubmit={submit}
-      onBlur={(event) => event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && leave()}
+      onBlur={(event) => event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && onClose()}
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
         event.preventDefault();
-        clear();
         onClose(true);
       }}
     >
-      <label className="flex h-full cursor-text items-center gap-3 pr-2 pl-2.5 lg:gap-4 lg:pr-2.25 lg:pl-3">
-        <span ref={lens} className="shrink-0 will-change-transform">
+      {/* Only this is marked as closed, and not the whole form: the browser would have to go through all answers, right when they should fade. */}
+      <label inert={!open} className="flex h-full cursor-text items-center gap-3 pr-2 pl-2.5 lg:gap-4 lg:pr-2.25 lg:pl-3 finds:pointer-events-auto">
+        <span ref={lens} className="shrink-0 opacity-0 finds:opacity-100">
           <Lens className="size-8.5 lg:size-9" />
         </span>
         <input
@@ -115,10 +132,13 @@ export function SearchBar({ open, from, onClose, className }: SearchBarProps) {
           </Button>
         </span>
       </label>
-      {open && ready && (
+      {(open ? ready : seen) && (
         <div
           data-sheet
-          className="sticker absolute inset-x-0 top-[calc(100%+0.9rem)] max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain rounded-[1.6rem] bg-[#fffaf0] p-2 motion-safe:animate-[drop-in_260ms_90ms_cubic-bezier(0.2,0.8,0.3,1)_both] lg:p-2.5"
+          className={cn(
+            "pointer-events-auto sticker absolute inset-x-0 top-[calc(100%+0.9rem)] max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain rounded-[1.6rem] bg-[#fffaf0] p-2 motion-safe:transition-[translate,opacity] motion-safe:starting:-translate-y-3 motion-safe:starting:opacity-0 lg:p-2.5",
+            open ? "motion-safe:delay-90 motion-safe:duration-260 motion-safe:ease-[cubic-bezier(0.2,0.8,0.3,1)]" : "-translate-y-3 opacity-0 motion-safe:duration-160 motion-safe:ease-out",
+          )}
         >
           <SearchSheet {...answers} />
         </div>

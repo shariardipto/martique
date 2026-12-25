@@ -1,7 +1,7 @@
 "use client";
 
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { useEffect, useId, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useEffectEvent, useId, useState, type FormEvent, type KeyboardEvent } from "react";
 import { api } from "@/lib/api";
 import { assetTypes } from "@/lib/catalog";
 import type { Page, Product } from "@/lib/types";
@@ -18,6 +18,9 @@ function useSettled(value: string) {
   }, [value]);
   return settled;
 }
+
+/** How long a search takes to disappear, in ms. */
+export const GONE = 300;
 
 const plain = (name: string) => ` ${name.toLowerCase().replace("-", " ")}`;
 const typesFor = (words: string) => (words.length < 2 ? [] : assetTypes.filter(({ name }) => plain(name).includes(plain(words))));
@@ -57,17 +60,18 @@ export function useSearchBox({ on, onLeave, onType }: { on: boolean; onLeave: ()
     setPicked(-1);
     onType?.(next.trim() !== "");
   };
-  const leave = () => {
-    write("");
-    onLeave();
-  };
+  // Closed, it is emptied once it is out of sight.
+  const empty = useEffectEvent(() => write(""));
+  useEffect(() => {
+    if (on) return;
+    const wait = setTimeout(() => empty(), GONE);
+    return () => clearTimeout(wait);
+  }, [on]);
 
   return {
     text,
     clear: () => write(""),
-    /** Empties it and closes it. */
-    leave,
-    answers: { id, at, words, types, products, all, total, old, waiting: (!data && !isError) || (old && !products.length), failed: isError && !data, onPoint: setPicked, onPick: leave },
+    answers: { id, at, words, types, products, all, total, old, waiting: (!data && !isError) || (old && !products.length), failed: isError && !data, onPoint: setPicked, onPick: onLeave },
     field: {
       name: "q",
       type: "search",
@@ -95,7 +99,7 @@ export function useSearchBox({ on, onLeave, onType }: { on: boolean; onLeave: ()
       event.preventDefault();
       const typed = text.trim();
       open((on && hrefs[at]) || (typed ? `/explore?q=${encodeURIComponent(typed)}` : "/explore"));
-      leave();
+      onLeave();
     },
   };
 }
