@@ -169,6 +169,11 @@ flowchart LR
     api -- "checks payments" --> pay
     api -- "one-minute links" --> blob
     api --> ai
+
+    %% An empty corner, so GitHub's zoom buttons cover nothing
+    api ~~~ corner
+    corner["&nbsp;<br/>&nbsp;<br/>&nbsp;<br/>&nbsp;<br/>&nbsp;<br/>&nbsp;"]:::free
+    classDef free fill:none,stroke:none
 ```
 
 1. **Better Auth** runs here and keeps the session in a cookie. For the API it hands out a signed token that lasts 15 minutes.
