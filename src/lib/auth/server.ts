@@ -9,6 +9,7 @@ import { MongoClient } from "mongodb";
 import { headers } from "next/headers";
 import { cache } from "react";
 import type { ZodType } from "zod";
+import { randomAvatar } from "@/lib/avatars";
 import { canResetPassword, sendResetLink } from "./reset";
 import { newPasswordSchema, profileSchema, registerSchema } from "./validation";
 
@@ -89,8 +90,8 @@ function createAuth(client: MongoClient) {
     databaseHooks: {
       user: {
         create: {
-          // Everyone starts as a Buyer, however they sign up.
-          before: async (user) => ({ data: { ...user, role: "buyer", status: "active" } }),
+          // Everyone starts as a Buyer with a picture, however they sign up. Google sends the picture that people have there.
+          before: async (user) => ({ data: { ...user, image: user.image || randomAvatar(), role: "buyer", status: "active" } }),
         },
       },
       session: {

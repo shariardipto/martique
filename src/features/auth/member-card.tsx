@@ -1,5 +1,5 @@
+import Image from "next/image";
 import { GlowBehind, GlowLegs, Holding } from "@/components/art/door";
-import { Art, Face } from "@/components/art/kit";
 import { LogoMark } from "@/components/brand/logo";
 import { passwordRules } from "@/lib/auth/validation";
 import { cn } from "@/lib/utils";
@@ -7,13 +7,14 @@ import { cn } from "@/lib/utils";
 const words = ["Password", "A good start", "Almost there", "Strong password"];
 
 interface MemberCardProps {
+  avatar: string;
   name: string;
   email: string;
   password: string;
 }
 
 /** Glow holds the card of the new member. It fills itself in while you type. Only for the eyes: the form says the same. */
-export function MemberCard({ name, email, password }: MemberCardProps) {
+export function MemberCard({ avatar, name, email, password }: MemberCardProps) {
   const stars = passwordRules.filter(({ test }) => test(password)).length;
   return (
     <div aria-hidden className="relative -mb-9 px-3 lg:absolute lg:right-full lg:bottom-0 lg:mr-11 lg:mb-0 lg:w-[23.5rem] xl:mr-20 xl:w-[27rem] lg:px-0 lg:pb-[4.6rem]">
@@ -25,9 +26,7 @@ export function MemberCard({ name, email, password }: MemberCardProps) {
           <span className="font-groovy text-lg lg:text-2xl">Member card</span>
         </div>
         <div className="flex items-center gap-4 px-4 pt-3 pb-12 lg:gap-5 lg:p-5">
-          <Art box="-46 -38 92 84" className="size-16 shrink-0 rounded-2xl border-[3px] border-outline bg-[linear-gradient(160deg,#aaa6d6,#7a76bd)] lg:size-28">
-            <Face x={0} y={0} size={1.1} />
-          </Art>
+          <Image src={avatar} alt="" width={168} height={168} priority className="size-16 shrink-0 rounded-2xl border-[3px] border-outline lg:size-28" />
           <div className="min-w-0 flex-1">
             <p className={cn("line-clamp-2 font-groovy leading-tight break-words", name.length > 18 ? "text-xl lg:text-2xl" : "text-2xl lg:text-3xl", !name.trim() && "text-ink/35")}>{name.trim() || "Your name"}</p>
             <p className={cn("mt-1 truncate text-sm font-medium lg:text-base", !email && "text-ink/45")}>{email || "you@example.com"}</p>

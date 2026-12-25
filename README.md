@@ -24,6 +24,7 @@ This repository is the website: every public page, the checkout, and the dashboa
 - Email or Google login, cart, wishlist, coupons, and payment through Stripe or SSLCommerz
 - Purchases with receipts, private downloads, and a note when a product you own gets a new version
 - One review per purchase, which can be edited or deleted
+- A profile with twenty drawn avatars to choose from, or a photo of your own. New members start with a random one
 
 **For sellers**
 - An application form with a visible status, a public store page and a verified badge

@@ -18,7 +18,8 @@ import { MemberCard } from "./member-card";
 import { NewPasswordField } from "./password-field";
 import { readAlong } from "./read-along";
 
-export function RegisterForm({ next }: { next: string }) {
+/** `avatar`: the picture somebody new starts with. It's on the member card, and the profile page can change it. */
+export function RegisterForm({ next, avatar }: { next: string; avatar: string }) {
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
     defaultValues: { name: "", email: "", password: "" },
@@ -27,7 +28,7 @@ export function RegisterForm({ next }: { next: string }) {
   const busy = form.formState.isSubmitting || form.formState.isSubmitSuccessful;
 
   const submit = form.handleSubmit(async (values) => {
-    const { error } = await authClient.signUp.email(values);
+    const { error } = await authClient.signUp.email({ ...values, image: avatar });
     if (error) {
       const taken = error.code?.startsWith("USER_ALREADY_EXISTS");
       const message = taken ? "This email already has an account. Log in instead." : error.message || "We couldn't create your account.";
@@ -36,7 +37,7 @@ export function RegisterForm({ next }: { next: string }) {
       return;
     }
     forgetToken();
-    leaveFor(next, "Welcome to Martique", "Your account is ready.");
+    leaveFor(next, "Welcome to Martique", "Your account is ready. You can change your picture in your profile.");
   });
 
   return (
@@ -46,7 +47,7 @@ export function RegisterForm({ next }: { next: string }) {
       sign="Create your account"
       open="Come on in!"
       extra={<ProductArt kind="tiles" className="absolute bottom-[10.6rem] hidden w-40 min-[1400px]:block" />}
-      art={<MemberCard {...{ name, email, password }} />}
+      art={<MemberCard {...{ avatar, name, email, password }} />}
     >
       <GoogleButton next={next} />
       <form
