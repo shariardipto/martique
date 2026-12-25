@@ -41,14 +41,14 @@ Payments run in **test mode**, so no real money moves. Outside Bangladesh, you c
 
 ## Screenshots
 
-The products, shops, buyers and reviews in these pictures are sample data.
+The products in these pictures are real open-source and public domain work, and each listing names its author and licence. The shops, buyers, orders and reviews are sample data.
 
 ### The home page is one long story
 
 <table>
   <tr>
     <td width="50%"><img src=".github/screenshots/featured.webp" alt="Featured products in open boxes on a conveyor belt, next to a gumball machine"><br><b>Featured products</b> roll by on a factory belt</td>
-    <td width="50%"><img src=".github/screenshots/trending.webp" alt="A green octopus under water holding the best-selling products in its arms"><br><b>Trending products</b>, one in every arm</td>
+    <td width="50%"><img src=".github/screenshots/trending.webp" alt="An octopus under water holding the best-selling products in its arms"><br><b>Trending products</b>, one in every arm</td>
   </tr>
   <tr>
     <td><img src=".github/screenshots/wagon.webp" alt="A train on a bridge where every wagon carries one product type"><br><b>Product types</b> pass by as a train</td>
@@ -60,7 +60,7 @@ The products, shops, buyers and reviews in these pictures are sample data.
 
 Buttons, prices and awnings take the colour of the product or category on the page.
 
-<img src=".github/screenshots/colours.webp" alt="Three product pages side by side in violet, pink and green" width="100%">
+<img src=".github/screenshots/colours.webp" alt="Three product pages side by side in blue, pink and green" width="100%">
 
 ### Finding something
 
@@ -70,7 +70,7 @@ Buttons, prices and awnings take the colour of the product or category on the pa
     <td width="50%"><img src=".github/screenshots/product.webp" alt="A product page with a large preview, file details, the price and buttons to buy, save, compare and share"><br><b>Product page</b>: preview, file details and price</td>
   </tr>
   <tr>
-    <td><img src=".github/screenshots/assistant.webp" alt="The AI assistant suggests a restaurant website and two pattern packs, with a reason for each"><br><b>AI assistant</b>: real products, with a reason for each one</td>
+    <td><img src=".github/screenshots/assistant.webp" alt="The AI assistant suggests a blog theme and a set of vintage flower plates, with a reason for each"><br><b>AI assistant</b>: real products, with a reason for each one</td>
     <td><img src=".github/screenshots/compare.webp" alt="Three website templates on a podium, ranked by price"><br><b>Compare</b>: up to three products, ranked by what matters to you</td>
   </tr>
   <tr>
