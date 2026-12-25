@@ -74,8 +74,8 @@ export function CartBox({ product, eager, action, onRemove, from }: CartBoxProps
           </span>
         </Link>
         <div className="ml-2.5 flex min-w-0 flex-1 flex-col rounded-t-[0.9rem] border-[3px] border-b-0 border-outline bg-[#fffaf0] px-3 pt-2.5 pb-2.5 sm:px-3.5">
-          <h2 className="line-clamp-2 text-[1.05rem] leading-[1.18] font-bold wrap-anywhere">
-            <Link href={href} title={product.name} className="underline-offset-4 hover:underline">
+          <h2 className="brush-room line-clamp-2 text-[1.05rem] leading-[1.18] font-bold wrap-anywhere">
+            <Link href={href} title={product.name} className="brush-hover">
               {product.name}
             </Link>
           </h2>

@@ -217,6 +217,61 @@ a[aria-current="page"] .stroke-brush,
   transform-origin: right;
 }
 
+/*
+ * Underlines are strokes of the same brush, one under every line of the words. Put them on the words, not on a box around them.
+ * `brush` is always there. `brush-hover` is painted when you point at the link or button it's in, `brush-on` paints it for a reason of your own.
+ */
+@utility brush {
+  padding-bottom: 0.16em;
+  background: var(--brush) no-repeat 0 calc(100% + 0.16em) / 100% 0.44em content-box border-box;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  @media (hover: hover) {
+    &:is(a, button):hover,
+    :is(a, button):hover & {
+      animation: brush 380ms cubic-bezier(0.3, 0.8, 0.2, 1);
+    }
+  }
+  @media (forced-colors: active) {
+    text-decoration-line: underline;
+  }
+}
+@utility brush-on {
+  background-size: 100% 0.44em;
+  background-position-x: 0;
+}
+@utility brush-hover {
+  @apply brush;
+  background-size: 0 0.44em;
+  background-position-x: 100%;
+  transition: background-size 340ms cubic-bezier(0.3, 0.8, 0.2, 1);
+  @media (hover: hover) {
+    &:is(a, button):hover,
+    :is(a, button):hover & {
+      @apply brush-on;
+      animation: none;
+    }
+  }
+  &:is(a, button):focus-visible,
+  :is(a, button):focus-visible & {
+    @apply brush-on;
+  }
+}
+/* On something in the bright colour of the page itself. */
+@utility brush-ink {
+  --brush: var(--brush-ink);
+}
+/* For names that are cut after some lines: room for the stroke under the last one. */
+@utility brush-room {
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
+}
+@keyframes brush {
+  from {
+    background-size: 0 0.44em;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     transition: none;

@@ -24,8 +24,8 @@ function Trays({ trays }: { trays: { label: string; href: string; count: number 
                 </span>
               )}
             </span>
-            <span className="mt-3.5 flex h-13 items-start justify-center text-[0.95rem] leading-tight font-semibold underline-offset-4 group-hover:underline max-sm:text-sm">
-              {label}
+            <span className="mt-3.5 flex h-13 items-start justify-center text-[0.95rem] leading-tight font-semibold max-sm:text-sm">
+              <span className="brush-hover brush-ink">{label}</span>
               {!count && <span className="sr-only">, nothing waiting</span>}
             </span>
           </Link>

@@ -82,7 +82,7 @@ export function Footer() {
             <h2 className="font-groovy text-xl sm:text-2xl tracking-normal">Say hello</h2>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-5 sm:block">
               <address className="not-italic">
-                <a className="inline-block py-1.5 font-medium underline underline-offset-4 transition-colors hover:text-brand" href={`mailto:${CONTACT_EMAIL}`}>
+                <a className="inline-block py-1.5 font-medium brush transition-colors hover:text-brand" href={`mailto:${CONTACT_EMAIL}`}>
                   {CONTACT_EMAIL}
                 </a>
                 <br />
@@ -110,12 +110,12 @@ export function Footer() {
         <div className="relative bg-stage-deep">
           <Lawn className="absolute top-0 left-1/2 w-[46rem] -translate-x-1/2 sm:w-[64rem] lg:w-full lg:max-w-[90rem]" />
           <div className={cn(container, "relative flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pt-16 pb-7 text-sm lg:pt-24")}>
-            <p>© {new Date().getFullYear()} Martique. All rights reserved.<br />Powered by <a href="https://thecodeworkstudio.com" className="text-amber-500 hover:underline">The Code Work Studio.</a></p>
+            <p>© {new Date().getFullYear()} Martique. All rights reserved.<br />Powered by <a href="https://thecodeworkstudio.com" className="text-amber-500 brush-hover">The Code Work Studio.</a></p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3 font-medium max-sm:w-full">
-              <Link href="/privacy" className="py-1.5 underline-offset-4 hover:underline">
+              <Link href="/privacy" className="py-1.5 brush-hover">
                 Privacy Policy
               </Link>
-              <Link href="/terms" className="py-1.5 underline-offset-4 hover:underline">
+              <Link href="/terms" className="py-1.5 brush-hover">
                 Terms & Conditions
               </Link>
               <a href="#top" className="group/top ml-auto inline-flex items-center gap-2 rounded-full border-2 border-ink/60 p-2.5 transition-colors hover:bg-ink hover:text-surface sm:py-1.5 sm:pr-4 sm:pl-3">

@@ -34,8 +34,8 @@ export function CanI() {
           <div key={ask} className={cn("self-center [grid-area:1/1]", i === at ? "animate-in duration-300 fade-in zoom-in-95" : "invisible")}>
             <p className="font-groovy text-[clamp(1.9rem,9vw,2.6rem)] leading-none sm:text-6xl">{words[light]}</p>
             <p className="mt-2.5 text-[clamp(0.95rem,4.4vw,1.0625rem)] leading-snug sm:mt-4 sm:text-xl sm:leading-snug">{answer}</p>
-            <a href={`#${part}`} className="mt-3 inline-flex items-center gap-1.5 py-1 font-semibold whitespace-nowrap underline underline-offset-4">
-              Read that part <ArrowDown aria-hidden className="size-4 stroke-3" />
+            <a href={`#${part}`} className="mt-3 inline-flex items-center gap-1.5 py-1 font-semibold whitespace-nowrap">
+              <span className="brush">Read that part</span> <ArrowDown aria-hidden className="size-4 stroke-3" />
             </a>
           </div>
         ))}

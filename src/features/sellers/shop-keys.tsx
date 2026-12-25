@@ -29,7 +29,7 @@ export function Story({ text, more }: { text: string; more: string | null }) {
         {more && <p className="mt-2.5">{more}</p>}
       </div>
       {long && (
-        <button type="button" aria-expanded={open} className="mt-1 py-1 font-semibold underline underline-offset-4" onClick={() => setOpen(!open)}>
+        <button type="button" aria-expanded={open} className="mt-1 py-1 font-semibold brush" onClick={() => setOpen(!open)}>
           {open ? "Read less" : "Read more"}
         </button>
       )}

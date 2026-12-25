@@ -21,7 +21,7 @@ export function Steps({ at, className }: { at: (typeof steps)[number]["name"]; c
               <span className={cn("grid size-8 shrink-0 place-items-center rounded-full border-[2.5px] border-char", index === now ? "bg-pop text-char" : done ? "bg-[#cbdc5d] text-char" : "bg-cream/18 text-cream")}>
                 {done ? <Check aria-hidden className="size-4.5" strokeWidth={3} /> : <Icon aria-hidden className="size-4" strokeWidth={2.4} />}
               </span>
-              <span className={cn(index > now && "text-dim", index !== now && "max-[24rem]:sr-only")}>{name}</span>
+              <span className={cn(done && "brush-hover", index > now && "text-dim", index !== now && "max-[24rem]:sr-only")}>{name}</span>
               {done && <span className="sr-only">, done</span>}
             </>
           );
@@ -35,7 +35,7 @@ export function Steps({ at, className }: { at: (typeof steps)[number]["name"]; c
                 />
               )}
               {at === "Payment" && done ? (
-                <Link href="/cart" className="flex items-center gap-1.5 underline-offset-4 sm:gap-2 hover:underline">
+                <Link href="/cart" className="flex items-center gap-1.5 sm:gap-2">
                   {words}
                 </Link>
               ) : (

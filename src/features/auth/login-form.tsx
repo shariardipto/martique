@@ -51,7 +51,7 @@ export function LoginForm({ next, notice, forgot }: { next: string; notice?: str
         <div className="grid gap-2">
           <TextField form={form} name="password" label="Password" type="password" autoComplete="current-password" />
           {forgot && (
-            <Link href={`/forgot-password?next=${encodeURIComponent(next)}`} className="justify-self-end text-sm font-semibold text-brand underline underline-offset-4">
+            <Link href={`/forgot-password?next=${encodeURIComponent(next)}`} className="justify-self-end text-sm font-semibold text-brand brush">
               Forgot password?
             </Link>
           )}
@@ -63,7 +63,7 @@ export function LoginForm({ next, notice, forgot }: { next: string; notice?: str
       </form>
       <p className="mt-6 text-center">
         New to Martique?{" "}
-        <Link href={`/register?next=${encodeURIComponent(next)}`} className="font-semibold text-brand underline underline-offset-4">
+        <Link href={`/register?next=${encodeURIComponent(next)}`} className="font-semibold text-brand brush">
           Create an account
         </Link>
       </p>

@@ -200,7 +200,7 @@ export function Podium({ products, coming, busy, blocks, onAdd, onRemove }: Podi
                 </div>
                 <div className="px-0.5 pt-9 text-center sm:px-2 sm:pt-12">
                   <h3 className="text-[clamp(0.85rem,3.9vw,1rem)] leading-tight font-bold break-words sm:text-xl">
-                    <Link href={`/products/${product.slug}`} className="underline-offset-4 hover:underline">
+                    <Link href={`/products/${product.slug}`} className="brush-hover">
                       {product.name}
                     </Link>
                   </h3>

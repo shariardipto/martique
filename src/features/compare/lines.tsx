@@ -65,7 +65,7 @@ const lines: Line[] = [
     name: "Live demo",
     show: (p) =>
       p.demoUrl ? (
-        <a href={p.demoUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+        <a href={p.demoUrl} target="_blank" rel="noopener noreferrer" className="brush">
           Open it
         </a>
       ) : (
@@ -78,8 +78,8 @@ const lines: Line[] = [
   {
     name: "Made by",
     show: (p) => (
-      <Link href={`/sellers/${p.seller.slug}`} className="-my-1 inline-block py-1 underline underline-offset-4">
-        {p.seller.name}
+      <Link href={`/sellers/${p.seller.slug}`} className="-my-1 inline-block py-1">
+        <span className="brush">{p.seller.name}</span>
       </Link>
     ),
     same: (p) => p.seller.slug,
@@ -127,7 +127,9 @@ export function Lines({ products }: { products: ProductDetail[] }) {
                 <th key={product.id} scope="col" className="py-2.5 align-middle font-normal sm:border-b-[3px] sm:border-outline sm:bg-[#ffe2a0] sm:px-4 sm:py-3 sm:last:rounded-tr-[1.8rem]">
                   <Link href={`/products/${product.slug}`} className="flex gap-3 max-lg:flex-col max-lg:gap-1.5 lg:items-center">
                     <Image src={product.thumbnail} alt="" width={76} height={57} className="aspect-[4/3] w-13 shrink-0 rounded-lg border-[2.5px] border-outline object-cover sm:w-17" />
-                    <span className="line-clamp-3 text-[clamp(0.74rem,3.4vw,0.95rem)] leading-tight font-bold underline-offset-4 hover:underline sm:line-clamp-2 sm:text-lg sm:leading-tight">{product.name}</span>
+                    <span className="brush-room line-clamp-3 text-[clamp(0.74rem,3.4vw,0.95rem)] leading-tight font-bold sm:line-clamp-2 sm:text-lg sm:leading-tight">
+                      <span className="brush-hover">{product.name}</span>
+                    </span>
                   </Link>
                 </th>
               ))}

@@ -22,7 +22,7 @@ export const QuickAnswers = ({ items, className }: { items: Answer[]; className?
         <p className="pr-6 pb-4.5 pl-5 text-dim">
           {answer}{" "}
           {link && (
-            <Link href={link.href} className="font-semibold whitespace-nowrap text-ink underline underline-offset-4">
+            <Link href={link.href} className="font-semibold whitespace-nowrap text-ink brush">
               {link.label}
             </Link>
           )}

@@ -67,7 +67,7 @@ export function RegisterForm({ next }: { next: string }) {
       </form>
       <p className="mt-6 text-center">
         Already have an account?{" "}
-        <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-semibold text-brand underline underline-offset-4">
+        <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-semibold text-brand brush">
           Log in
         </Link>
       </p>

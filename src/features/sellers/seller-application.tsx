@@ -201,7 +201,7 @@ export function PlanForm({ form, plan, done, guest, shop, onSend }: PlanFormProp
           {guest ? (
             <>
               You need an account to send it. What you wrote stays here.{" "}
-              <Link href={`/login?next=${encodeURIComponent("/become-a-seller#plan")}`} className="font-semibold whitespace-nowrap text-ink underline underline-offset-4">
+              <Link href={`/login?next=${encodeURIComponent("/become-a-seller#plan")}`} className="font-semibold whitespace-nowrap text-ink brush">
                 I already have one
               </Link>
             </>

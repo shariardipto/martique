@@ -20,7 +20,7 @@ export function OnItsWay({ whole }: { whole?: boolean }) {
         </p>
         <p className="mt-2.5 h-7 animate-[at-last_400ms_7s_both]">
           This takes longer than usual.{" "}
-          <a href="" className="font-semibold underline underline-offset-4">
+          <a href="" className="font-semibold brush">
             Load it again
           </a>
         </p>

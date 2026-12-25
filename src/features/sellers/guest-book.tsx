@@ -95,7 +95,7 @@ export function GuestBook({ slug, first, rating }: { slug: string; first: GuestP
                   <p className="mt-2.5 text-[1.05rem] leading-relaxed wrap-anywhere">{review.comment}</p>
                   <p className="mt-1.5 text-sm">
                     Bought{" "}
-                    <Link href={`/products/${review.product.slug}`} className="font-semibold underline underline-offset-4">
+                    <Link href={`/products/${review.product.slug}`} className="font-semibold brush">
                       {review.product.name}
                     </Link>
                   </p>

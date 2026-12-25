@@ -46,8 +46,8 @@ export function CompareBar() {
               <li key={`free-${i}`} aria-hidden className="h-11 w-14 rounded-lg max-[22rem]:w-12 border-[2.5px] border-dashed border-outline/35 max-[22rem]:hidden sm:h-12 sm:w-16" />
             ))}
           </ul>
-          <button type="button" onClick={clear} className="min-h-11 px-1 text-sm font-semibold underline underline-offset-4 max-[24rem]:hidden">
-            Clear
+          <button type="button" onClick={clear} className="min-h-11 px-1 text-sm font-semibold max-[24rem]:hidden">
+            <span className="brush brush-ink">Clear</span>
           </button>
           <Button asChild size="sm" className="max-sm:px-3">
             <Link href={compareHref(items)}>Compare{items.length > 1 && ` ${items.length}`}</Link>

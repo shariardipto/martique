@@ -112,7 +112,7 @@ export function Broken({ error, retry, inside }: BrokenProps & { inside?: boolea
           {(again > 0 || code) && connected && (
             <p className="mt-7 text-dim">
               Still broken?{" "}
-              <Link href="/contact" className="font-semibold text-ink underline underline-offset-4">
+              <Link href="/contact" className="font-semibold text-ink brush">
                 Tell us
               </Link>
               {code && (
@@ -122,7 +122,7 @@ export function Broken({ error, retry, inside }: BrokenProps & { inside?: boolea
                   <button
                     type="button"
                     aria-label={`Copy the code ${code}`}
-                    className="inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 font-semibold text-ink tabular-nums underline decoration-dotted underline-offset-4"
+                    className="inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 font-semibold text-ink tabular-nums"
                     onClick={() =>
                       navigator.clipboard.writeText(code).then(
                         () => toast.success("Code copied"),
@@ -130,7 +130,7 @@ export function Broken({ error, retry, inside }: BrokenProps & { inside?: boolea
                       )
                     }
                   >
-                    {code} <Copy aria-hidden className="size-4" />
+                    <span className="brush">{code}</span> <Copy aria-hidden className="size-4" />
                   </button>
                 </>
               )}

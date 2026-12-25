@@ -118,11 +118,11 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           <CounterBack />
 
           <nav aria-label="Breadcrumb" className="night relative col-span-full col-start-1 row-start-1 flex flex-wrap gap-x-2 pt-5 pb-8 sm:pb-10">
-            <Link href="/explore" className="underline-offset-4 hover:underline">
+            <Link href="/explore" className="brush-hover">
               Products
             </Link>
             <span aria-hidden>/</span>
-            <Link href={shelf} className="underline-offset-4 hover:underline">
+            <Link href={shelf} className="brush-hover">
               {product.category.name}
             </Link>
           </nav>
@@ -148,11 +148,11 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
                 <span>
                   by{" "}
-                  <Link href={`/sellers/${product.seller.slug}`} className="font-semibold underline underline-offset-4">
+                  <Link href={`/sellers/${product.seller.slug}`} className="font-semibold brush">
                     {product.seller.name}
                   </Link>
                 </span>
-                <a href="#reviews" className="underline-offset-4 hover:underline">
+                <a href="#reviews" className="brush-hover">
                   <Rating {...product.rating} />
                 </a>
                 {product.totalSales > 0 && <span className="text-sm text-dim">{product.totalSales.toLocaleString("en")} sold</span>}

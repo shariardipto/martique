@@ -92,8 +92,8 @@ export function FeaturedCreators() {
                 cell: (row) => (
                   <span className="flex min-w-0 items-center gap-3">
                     <Face creator={row} face={faceOf(row.slug)} className="size-11 border-[2.5px] border-outline after:hidden" />
-                    <Link href={`/sellers/${row.slug}`} target="_blank" className="min-w-0 font-semibold wrap-anywhere underline-offset-4 hover:underline">
-                      {row.name}
+                    <Link href={`/sellers/${row.slug}`} target="_blank" className="min-w-0 font-semibold wrap-anywhere">
+                      <span className="brush-hover">{row.name}</span>
                     </Link>
                     {row.verified && <VerifiedBadge className="shrink-0" />}
                   </span>

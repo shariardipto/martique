@@ -104,7 +104,7 @@ export function Checklist({ control, title }: Watched & { title: string }) {
                 <span className={cn("grid size-7 shrink-0 place-items-center rounded-full border-[2.5px] border-outline transition-colors", done ? "bg-pop" : "bg-[#fffaf0]")}>
                   {done && <Check className="size-4 motion-safe:animate-[appear_320ms_cubic-bezier(0.3,1.7,0.5,1)]" strokeWidth={3.5} aria-hidden />}
                 </span>
-                <span className="underline-offset-4 group-hover:underline">{name}</span>
+                <span className="brush-hover">{name}</span>
                 <span className="ml-auto text-sm text-dim">{done ? "Done" : "Missing"}</span>
               </a>
             </li>

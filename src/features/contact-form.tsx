@@ -37,8 +37,8 @@ const copy = (text: string, done: string) =>
 /** The address, with a key that copies it. */
 export const CopyEmail = () => (
   <span className="inline-flex max-w-full items-center rounded-full border-[2.5px] border-outline bg-[#fffaf0] text-char">
-    <a href={`mailto:${CONTACT_EMAIL}`} className="flex h-11 items-center gap-2.5 rounded-l-full pr-2 pl-4.5 font-semibold hover:underline">
-      <Mail aria-hidden className="size-5 max-[22rem]:hidden" /> {CONTACT_EMAIL}
+    <a href={`mailto:${CONTACT_EMAIL}`} className="flex h-11 items-center gap-2.5 rounded-l-full pr-2 pl-4.5 font-semibold">
+      <Mail aria-hidden className="size-5 max-[22rem]:hidden" /> <span className="brush-hover">{CONTACT_EMAIL}</span>
     </a>
     <button type="button" aria-label="Copy the address" onClick={() => copy(CONTACT_EMAIL, "Address copied")} className="grid size-11 place-items-center rounded-r-full border-l-[2.5px] border-outline bg-pop">
       <Copy aria-hidden className="size-4.5" />
@@ -80,7 +80,7 @@ function Posted({ letter, onBack }: { letter: Letter; onBack: () => void }) {
           <Copy aria-hidden /> Copy the letter
         </Button>
       </div>
-      <button type="button" onClick={onBack} className="mt-7 font-medium underline underline-offset-4">
+      <button type="button" onClick={onBack} className="mt-7 font-medium brush">
         Back to my letter
       </button>
     </div>
@@ -141,7 +141,7 @@ export function ContactForm() {
                     <p className="mt-0.5 leading-snug">
                       {chosen.answer.answer}{" "}
                       {chosen.answer.link && (
-                        <Link href={chosen.answer.link.href} className="font-semibold whitespace-nowrap underline underline-offset-4">
+                        <Link href={chosen.answer.link.href} className="font-semibold whitespace-nowrap brush">
                           {chosen.answer.link.label}
                         </Link>
                       )}

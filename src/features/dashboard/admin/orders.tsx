@@ -174,7 +174,7 @@ export function AdminReviews() {
           {
             head: "Product",
             cell: (review) => (
-              <Link href={`/products/${review.product.slug}`} className="underline-offset-4 hover:underline">
+              <Link href={`/products/${review.product.slug}`} className="brush-hover">
                 {review.product.name}
               </Link>
             ),

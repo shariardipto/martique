@@ -48,7 +48,7 @@ export function PackedBox({ quote, change }: { quote: Quote; change: boolean }) 
               Your order
             </h2>
             {change && (
-              <Link href="/cart" className="font-semibold underline underline-offset-4">
+              <Link href="/cart" className="font-semibold brush">
                 Change
               </Link>
             )}

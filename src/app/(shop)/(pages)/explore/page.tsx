@@ -49,7 +49,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
             <SearchBar />
             <p className="mt-4 text-center max-sm:text-[0.95rem] lg:text-right">
               Can&apos;t find the right word?{" "}
-              <Link href="/finder" className="font-semibold whitespace-nowrap underline underline-offset-4">
+              <Link href="/finder" className="font-semibold whitespace-nowrap brush">
                 Ask the assistant
               </Link>
             </p>

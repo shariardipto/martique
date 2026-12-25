@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Paints } from "@/components/art/kit";
 import { Providers } from "@/components/providers";
+import { BRAND_HUE, brushImage, popBrush } from "@/theme/brush";
 import { fonts } from "./fonts";
 import "./globals.css";
 
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={fonts} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: early }} />
+        <style>{`:root{--brush:${popBrush(BRAND_HUE)};--brush-ink:${brushImage("#2e2c2f")}}`}</style>
         <Paints />
         <Providers>{children}</Providers>
       </body>

@@ -31,8 +31,8 @@ export function Balloons({ reviews }: { reviews: Review[] }) {
             </div>
             <figcaption className="pt-2 text-center text-sm leading-snug lg:px-[5%] lg:max-xl:text-[0.8rem] xl:text-[0.95rem]">
               <span className="font-semibold">{review.buyer.name}</span> <span className="text-dim max-sm:sr-only">bought</span>
-              <Link href={`/products/${review.product.slug}`} className="mx-auto line-clamp-2 w-fit underline underline-offset-4 after:absolute after:inset-0">
-                {review.product.name}
+              <Link href={`/products/${review.product.slug}`} className="mx-auto brush-room line-clamp-2 w-fit after:absolute after:inset-0">
+                <span className="brush">{review.product.name}</span>
               </Link>
             </figcaption>
           </figure>

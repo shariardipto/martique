@@ -57,7 +57,7 @@ export function Decide({ path, name, approved, rejected, effect }: DecideProps) 
 }
 
 const ProofLink = ({ href, children }: { href: string; children: ReactNode }) => (
-  <a href={href} target="_blank" rel="noreferrer nofollow" className="font-medium underline underline-offset-4">
+  <a href={href} target="_blank" rel="noreferrer nofollow" className="font-medium brush">
     {children}
   </a>
 );

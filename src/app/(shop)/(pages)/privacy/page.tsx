@@ -86,9 +86,9 @@ const parts = (): Part[] => [
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${name}, their privacy page, in a new tab`}
-                className="group inline-flex items-center gap-1 py-1 text-xl font-extrabold tracking-tight underline-offset-4 hover:underline"
+                className="group inline-flex items-center gap-1 py-1 text-xl font-extrabold tracking-tight"
               >
-                {name}
+                <span className="brush-hover">{name}</span>
                 <ArrowUpRight aria-hidden className="size-5 stroke-[2.75] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
               <p>{text}</p>

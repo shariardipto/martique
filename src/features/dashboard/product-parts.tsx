@@ -29,9 +29,9 @@ export function ProductCell({ product, note, href }: { product: Pick<StaffProduc
     <div className="flex min-w-0 items-center gap-3.5 @4xl:min-w-48">
       <Image src={product.thumbnail} alt="" width={96} height={72} className="aspect-[4/3] w-18 shrink-0 rounded-md border-[2.5px] border-outline object-cover" />
       <div className="min-w-0">
-        <p className="line-clamp-2 leading-snug font-semibold">
+        <p className="brush-room line-clamp-2 leading-snug font-semibold">
           {href ? (
-            <Link href={href} className="underline-offset-4 hover:underline">
+            <Link href={href} className="brush-hover">
               {product.name}
             </Link>
           ) : (
@@ -83,7 +83,7 @@ export function ProductSummary({ product }: { product: StaffProduct }) {
         <p className="mt-6 text-lg leading-snug font-semibold">{product.shortDescription}</p>
         <p className="mt-3 whitespace-pre-line">{product.description}</p>
         {product.demoUrl && (
-          <a href={product.demoUrl} target="_blank" rel="noreferrer nofollow" className="mt-4 inline-block font-semibold underline underline-offset-4">
+          <a href={product.demoUrl} target="_blank" rel="noreferrer nofollow" className="mt-4 inline-block font-semibold brush">
             Live demo
           </a>
         )}

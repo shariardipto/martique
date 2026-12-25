@@ -36,7 +36,7 @@ const facts: { Icon: LucideIcon; title: string; text: ReactNode }[] = [
     text: (
       <>
         What you type goes to an AI service, without your name. Leave out private things.{" "}
-        <Link href="/privacy#helpers" className="font-semibold whitespace-nowrap text-ink underline underline-offset-4">
+        <Link href="/privacy#helpers" className="font-semibold whitespace-nowrap text-ink brush">
           Who helps us
         </Link>
       </>

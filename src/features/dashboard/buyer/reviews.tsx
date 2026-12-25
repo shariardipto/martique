@@ -38,7 +38,7 @@ function WaitingForReview() {
       className="mb-7"
       action={
         data.length > 6 && (
-          <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="-my-1 py-1 font-semibold whitespace-nowrap underline underline-offset-4 hover:decoration-[3px]">
+          <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="-my-1 py-1 font-semibold whitespace-nowrap brush">
             {all ? "Show fewer" : `Show all ${data.length}`}
           </button>
         )
@@ -74,7 +74,7 @@ export function MyReviews() {
           {
             head: "Product",
             cell: (review) => (
-              <Link href={`/products/${review.product.slug}`} className="font-semibold underline-offset-4 hover:underline">
+              <Link href={`/products/${review.product.slug}`} className="font-semibold brush-hover">
                 {review.product.name}
               </Link>
             ),

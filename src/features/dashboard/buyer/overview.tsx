@@ -114,9 +114,11 @@ export function BuyerOverview() {
                       <li key={order.id} className={row}>
                         <Image src={order.items[0]!.thumbnail} alt="" width={96} height={72} className={thumbnail} />
                         <div className="min-w-0 flex-1">
-                          <Link href={`/dashboard/buyer/purchases/${order.id}`} className="line-clamp-3 leading-snug font-semibold underline-offset-4 after:absolute after:inset-0 group-hover:underline">
-                            {order.items[0]!.name}
-                            {order.items.length > 1 && ` and ${order.items.length - 1} more`}
+                          <Link href={`/dashboard/buyer/purchases/${order.id}`} className="brush-room line-clamp-3 leading-snug font-semibold after:absolute after:inset-0">
+                            <span className="brush-hover">
+                              {order.items[0]!.name}
+                              {order.items.length > 1 && ` and ${order.items.length - 1} more`}
+                            </span>
                           </Link>
                           <span className="text-sm text-dim">{formatDate(order.paidAt)}</span>
                         </div>

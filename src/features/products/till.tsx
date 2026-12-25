@@ -69,8 +69,8 @@ function Keys({ product }: { product: ProductDetail }) {
         <ShareButton name={product.name} />
       </div>
       {product.demoUrl && (
-        <a href={product.demoUrl} target="_blank" rel="noreferrer nofollow" className="mx-auto inline-flex items-center gap-1.5 font-semibold underline underline-offset-4">
-          See a live demo <ExternalLink className="size-4" />
+        <a href={product.demoUrl} target="_blank" rel="noreferrer nofollow" className="mx-auto inline-flex items-center gap-1.5 font-semibold">
+          <span className="brush brush-ink">See a live demo</span> <ExternalLink className="size-4" />
         </a>
       )}
     </div>

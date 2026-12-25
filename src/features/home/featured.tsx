@@ -96,7 +96,7 @@ function Carton({ product, second }: { product: Product; second: boolean }) {
         <CartonFlap className="absolute -inset-x-[3px] -top-[3px] w-[calc(100%+6px)]" />
         <span className="absolute top-[calc(var(--u)*7)] right-[calc(var(--u)*18)] text-[max(0.75rem,calc(var(--u)*12.5))] font-bold tracking-wide">{product.fileType}</span>
         <div className="flex items-center justify-between gap-1 text-[max(0.875rem,calc(var(--u)*14.5))] text-dim">
-          <Link href={`/explore?category=${product.category.slug}`} className="relative z-10 -my-1 truncate py-1 underline-offset-4 hover:underline">
+          <Link href={`/explore?category=${product.category.slug}`} className="relative z-10 -my-1 truncate py-1 brush-hover">
             {product.category.name}
           </Link>
           {count > 0 && (

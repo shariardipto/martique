@@ -17,7 +17,7 @@ const buttonVariants = cva(
         ghost: "text-ink hover:bg-ink/8",
         secondary: "bg-soft text-ink hover:bg-line",
         destructive: `bg-danger text-white ${edge}`,
-        link: "text-brand underline-offset-4 hover:underline",
+        link: "text-brand brush-hover",
       },
       size: {
         default: "h-11 px-5 text-[0.95rem]",

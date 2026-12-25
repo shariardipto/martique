@@ -96,7 +96,7 @@ export function ChartCard({ title, name, data, format = plain, axis = format, ki
       title={title}
       className="flex flex-col"
       action={
-        <button type="button" onClick={() => setAsTable(!asTable)} className="-my-1 py-1 text-sm font-semibold whitespace-nowrap underline underline-offset-4 hover:decoration-[3px]">
+        <button type="button" onClick={() => setAsTable(!asTable)} className="-my-1 py-1 text-sm font-semibold whitespace-nowrap brush">
           {asTable ? "Show chart" : "Show table"}
         </button>
       }
@@ -200,7 +200,7 @@ export function ShelfList({ title, data, href }: { title: string; data: { name: 
     <Panel
       title={title}
       action={
-        <Link href={href} className="font-semibold underline underline-offset-4 hover:decoration-[3px]">
+        <Link href={href} className="font-semibold brush">
           Categories
         </Link>
       }

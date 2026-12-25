@@ -118,7 +118,7 @@ export function Checkout({ productId }: { productId?: string }) {
               </Button>
               <p className="mt-3.5 text-center text-[0.95rem]">
                 By paying you accept our{" "}
-                <Link href="/terms" className="font-semibold underline underline-offset-4">
+                <Link href="/terms" className="font-semibold brush">
                   terms
                 </Link>
                 .

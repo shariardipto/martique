@@ -176,7 +176,7 @@ export function SearchList({ id, at, words, types, products, all, total, old, wa
             <p className="font-bold">Nothing found for “{words}”</p>
             <p className="mt-1 text-dim">
               Try another word, or{" "}
-              <Link href="/finder" onClick={onPick} className="font-semibold text-ink underline underline-offset-4">
+              <Link href="/finder" onClick={onPick} className="font-semibold text-ink brush">
                 let the product finder help
               </Link>
               .

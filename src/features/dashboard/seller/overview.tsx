@@ -99,7 +99,9 @@ const ProductStates = ({ products }: { products: SellerStats["products"] }) => (
               <Icon className="size-5" strokeWidth={2.4} aria-hidden />
             </span>
             <span className="min-w-0 flex-1 leading-tight">
-              <span className="block font-semibold underline-offset-4 group-hover:underline">{label}</span>
+              <span className="block font-semibold">
+                <span className="brush-hover">{label}</span>
+              </span>
               <span className="text-sm text-dim">{note}</span>
             </span>
             <span className="text-2xl font-extrabold tabular-nums">{products[key]}</span>
@@ -166,8 +168,8 @@ export function SellerOverview() {
                         </span>
                         <Image src={product.thumbnail} alt="" width={96} height={72} className="aspect-[4/3] w-18 shrink-0 rounded-md border-[2.5px] border-outline object-cover" />
                         <div className="min-w-0 flex-1 leading-snug">
-                          <Link href={`/dashboard/seller/products/${product.id}`} className="line-clamp-3 font-semibold underline-offset-4 hover:underline">
-                            {product.name}
+                          <Link href={`/dashboard/seller/products/${product.id}`} className="brush-room line-clamp-3 font-semibold">
+                            <span className="brush-hover">{product.name}</span>
                           </Link>
                           <span className="text-sm text-dim">{product.sales} sold</span>
                         </div>

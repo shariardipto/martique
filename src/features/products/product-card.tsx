@@ -49,7 +49,7 @@ export function ProductCard({ product, note, eager, own }: { product: Product; n
         <span aria-hidden className="absolute -top-[3px] left-5 h-4 w-6 @3xs:left-8 @3xs:h-5 @3xs:w-7 border-[3px] border-t-0 border-outline bg-[#e3d9c6]" />
         <div className="flex min-w-0 flex-1 flex-col p-3 pt-6 @3xs:p-4 @3xs:pt-7 sm:@3xs:p-5 sm:@3xs:pt-8">
           <div className="flex flex-col gap-x-3 @xs:flex-row @xs:items-center @xs:justify-between">
-            <Link href={`/explore?category=${product.category.slug}`} className="relative z-10 -my-1 self-start py-1 text-sm leading-tight text-dim underline-offset-4 hover:underline @xs:truncate @xs:leading-normal">
+            <Link href={`/explore?category=${product.category.slug}`} className="relative z-10 -my-1 self-start py-1 text-sm leading-tight text-dim brush-hover @xs:truncate @xs:leading-normal">
               {product.category.name}
             </Link>
             <Rating {...product.rating} />

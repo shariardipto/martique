@@ -272,8 +272,8 @@ export function Toolbar({ total }: { total: number }) {
           ))}
           {chips.length > 1 && (
             <li>
-              <button type="button" onClick={() => go({ ...nothing, q: undefined })} className="h-9 px-2 text-sm font-semibold underline underline-offset-4">
-                Clear all
+              <button type="button" onClick={() => go({ ...nothing, q: undefined })} className="h-9 px-2 text-sm font-semibold">
+                <span className="brush">Clear all</span>
               </button>
             </li>
           )}

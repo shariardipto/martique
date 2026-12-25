@@ -52,8 +52,8 @@ export function PageHeader({ title, text, action, art, back }: PageHeaderProps) 
           <div className="flex min-w-0 flex-1 flex-wrap items-end justify-between gap-x-6 gap-y-4 self-center pb-7">
             <div className="min-w-0 max-sm:w-full">
               {back && (
-                <Link href={back.href} className="mb-2 inline-flex items-center gap-2 font-medium text-dim underline-offset-4 hover:text-ink hover:underline">
-                  <ArrowLeft className="size-4" aria-hidden /> {back.label}
+                <Link href={back.href} className="mb-2 inline-flex items-center gap-2 font-medium text-dim hover:text-ink">
+                  <ArrowLeft className="size-4" aria-hidden /> <span className="brush-hover">{back.label}</span>
                 </Link>
               )}
               <h1 className={cn("text-[2rem] leading-[1.08] break-words sm:text-[2.6rem]", art && "max-sm:pr-26")}>{title}</h1>
@@ -96,7 +96,7 @@ export function Stage({ title, text, action, children, note, className }: StageP
       </div>
       <div className="relative -mx-4 border-y-[3px] border-char bg-[#e9b878] px-4 text-char sm:-mx-8 sm:px-8">
         <div aria-hidden className="absolute inset-x-0 top-0 h-3.5 border-b-[3px] border-char/80 bg-[#f6d6a5]" />
-        <div className="flex min-h-19 flex-wrap items-center justify-between gap-x-6 gap-y-1 pt-6 pb-2.5 font-semibold">{note}</div>
+        <div className="flex min-h-19 flex-wrap items-center justify-between gap-x-6 gap-y-1 pt-6 pb-2.5 font-semibold brush-ink">{note}</div>
       </div>
       <Valance className="relative z-10 -mx-4 w-auto min-w-[calc(100%+2rem)] sm:-mx-8 sm:min-w-[calc(100%+4rem)]" />
     </header>
@@ -119,7 +119,7 @@ export function Panel({ title, action, className, children }: { title?: string; 
 
 /** "See all" and the like, next to the name of a panel. */
 export const PanelLink = ({ href, children }: { href: string; children: ReactNode }) => (
-  <Link href={href} className="font-semibold whitespace-nowrap underline underline-offset-4 hover:decoration-[3px]">
+  <Link href={href} className="font-semibold whitespace-nowrap brush">
     {children}
   </Link>
 );

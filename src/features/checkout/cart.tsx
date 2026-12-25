@@ -151,7 +151,7 @@ export function Cart() {
             {products && (
               <p className="mt-3 text-lg font-medium">
                 {counted(products.length)} on the belt.{" "}
-                <Link href="/explore" className="font-semibold underline underline-offset-4">
+                <Link href="/explore" className="font-semibold brush">
                   Keep shopping
                 </Link>
               </p>

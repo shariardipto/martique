@@ -34,7 +34,7 @@ const Place = ({ art, title, href, children, className, style }: { art: ReactNod
     </div>
     <div className="relative border-t-[3px] border-char bg-[#fffaf0] px-1 py-2.5 text-center sm:px-4 sm:py-3.5">
       <h3 className="text-[clamp(0.8rem,4.1vw,1.05rem)] leading-tight font-bold tracking-tight sm:text-xl">
-        <Link href={href} className="outline-none after:absolute after:-top-60 after:inset-x-0 after:bottom-0 group-has-focus-visible:underline">
+        <Link href={href} className="outline-none after:absolute after:-top-60 after:inset-x-0 after:bottom-0 group-has-focus-visible:brush">
           {title}
         </Link>
       </h3>

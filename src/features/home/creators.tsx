@@ -134,7 +134,7 @@ export function CreatorBubbles({ stores }: { stores: Store[] }) {
           >
             <div className="blown-words order-2 mt-4 max-w-88 sm:max-lg:max-w-64 md:max-lg:max-w-80 lg:flex lg:flex-1 lg:flex-col lg:items-center max-lg:on:animate-[say_420ms_160ms_ease-out_backwards] lg:mt-5 lg:max-w-[16.5vw]">
               <h3 className="text-[1.75rem] leading-tight font-bold tracking-[-0.02em] text-balance wrap-anywhere lg:text-[clamp(1.15rem,1.65vw,2.4rem)]">
-                <Link href={`/sellers/${store.slug}`} className="outline-none after:absolute after:inset-0 focus-visible:underline focus-visible:decoration-[3px] focus-visible:underline-offset-4">
+                <Link href={`/sellers/${store.slug}`} className="outline-none after:absolute after:inset-0 focus-visible:brush">
                   {store.name}
                 </Link>
                 {store.verified && <VerifiedBadge className="ml-2 inline-flex align-[-0.12em]" />}
@@ -154,8 +154,8 @@ export function CreatorBubbles({ stores }: { stores: Store[] }) {
                   Visit the shop <ArrowRight />
                 </span>
               </Button>
-              <span aria-hidden className="mt-3 hidden items-center gap-1.5 font-semibold text-[#ffc65c] underline-offset-4 group-hover:underline lg:inline-flex lg:text-[clamp(0.95rem,1.05vw,1.4rem)]">
-                Visit the shop <ArrowRight className="size-[1.1em] transition-transform duration-300 group-hover:translate-x-1" />
+              <span aria-hidden className="mt-3 hidden items-center gap-1.5 font-semibold text-[#ffc65c] lg:inline-flex lg:text-[clamp(0.95rem,1.05vw,1.4rem)]">
+                <span className="brush-hover group-hover:brush-on">Visit the shop</span> <ArrowRight className="size-[1.1em] transition-transform duration-300 group-hover:translate-x-1" />
               </span>
             </div>
             {/* Above the words, whose link covers the whole card: the moons are links of their own. */}

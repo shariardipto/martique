@@ -79,9 +79,9 @@ function Library({ items }: { items: Download[] }) {
                 }
               >
                 <div className="flex flex-1 flex-col px-3 pt-3 pb-3 sm:px-4 sm:pt-3.5 sm:pb-3.5">
-                  <h2 className="line-clamp-3 leading-tight sm:text-lg font-bold tracking-normal">
+                  <h2 className="brush-room line-clamp-3 leading-tight sm:text-lg font-bold tracking-normal">
                     {item.onSale ? (
-                      <Link href={`/products/${item.slug}`} className="underline-offset-4 hover:underline">
+                      <Link href={`/products/${item.slug}`} className="brush-hover">
                         {item.name}
                       </Link>
                     ) : (

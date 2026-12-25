@@ -158,8 +158,8 @@ export function DashboardShell({ person: first, children }: { person: Person; ch
       <div className="min-w-0">
         <div className="night sticky top-0 z-30 flex h-16 items-center gap-2 bg-stage px-4 sm:px-8 print:hidden">
           <Logo className="lg:hidden" />
-          <Link href="/" className="hidden items-center gap-2 font-medium text-dim underline-offset-4 hover:text-ink hover:underline lg:inline-flex">
-            <ArrowLeft className="size-4" aria-hidden /> Back to the shop
+          <Link href="/" className="hidden items-center gap-2 font-medium text-dim hover:text-ink lg:inline-flex">
+            <ArrowLeft className="size-4" aria-hidden /> <span className="brush-hover">Back to the shop</span>
           </Link>
           <div className="ml-auto flex items-center gap-3">
             <button

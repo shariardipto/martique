@@ -108,7 +108,7 @@ export function PolicyPage({ href, title, intro, updated, art, color, children, 
 /* ---------- What the texts are made of ---------- */
 
 export const Mail = () => (
-  <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold break-words underline underline-offset-4">
+  <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold break-words brush">
     {CONTACT_EMAIL}
   </a>
 );
