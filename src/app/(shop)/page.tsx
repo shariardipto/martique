@@ -26,9 +26,11 @@ export default async function HomePage() {
     publicList<Category>("/categories"),
     publicList<Review>("/reviews/latest"),
   ]);
+  // What the ball machine in the factory can give, every product once.
+  const prizes = [...new Map([...featured, ...trending, ...recent].map(({ slug, name, thumbnail, hue, price }) => [slug, { slug, name, thumbnail, hue, price }])).values()];
   return (
     <>
-      <Hero />
+      <Hero prizes={prizes} />
       <Featured products={featured} />
       <ToNight />
       <Creators stores={stores} />

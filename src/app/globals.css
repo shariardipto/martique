@@ -139,6 +139,12 @@
   }
   html {
     -webkit-tap-highlight-color: transparent;
+    /* Keeps the place of the scrollbar. Browsers then also leave it out of `vw`, so drawings that are placed with it meet at every seam. */
+    scrollbar-gutter: stable;
+  }
+  /* The place is kept, so an open window or menu doesn't have to make up for a scrollbar that went away. */
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
   }
   body {
     @apply bg-paper font-sans text-ink antialiased;
@@ -865,41 +871,6 @@ main:has(> .night:last-child) ~ footer .edge {
     transform: translateY(12px);
   }
 }
-@keyframes pull {
-  50% {
-    transform: rotate(-10deg);
-  }
-}
-@keyframes run {
-  50% {
-    transform: scaleY(0.72);
-  }
-}
-@keyframes drop {
-  0%,
-  30% {
-    transform: none;
-    opacity: 0;
-  }
-  38% {
-    opacity: 1;
-  }
-  80%,
-  100% {
-    transform: translateY(28px);
-    opacity: 0;
-  }
-}
-@keyframes peek {
-  50% {
-    transform: translateY(8px);
-  }
-}
-@keyframes crank {
-  50% {
-    transform: rotate(16deg);
-  }
-}
 /* A pair of scales finds out which side is heavier. What hangs from the beam turns the other way, so it stays upright. */
 .weigh {
   --way: 1;
@@ -1096,6 +1067,51 @@ main:has(> .night:last-child) ~ footer .edge {
   70% {
     transform: translateY(4px);
   }
+}
+/* The factory: paint runs down, balls jump, and one flies out of the machine and becomes a product. */
+@keyframes pour {
+  from {
+    transform: translateY(-50%);
+  }
+}
+@keyframes balls {
+  30%,
+  62% {
+    transform: translateY(var(--hop));
+  }
+  46%,
+  78% {
+    transform: none;
+  }
+}
+.balls {
+  animation-duration: 760ms;
+  animation-timing-function: ease-in-out;
+}
+@keyframes toss {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(-46%, -26%);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-84%, -52%);
+    opacity: 0;
+  }
+}
+.toss {
+  animation: toss 720ms 380ms cubic-bezier(0.3, 0.6, 0.5, 1) both;
+}
+.present {
+  animation: pop-in 420ms 980ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 @keyframes scan {
   from {
