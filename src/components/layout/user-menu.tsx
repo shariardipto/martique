@@ -3,6 +3,7 @@
 import { LogOut, UserRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -39,13 +40,14 @@ export const roleNames: Record<Role, string> = { buyer: "Buyer", seller: "Seller
 
 const row = "h-10.5 cursor-pointer gap-3 rounded-[0.7rem] border-[2.5px] border-transparent px-2.5 text-base font-medium focus:border-outline focus:bg-[#ffc85c] focus:text-char [&_svg:not([class*='size-'])]:size-5";
 
-/** The avatar, with the dashboard pages used most under it. `drop`: how far under it. */
-export function UserMenu({ drop = 14 }: { drop?: number }) {
+/** The avatar, with the dashboard pages used most under it. `drop`: how far under it, asked when it opens. */
+export function UserMenu({ drop }: { drop?: () => number }) {
+  const [under, setUnder] = useState(14);
   const { user } = useUser();
   const logout = useLogout();
   if (!user) return null;
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={(open) => open && drop && setUnder(drop())}>
       <DropdownMenuTrigger className="group/me block rounded-full outline-none" aria-label="Your account">
         <UserAvatar
           name={user.name}
@@ -55,7 +57,7 @@ export function UserMenu({ drop = 14 }: { drop?: number }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        sideOffset={drop}
+        sideOffset={under}
         collisionPadding={12}
         className="sticker w-66 rounded-[1.3rem] bg-[#fffaf0] p-2 ring-0 data-[state=open]:animate-[drop-in_180ms_ease-out]"
       >

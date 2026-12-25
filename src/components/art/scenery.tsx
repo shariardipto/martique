@@ -61,7 +61,7 @@ const sky = [
 ] as const;
 const dust = "M170 250h.1M500 220h.1M700 430h.1M1296 566h.1M1070 200h.1M1160 600h.1M1400 210h.1M360 520h.1M30 330h.1M560 760h.1";
 
-/** Stars spread over a night section. One group stands still and two glimmer in turn. `clear`: none in the middle, where the words are. */
+/** Stars spread over a night section. One group stands still and two glimmer in turn, ten small steps a second: a layer this big is heavy to redraw all the time. `clear`: none in the middle, where the words are. */
 export const Stars = ({ clear, className }: { clear?: boolean; className?: string }) => (
   <div
     aria-hidden
@@ -72,7 +72,7 @@ export const Stars = ({ clear, className }: { clear?: boolean; className?: strin
     )}
   >
     {[0, 1, 2].map((group) => (
-      <Art key={group} box="0 0 1440 800" fit="xMidYMin slice" className="absolute inset-0 size-full" style={group ? { animation: `glimmer 5s ${group * -2.5}s ease-in-out infinite` } : undefined}>
+      <Art key={group} box="0 0 1440 800" fit="xMidYMin slice" className="absolute inset-0 size-full" style={group ? { animation: `glimmer 5s ${group * -2.5}s steps(24) infinite` } : undefined}>
         {sky.map(([x, y, r, color], i) => i % 3 === group && <Star key={x} {...{ x, y, r, color }} still />)}
         {!group && <path d={dust} stroke={SAND} strokeWidth={6} opacity={0.55} />}
       </Art>

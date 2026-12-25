@@ -120,7 +120,7 @@ const Bag = ({ count = 0, className }: { count?: number; className?: string }) =
 );
 
 const JoinButtons = ({ className }: { className?: string }) => (
-  <div className={cn("hidden items-center gap-3 pl-1 sm:flex floats:gap-2.5", className)}>
+  <div className={cn("hidden items-center gap-3 pl-1 sm:flex", className)}>
     <Button asChild variant="outline" className={button}>
       <Link href="/login">Login</Link>
     </Button>
@@ -130,25 +130,31 @@ const JoinButtons = ({ className }: { className?: string }) => (
   </div>
 );
 
+/** How the parts slide when the pill comes and goes. */
+const slide = "will-change-[translate] motion-safe:transition-[translate] motion-safe:duration-360 motion-safe:ease-[cubic-bezier(0.3,0.9,0.3,1)]";
+
+/** What the pill looks like. */
+const pill = "absolute inset-y-0 border-y-3 border-[oklch(0.17_0.006_var(--h))] bg-[#fffaf0] bg-clip-padding shadow-[-4px_4px_0_oklch(0.17_0.006_var(--h))] lg:shadow-[-5px_5px_0_oklch(0.17_0.006_var(--h))]";
+
+/** One of its three pieces. The one on the right lies lowest, so no piece throws its shadow on another one. Once they have arrived, the whole pill takes their place, as you could see the joints on some screens. */
+const piece = cn(
+  pill,
+  "will-change-[translate] motion-safe:[transition:translate_360ms_cubic-bezier(0.3,0.9,0.3,1)] floats:opacity-0 motion-safe:floats:[transition:translate_360ms_cubic-bezier(0.3,0.9,0.3,1),opacity_0s_360ms]",
+);
+
+/**
+ * On top of the page the menu is as wide as the page. As soon as you scroll, it becomes a small pill. Nothing in it changes its size for that:
+ * the links slide in from the left, the buttons from the right, and the pill under them is made of two ends and a middle that slide together.
+ * Sliding and fading is what a browser does like moving pictures, so it stays smooth on a slow phone too. Never animate a width or a height here.
+ */
 export function Navbar() {
   // Vercel calls the home page "/index" when it refreshes the saved copy.
   const path = usePathname().replace(/^\/index$/, "/");
   const { user, loading } = useUser();
   const { cart, canShop } = useShop();
   const [phone, setPhone] = useState<{ open: boolean; view: PhoneView; opener: HTMLElement }>();
-  const [floats, setFloats] = useState(false);
-  const [pastSearch, setPastSearch] = useState(false);
+  const header = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    const onScroll = () => {
-      // Set by the early script in the root layout, just before this.
-      setFloats(document.documentElement.hasAttribute("data-floats"));
-      setPastSearch(window.scrollY > 460);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
   useEffect(() => {
     if (!loading) rememberVisitor(user?.role);
   }, [loading, user?.role]);
@@ -166,8 +172,9 @@ export function Navbar() {
     ...(user?.role === "seller" || user?.role === "admin" ? [] : [{ href: "/become-a-seller", label: "Become a Seller" }]),
   ];
   const home = path === "/";
-  // Home and Products have a big search box of their own.
-  const quickSearch = home ? pastSearch : path !== "/explore";
+  // Products has a big search box of its own. So has the home page, and there this one comes with the pill.
+  const quickSearch = path !== "/explore";
+  const withPill = home && "invisible opacity-0 [transition:opacity_120ms,visibility_0s_120ms] floats:visible floats:opacity-100 floats:[transition:opacity_200ms_80ms]";
   const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   const openPhone = (view: PhoneView, opener: HTMLElement) => setPhone({ open: true, view, opener });
   const closePhone = useCallback(() => setPhone((now) => now && { ...now, open: false }), []);
@@ -176,15 +183,23 @@ export function Navbar() {
     <>
       {/* On the home page the sky runs behind the menu. The other pages have this strip, which stays behind when the menu starts to float. */}
       {!home && <div aria-hidden className="night absolute inset-x-0 top-0 h-18 bg-stage" />}
-      {/* The header keeps its height, so nothing on the page moves. Beside the pill you can click what is behind it. */}
-      <header className="pointer-events-none sticky top-0 z-40 h-18">
-        {/* `!`: on the pill these win over the colours of the night. */}
-        <div className="night pointer-events-auto relative mx-auto flex h-18 w-[min(100%,84rem)] items-center gap-2 px-5 [--bar:var(--stage)] [--drop:1.125rem] [--edge:var(--outline)] [--pull:450ms_cubic-bezier(0.3,0.9,0.3,1)] [--rest:-4px_4px_0_var(--edge)] [--rise:-6px_6px_0_var(--edge)] [transition:width_var(--pull),height_var(--pull),translate_var(--pull),padding_var(--pull),color_100ms_40ms] sm:gap-6 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] floats:h-14 floats:w-[min(100%-1rem,66rem)] floats:translate-y-2 floats:pr-1.5 floats:pl-4 floats:[--bar:#fffaf0] floats:[--brand:oklch(0.49_0.16_var(--h))]! floats:[--drop:1.6rem] floats:[--ink:var(--char)]! floats:[--outline:var(--char)]! floats:[--rest:0_0_0_transparent] floats:[--rise:-4px_4px_0_var(--edge)] sm:floats:w-[min(100%-2.5rem,66rem)] sm:floats:pr-2.5 sm:floats:pl-6 lg:floats:h-15 lg:floats:w-[min(100%-3rem,66rem)] lg:floats:translate-y-3 lg:floats:px-2">
-          <span
+      {/* The header keeps its height, so nothing on the page moves. Beside the pill you can click what is behind it. The early script in the root layout marks it with `data-floats`. */}
+      <header ref={header} id="site-menu" suppressHydrationWarning className="pointer-events-none sticky top-0 z-40 @container h-18">
+        {/*
+          --out: how much further out the ends of the pill start. --left and --right: how far the links and the buttons slide in.
+          `!`: on the pill these win over the colours of the night.
+        */}
+        <div className="night relative mx-auto flex h-18 w-[min(100%,84rem)] items-center gap-2 px-5 [--bar:var(--stage)] [--down:0px] [--drop:1.125rem] [--edge:var(--outline)] [--left:calc(var(--out)-4px)] [--out:calc((min(100cqw,84rem)-var(--pill))/2)] [--pill:min(100cqw-1rem,66rem)] [--rest:-4px_4px_0_var(--edge)] [--right:calc(var(--out)-6px)] [--rise:-6px_6px_0_var(--edge)] motion-safe:[transition:color_0s_35ms] sm:gap-6 sm:px-8 sm:[--left:calc(var(--out)-8px)] sm:[--pill:min(100cqw-2.5rem,66rem)] sm:[--right:calc(var(--out)-22px)] lg:grid lg:grid-cols-[1fr_auto_1fr] lg:[--down:6px] lg:[--left:calc(var(--out)-6px)] lg:[--pill:min(100cqw-3rem,66rem)] lg:[--right:calc(var(--out)-24px)] xl:[--left:calc(var(--out)-4px)] floats:[--bar:#fffaf0] floats:[--brand:oklch(0.49_0.16_var(--h))]! floats:[--drop:1.6rem] floats:[--ink:var(--char)]! floats:[--outline:var(--char)]! floats:[--rest:0_0_0_transparent] floats:[--rise:-4px_4px_0_var(--edge)]">
+          <div
             aria-hidden
-            className="absolute inset-0 -z-1 scale-y-90 rounded-full border-3 border-[oklch(0.17_0.006_var(--h))] bg-[#fffaf0] opacity-0 shadow-[-4px_4px_0_oklch(0.17_0.006_var(--h))] transition-[opacity,scale] duration-200 lg:shadow-[-5px_5px_0_oklch(0.17_0.006_var(--h))] floats:scale-y-100 floats:opacity-100"
-          />
-          <nav aria-label="Main" className="strokes -ml-3 hidden items-center gap-1 justify-self-start [transition:margin_var(--pull)] lg:flex xl:-ml-4 floats:ml-1.5 xl:floats:ml-1">
+            className={cn(slide, "absolute top-2 left-1/2 -z-1 h-14 w-(--pill) -translate-x-1/2 -translate-y-(--down) opacity-0 motion-safe:transition-[translate,opacity] motion-safe:[transition-duration:360ms,180ms] lg:top-3 lg:h-15 floats:pointer-events-auto floats:translate-y-0 floats:opacity-100")}
+          >
+            <span className={cn(piece, "right-0 w-[45%] translate-x-(--out) rounded-r-full border-r-3 floats:translate-x-0")} />
+            <span className={cn(piece, "inset-x-[27%]")} />
+            <span className={cn(piece, "left-0 w-[45%] -translate-x-(--out) rounded-l-full border-l-3 floats:translate-x-0")} />
+            <span className={cn(pill, "inset-x-0 rounded-full border-x-3 opacity-0 floats:opacity-100 motion-safe:floats:[transition:opacity_0s_360ms]")} />
+          </div>
+          <nav aria-label="Main" className={cn(slide, "strokes pointer-events-auto -ml-3 hidden items-center gap-1 justify-self-start lg:flex xl:-ml-4 floats:translate-x-(--left) floats:translate-y-(--down)")}>
             <Link href="/" aria-current={home ? "page" : undefined} className={link}>
               <span className="relative">
                 Home
@@ -202,13 +217,13 @@ export function Navbar() {
             )}
           </nav>
 
-          <Logo short />
+          <Logo short className={cn(slide, "pointer-events-auto floats:translate-x-(--left) lg:floats:translate-x-0 lg:floats:translate-y-(--down)")} />
 
-          <div className="-mr-2 ml-auto flex items-center sm:mr-0 sm:gap-1.5 lg:justify-self-end floats:mr-0">
+          <div className={cn(slide, "pointer-events-auto -mr-2 ml-auto flex items-center sm:mr-0 sm:gap-1.5 lg:justify-self-end floats:-translate-x-(--right) floats:translate-y-(--down)")}>
             {quickSearch && (
               <>
-                <QuickSearch grows={Boolean(user)} className={cn("mr-2.5 hidden lg:block", home && "motion-safe:animate-[drop-in_260ms_ease-out]")} />
-                <Button variant="ghost" size="icon" className="text-inherit lg:hidden" aria-label="Search" onPointerDown={() => void loadPhoneMenu()} onClick={(event) => openPhone("search", event.currentTarget)}>
+                <QuickSearch grows={Boolean(user)} className={cn("mr-2.5 hidden lg:block", withPill)} />
+                <Button variant="ghost" size="icon" className={cn("text-inherit lg:hidden", withPill)} aria-label="Search" onPointerDown={() => void loadPhoneMenu()} onClick={(event) => openPhone("search", event.currentTarget)}>
                   <Search className="size-5.5" />
                 </Button>
               </>
@@ -224,7 +239,7 @@ export function Navbar() {
               <>
                 {canShop && <Bag count={cart.length} />}
                 <span className="hidden lg:block">
-                  <UserMenu drop={floats ? 22 : 16} />
+                  <UserMenu drop={() => (header.current?.hasAttribute("data-floats") ? 22 : 16)} />
                 </span>
               </>
             ) : (

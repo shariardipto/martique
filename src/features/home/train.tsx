@@ -7,6 +7,7 @@ import { Engine, LastCar, Town, Wagon, type Tone } from "@/components/art/train"
 import { huedStyle } from "@/features/products/product-card";
 import { assetTypes } from "@/lib/catalog";
 import { plural } from "@/lib/format";
+import { movingIn } from "@/lib/moving";
 import type { Category } from "@/lib/types";
 import { BRAND_HUE, setHue } from "@/theme/hue";
 
@@ -60,6 +61,8 @@ export function Train({ categories }: { categories: Category[] }) {
       car,
       wheels: [...car.querySelectorAll<SVGGElement>(".wheel")].map((wheel) => ({ wheel, r: Number(wheel.dataset.r) })),
       rod: car.querySelector<SVGGElement>(".rod"),
+      moving: movingIn(car),
+      parked: false,
       left: 0,
     }));
     let long = 0;
@@ -95,12 +98,13 @@ export function Train({ categories }: { categories: Category[] }) {
       // Wheels are redrawn when they have visibly turned. At a slow drive that is every second frame.
       const turn = !(Math.abs(now.way - turned) < 1.5);
       if (turn) turned = now.way;
-      for (const { car: { dataset }, wheels, rod, left } of cars) {
+      for (const one of cars) {
+        const { wheels, rod, moving, left } = one;
         // Wagons outside the window rest: no turning wheels, no waving.
         const out = left + now.x > wide + 60 || left + now.x < -car - 60;
-        if (out !== "resting" in dataset) {
-          if (out) dataset.resting = "";
-          else delete dataset.resting;
+        if (out !== one.parked) {
+          one.parked = out;
+          for (const part of moving) part.toggleAttribute("data-parked", out);
         }
         if (out || !turn) continue;
         for (const { wheel, r } of wheels) wheel.style.rotate = `${now.way / scale / r}rad`;

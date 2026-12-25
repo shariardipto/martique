@@ -3,6 +3,7 @@
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { useEffect } from "react";
+import { movingIn } from "@/lib/moving";
 
 /** While developing, React compares every element with the server's HTML and reports each extra mark. So there the marks wait until it is surely done. */
 const HOLD = process.env.NODE_ENV === "development" ? 6000 : 0;
@@ -35,9 +36,17 @@ export function SmoothScroll() {
   useEffect(() => {
     const main = document.getElementById("content");
     if (!main) return;
+    const still = new WeakMap<Element, Element[]>();
     const near = new IntersectionObserver(
       (entries) => {
-        for (const { target, isIntersecting } of entries) target.toggleAttribute("data-away", !isIntersecting);
+        // First look, then change, so the browser has to work out the page only once.
+        const parts = entries.map(({ target, isIntersecting }) => ({ target, isIntersecting, moving: isIntersecting ? [] : movingIn(target) }));
+        for (const { target, isIntersecting, moving } of parts) {
+          target.toggleAttribute("data-away", !isIntersecting);
+          for (const one of moving) one.setAttribute("data-still", "");
+          if (isIntersecting) for (const one of still.get(target) ?? []) one.removeAttribute("data-still");
+          still.set(target, isIntersecting ? [] : [...(still.get(target) ?? []), ...moving]);
+        }
       },
       { rootMargin: "10% 0px" },
     );

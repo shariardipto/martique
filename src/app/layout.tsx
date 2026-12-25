@@ -17,7 +17,7 @@ export const viewport: Viewport = { themeColor: "#2e2c2f" };
 
 // Runs before the first paint, so the right currency and the right buttons in the menu show straight away.
 // The second part tells the menu when to float (`floats:` in globals.css), also while the rest of the page still wakes up. Two different places, so it doesn't jump to and fro on the line between them.
-const early = `(d=>{d.region=/(?:^|; )region=INTL/.test(document.cookie)?"INTL":"BD";try{d.visitor=localStorage.getItem("martique:visitor")||"guest"}catch{d.visitor="guest"}})(document.documentElement.dataset);(h=>{const f="data-floats",s=()=>h.toggleAttribute(f,scrollY>(h.hasAttribute(f)?4:12));s();addEventListener("scroll",s,{passive:true})})(document.documentElement)`;
+const early = `(d=>{d.region=/(?:^|; )region=INTL/.test(document.cookie)?"INTL":"BD";try{d.visitor=localStorage.getItem("martique:visitor")||"guest"}catch{d.visitor="guest"}})(document.documentElement.dataset);addEventListener("scroll",()=>{const m=document.getElementById("site-menu"),f="data-floats";m&&m.toggleAttribute(f,scrollY>(m.hasAttribute(f)?4:12))},{passive:true})`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
