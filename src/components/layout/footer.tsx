@@ -21,8 +21,8 @@ const marketplace = [
 ];
 
 const social = [
-  { name: "X", href: "https://x.com", color: "bg-[#fffaf0]" },
-  { name: "Facebook", href: "https://facebook.com", color: "bg-[#aaa6d6]" },
+  { name: "Instagram", href: "https://www.instagram.com/", color: "bg-[#fffaf0]" },
+  { name: "Facebook", href: "https://www.facebook.com/the.martique/", color: "bg-[#aaa6d6]" },
   { name: "GitHub", href: "https://github.com/shariardipto/martique", color: "bg-[#ffb07c]" },
 ] as const;
 
@@ -80,7 +80,7 @@ export function Footer() {
           </Group>
           <div className="max-sm:col-span-full">
             <h2 className="font-groovy text-xl sm:text-2xl tracking-normal">Say hello</h2>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-5 sm:block">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-5 sm:block">
               <address className="not-italic">
                 <a className="inline-block py-1.5 font-medium brush transition-colors hover:text-brand" href={`mailto:${CONTACT_EMAIL}`}>
                   {CONTACT_EMAIL}
@@ -88,7 +88,7 @@ export function Footer() {
                 <br />
                 Dhaka, Bangladesh
               </address>
-              <ul className="flex gap-3 sm:mt-5">
+              <ul className="flex gap-2 sm:mt-5 sm:gap-3">
                 {social.map(({ name, href, color }) => (
                   <li key={name}>
                     <a
