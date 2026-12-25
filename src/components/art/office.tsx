@@ -202,6 +202,27 @@ export const Crowd = (props: ArtProps) => (
   </Art>
 );
 
+/** Featured creators: Bit blows bubbles, and somebody looks out of the biggest one. */
+export const BitBlows = (props: ArtProps) => (
+  <Art box={FLOOR} {...props}>
+    <g transform="translate(2 38) scale(.7)">
+      <BitBody look={[5, -3]} />
+    </g>
+    <path d="M137 152l22-46" strokeWidth={11} />
+    <path d="M137 152l22-46" strokeWidth={5} stroke="#ffb640" />
+    <ellipse cx={166} cy={92} rx={13} ry={17} transform="rotate(26 166 92)" strokeWidth={10} />
+    <ellipse cx={166} cy={92} rx={13} ry={17} transform="rotate(26 166 92)" strokeWidth={4.5} stroke="#ffb640" fill="#b3cfee" fillOpacity={0.6} />
+    <g style={own("bob 6s ease-in-out infinite")}>
+      <circle cx={194} cy={50} r={32} fill="url(#pink)" />
+      <path d="M172 44q4-16 18-18" stroke="#fff" strokeWidth={5} />
+      <Face x={195} y={50} size={0.68} mouth="open" look={[-3, 2]} />
+    </g>
+    <circle cx={142} cy={38} r={12} fill="url(#violet)" />
+    <circle cx={220} cy={104} r={9} fill="url(#yellow)" />
+    <circle cx={150} cy={64} r={5} fill="url(#orange)" />
+  </Art>
+);
+
 /** Seller applications: the letter box has post. */
 export const Postbox = (props: ArtProps) => (
   <Art box={FLOOR} {...props}>

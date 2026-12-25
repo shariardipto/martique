@@ -11,6 +11,7 @@ import {
   PackagePlus,
   ReceiptText,
   Shapes,
+  Sparkles,
   Store,
   TicketPercent,
   UserRound,
@@ -84,6 +85,7 @@ export const menus: Record<Role, MenuGroup[]> = {
         { href: "/dashboard/admin/reviews", label: "Reviews", icon: MessageSquareText, also: "stars ratings hide" },
         { href: "/dashboard/admin/categories", label: "Categories", icon: Shapes, also: "types" },
         { href: "/dashboard/admin/coupons", label: "Coupons", icon: TicketPercent, also: "discount codes" },
+        { href: "/dashboard/admin/creators", label: "Featured creators", icon: Sparkles, also: "home page bubbles sellers shops pick choose" },
       ],
     },
     {
