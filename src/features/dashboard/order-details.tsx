@@ -75,7 +75,7 @@ function Receipt({ order }: { order: Order }) {
         )}
         {order.paymentStatus === "paid" && (
           <p className="mt-4 text-sm">
-            <strong>Licence:</strong> {order.buyer.name} may use these products in their own and their clients&apos; projects. The files may not be resold or shared on their own.
+            <strong>Licence:</strong> {order.buyer.name} may use these products in their own and their clients&apos; projects. The files may not be resold or shared on their own, unless the product page names a licence that allows it.
           </p>
         )}
         <div aria-hidden className="mt-5 h-11 bg-[repeating-linear-gradient(90deg,var(--char)_0_3px,transparent_3px_5px,var(--char)_5px_6px,transparent_6px_10px,var(--char)_10px_14px,transparent_14px_17px)] print:hidden" />

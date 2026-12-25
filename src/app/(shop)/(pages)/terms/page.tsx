@@ -28,6 +28,7 @@ const parts: Part[] = [
         <p>You buy a licence to use a digital file. The creator still owns the work.</p>
         <List sign="yes" items={["You may use a product in your own projects.", "You may use it in projects for your clients."]} />
         <List sign="no" items={["You may not resell the file on its own.", "You may not share it or give it away on its own."]} />
+        <p>If the product page names an open licence, such as MIT or CC0, that licence applies instead and may allow more.</p>
         <p>
           What you bought stays in Downloads on your dashboard, also when it&apos;s no longer for sale. Prices are shown in taka in Bangladesh and in US
           dollars elsewhere, and include any discount.

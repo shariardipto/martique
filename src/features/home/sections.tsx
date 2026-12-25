@@ -78,7 +78,7 @@ export function Creators({ stores }: { stores: Store[] }) {
       <BubblePipe className="absolute top-[13vw] left-0 hidden w-[13.9vw] lg:block" />
       <PeekPipe className="absolute top-[9vw] right-0 hidden w-[16vw] lg:block" />
       <Reveal className={cn(container, "relative")}>
-        <SectionHeading title="Featured creators" text="Every shop is run by the person who makes the work." className="mb-9 sm:mb-14" />
+        <SectionHeading title="Featured creators" text="The people behind the shelves, and what they sell." className="mb-9 sm:mb-14" />
       </Reveal>
       <div className="relative isolate lg:mx-auto lg:w-[74vw]">
         <CreatorBubbles stores={stores} />

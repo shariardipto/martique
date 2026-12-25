@@ -40,7 +40,7 @@ export async function Maker({ seller }: { seller: { name: string; slug: string }
     <div className={`group ${panel} flex flex-col items-center gap-x-7 gap-y-3 px-6 pt-4 pb-7 max-sm:text-center sm:flex-row sm:py-6 sm:pr-8`}>
       <Portrait image={store?.image} look={look} className="-mt-14 size-40 sm:my-0 sm:-ml-2 sm:size-48 lg:max-xl:size-36" />
       <div>
-        <p className="font-medium text-dim">Made by</p>
+        <p className="font-medium text-dim">Sold by</p>
         <h2 className="font-groovy text-[1.9rem] leading-tight tracking-normal">
           {seller.name}
           {store?.verified && <VerifiedBadge className="ml-2 inline-flex align-[-0.05em] [&_svg]:size-6 [&_svg]:text-char" />}

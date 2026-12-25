@@ -76,7 +76,7 @@ const lines: Line[] = [
   },
   { name: "Last updated", show: (p) => formatDate(p.updatedAt), same: (p) => formatDate(p.updatedAt), best: { ask: 3, label: "Newest" } },
   {
-    name: "Made by",
+    name: "Sold by",
     show: (p) => (
       <Link href={`/sellers/${p.seller.slug}`} className="-my-1 inline-block py-1">
         <span className="brush">{p.seller.name}</span>
